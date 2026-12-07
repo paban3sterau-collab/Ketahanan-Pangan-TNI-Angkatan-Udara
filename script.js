@@ -1,6 +1,6 @@
 /* ============================================================================
 - DASHBOARD KETAHANAN PANGAN TNI AU — SWA BHUWANA PAKSA
-- File: script.js
+- File: script.js (Terintegrasi Cloudflare Worker KV)
 - ============================================================================ */
 
 const WORKER_API_URL = "https://ketahananpangantniangkatanudara.paban3sterau.workers.dev";
@@ -422,22 +422,48 @@ async function initStorage() {
             stateRecords = remoteRecords;
             saveLocal();
             renderAll();
+        } else if (Array.isArray(remoteRecords) && remoteRecords.length === 0) {
+            // Seed awal ke KV jika masih kosong
+            await fetch(WORKER_API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ records: stateRecords })
+            });
         }
-        setStatusBadge("Mode Lokal", false);
+        setStatusBadge("Sinkron KV", true);
     } catch (_) {
         setStatusBadge("Mode Lokal", false);
     }
 }
 
-function persistRecords() {
+/**
+ * Menyimpan & mengupdate data ke LocalStorage, Firebase (jika aktif),
+ * dan Cloudflare Worker KV (mendukung update per Lanud via PATCH atau full sync via POST).
+ */
+async function persistRecords(patchPayload = null) {
     saveLocal();
     if (dbRef) dbRef.set(stateRecords).catch(() => {});
-    if (WORKER_API_URL) {
-        fetch(WORKER_API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ records: stateRecords })
-        }).catch(() => {});
+    if (!WORKER_API_URL) return;
+
+    try {
+        if (patchPayload) {
+            const res = await fetch(WORKER_API_URL, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(patchPayload)
+            });
+            if (!res.ok) throw new Error(`PATCH HTTP ${res.status}`);
+        } else {
+            const res = await fetch(WORKER_API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ records: stateRecords })
+            });
+            if (!res.ok) throw new Error(`POST HTTP ${res.status}`);
+        }
+        setStatusBadge("Sinkron KV", true);
+    } catch (_) {
+        setStatusBadge("Mode Lokal", false);
     }
 }
 
@@ -593,7 +619,7 @@ function handleFormSubmit(e) {
 
     const nowMs = Date.now();
     const stampWib = getUpdateStampWIB();
-    const newRecords = [];
+    const newLanudRecords = [];
 
     for (let i = 0; i < cards.length; i++) {
         const card = cards[i];
@@ -602,7 +628,7 @@ function handleFormSubmit(e) {
             alert(`Nama komoditas pada baris ke-${i + 1} wajib diisi.`);
             return;
         }
-        newRecords.push({
+        newLanudRecords.push({
             id: `${kodau}__${lanud}__${nowMs}__${i}`,
             tanggal,
             kodau,
@@ -622,7 +648,7 @@ function handleFormSubmit(e) {
         });
     }
 
-    stateRecords = stateRecords.filter((r) => !(r.kodau === kodau && r.lanud === lanud)).concat(newRecords);
+    stateRecords = stateRecords.filter((r) => !(r.kodau === kodau && r.lanud === lanud)).concat(newLanudRecords);
     recentHighlightKey = makeLanudKey(kodau, lanud);
     editingLanudKey = null;
 
@@ -630,12 +656,12 @@ function handleFormSubmit(e) {
     if (el.judulForm) el.judulForm.textContent = "Update Semua Komoditas Lanud";
     if (el.btnSimpanForm) el.btnSimpanForm.textContent = "Simpan Semua Komoditas Lanud";
 
-    persistRecords();
+    persistRecords({ kodau, lanud, lanudRecords: newLanudRecords });
     renderAll();
 
     if (el.aktivitasTerbaru) {
         el.aktivitasTerbaru.innerHTML = `
-            Update terbaru: <strong>${escapeHtml(lanud)}</strong> (${escapeHtml(kodau)}) — <strong>${newRecords.length}</strong> komoditas disatukan dalam 1 baris &bull; Pelapor: <strong>${escapeHtml(pelapor)}</strong> &bull; <span>${escapeHtml(stampWib)}</span>
+            Update terbaru: <strong>${escapeHtml(lanud)}</strong> (${escapeHtml(kodau)}) — <strong>${newLanudRecords.length}</strong> komoditas disatukan dalam 1 baris &bull; Pelapor: <strong>${escapeHtml(pelapor)}</strong> &bull; <span>${escapeHtml(stampWib)}</span>
         `;
     }
 }
@@ -795,7 +821,7 @@ function renderTable(groups) {
                 });
 
                 recentHighlightKey = grp.key;
-                persistRecords();
+                persistRecords({ kodau: grp.kodau, lanud: grp.lanud, lanudRecords: matching });
                 renderAll();
             });
 
@@ -825,7 +851,7 @@ function renderTable(groups) {
             if (!confirm(`Hapus seluruh data komoditas pada ${grp.lanud}?`)) return;
             stateRecords = stateRecords.filter((item) => makeLanudKey(item.kodau, item.lanud) !== grp.key);
             if (editingLanudKey === grp.key) resetForm();
-            persistRecords();
+            persistRecords({ kodau: grp.kodau, lanud: grp.lanud, lanudRecords: [] });
             renderAll();
         });
 
