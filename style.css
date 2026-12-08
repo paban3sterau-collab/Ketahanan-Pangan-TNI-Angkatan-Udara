@@ -1,5 +1,5 @@
 /* ============================================================================
-   DASHBOARD KETAHANAN PANGAN TNI AU — STERAU
+   DASHBOARD KETAHANAN PANGAN TNI AU — MARKAS BESAR TNI ANGKATAN UDARA
    Executive Command Briefing Edition (style.css)
    ============================================================================ */
 
@@ -107,7 +107,7 @@ body.tniau-dashboard {
 
 .wrapper {
     width: 100%;
-    max-width: 1720px;
+    max-width: 1760px;
     margin: 0 auto;
     padding: 0 28px;
 }
@@ -138,7 +138,7 @@ body.tniau-dashboard {
     align-items: center;
     gap: 9px;
     font-weight: 700;
-    letter-spacing: 1.2px;
+    letter-spacing: 1px;
     color: var(--sp-gold-bright);
     text-transform: uppercase;
     font-size: 11.5px;
@@ -357,9 +357,9 @@ body.tniau-dashboard {
 
 .sterau-fallback-badge {
     display: none;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 800;
-    letter-spacing: 0.6px;
+    letter-spacing: 0.5px;
     color: var(--sp-navy-950);
     text-align: center;
     padding: 4px;
@@ -385,7 +385,7 @@ body.tniau-dashboard {
     display: inline-block;
     font-size: 11px;
     font-weight: 800;
-    letter-spacing: 1.3px;
+    letter-spacing: 1px;
     color: var(--sp-gold-bright);
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(229, 185, 76, 0.48);
@@ -1079,7 +1079,7 @@ main.wrapper {
 }
 
 /* ============================================================================
-   OUTPUT & TABEL DATA EKSEKUTIF
+   OUTPUT & TABEL KOMODITAS ESTETIK & LURUS
    ============================================================================ */
 .output-top {
     display: flex;
@@ -1154,17 +1154,17 @@ main.wrapper {
 .table-wrap {
     width: 100%;
     overflow-x: auto;
-    border: 1.5px solid #b9cae0;
+    border: 1.5px solid #b5c7dc;
     border-radius: var(--radius-md);
     background: #ffffff;
-    box-shadow: 0 8px 24px rgba(6, 22, 41, 0.08);
+    box-shadow: 0 10px 26px rgba(6, 22, 41, 0.08);
 }
 
 .sheet-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 13px;
-    min-width: 1160px;
+    font-size: 12.5px;
+    min-width: 1240px;
     font-variant-numeric: tabular-nums;
 }
 
@@ -1173,41 +1173,40 @@ main.wrapper {
     color: #ffffff;
     font-weight: 700;
     font-size: 12px;
-    letter-spacing: 0.45px;
+    letter-spacing: 0.4px;
     text-align: left;
-    padding: 13px 14px;
+    padding: 13px 12px;
     white-space: nowrap;
     border-right: 1px solid rgba(255, 255, 255, 0.14);
     border-bottom: 3px solid var(--sp-gold-champagne);
 }
 
-.sheet-table thead th.col-sektor {
-    min-width: 125px;
-}
-
-.sheet-table thead th.col-komoditas {
-    min-width: 340px;
-}
-
-.sheet-table thead th.col-tanggal-item {
-    min-width: 120px;
-}
+.sheet-table thead th.col-no { width: 48px; text-align: center !important; }
+.sheet-table thead th.col-tgl-update { width: 104px; }
+.sheet-table thead th.col-kodau { width: 96px; }
+.sheet-table thead th.col-lanud { width: 215px; }
+.sheet-table thead th.col-sektor { width: 130px; }
+.sheet-table thead th.col-komoditas { min-width: 340px; }
+.sheet-table thead th.col-tanggal-item { width: 118px; }
+.sheet-table thead th.col-pelapor { width: 165px; }
+.sheet-table thead th.col-update { width: 155px; }
+.sheet-table thead th.col-aksi { width: 118px; text-align: center; }
 
 .sheet-table thead th:last-child {
     border-right: none;
 }
 
 .sheet-table tbody td {
-    padding: 12px 14px;
-    border-bottom: 1.5px solid #cfdce9;
-    border-right: 1px solid #e6eef7;
+    padding: 12px;
+    border-bottom: 2px solid #c3d3e6;
+    border-right: 1px solid #e2ecf7;
     vertical-align: top;
     color: var(--sp-ink-primary);
     line-height: 1.45;
 }
 
 .sheet-table tbody td.td-aligned-stack {
-    padding: 10px 12px;
+    padding: 10px 10px;
 }
 
 .sheet-table tbody td:last-child {
@@ -1215,7 +1214,7 @@ main.wrapper {
 }
 
 .sheet-table tbody tr:nth-child(even) {
-    background: #f8fbff;
+    background: #f9fbfe;
 }
 
 .sheet-table tbody tr:hover {
@@ -1235,19 +1234,18 @@ main.wrapper {
     text-align: center !important;
     font-weight: 800;
     color: var(--sp-navy-900);
-    width: 50px;
 }
 
 .kodau-pill {
     display: inline-block;
-    padding: 3.5px 9px;
-    border-radius: 4px;
+    padding: 4px 9px;
+    border-radius: 5px;
     font-size: 11px;
     font-weight: 800;
-    letter-spacing: 0.5px;
-    background: rgba(19, 56, 99, 0.1);
-    color: var(--sp-navy-900);
-    border: 1px solid rgba(19, 56, 99, 0.25);
+    letter-spacing: 0.4px;
+    background: #e9f1fb;
+    color: var(--sp-navy-950);
+    border: 1px solid #b9cde6;
     white-space: nowrap;
 }
 
@@ -1256,36 +1254,45 @@ main.wrapper {
     font-weight: 700;
     color: var(--sp-navy-950);
     font-size: 13px;
-    min-width: 175px;
+    line-height: 1.38;
+}
+
+.lanud-sub-count {
+    display: inline-block;
+    margin-top: 5px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--sp-ink-muted);
+    background: #f1f5f9;
+    border: 1px solid #dce5f0;
+    border-radius: 999px;
+    padding: 1.5px 8px;
 }
 
 /* ============================================================================
-   BARIS KOMODITAS SEJAJAR HORIZONTAL (SEKTOR, KARTU KOMODITAS, TANGGAL)
+   STRUKTUR BARIS SEJAJAR PER KOMODITAS (LURUS, TERPISAH, MUDAH DIBACA)
    ============================================================================ */
 .aligned-stack {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
 }
 
 .aligned-row-slot {
-    height: 68px;
+    height: 70px;
     display: flex;
     align-items: center;
     box-sizing: border-box;
-}
-
-.aligned-row-slot + .aligned-row-slot {
     position: relative;
 }
 
 .aligned-row-slot + .aligned-row-slot::before {
     content: "";
     position: absolute;
-    top: -4.5px;
+    top: -5.5px;
     left: 0;
     right: 0;
-    border-top: 1px dashed #b8c8db;
+    border-top: 1px dashed #b9c9dc;
 }
 
 .sektor-slot {
@@ -1296,14 +1303,24 @@ main.wrapper {
 .sektor-badge-row {
     display: inline-flex;
     align-items: center;
-    padding: 4px 9px;
-    border-radius: 5px;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 6px;
     font-size: 11.5px;
     font-weight: 700;
-    background: #eef4fb;
-    color: var(--sp-navy-900);
-    border: 1px solid #cbd9e8;
+    background: #f1f5f9;
+    color: var(--sp-navy-950);
+    border: 1px solid #cbd5e1;
     white-space: nowrap;
+}
+
+.sektor-badge-row::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--sp-navy-800);
+    flex-shrink: 0;
 }
 
 .sektor-badge-row.sektor-pertanian {
@@ -1311,28 +1328,32 @@ main.wrapper {
     color: #166534;
     border-color: #bbf7d0;
 }
+.sektor-badge-row.sektor-pertanian::before { background: #15803d; }
 
 .sektor-badge-row.sektor-perkebunan {
     background: #fffbeb;
     color: #92400e;
     border-color: #fde68a;
 }
+.sektor-badge-row.sektor-perkebunan::before { background: #b45309; }
 
 .sektor-badge-row.sektor-peternakan {
     background: #eff6ff;
     color: #1e40af;
     border-color: #bfdbfe;
 }
+.sektor-badge-row.sektor-peternakan::before { background: #1d4ed8; }
 
 .sektor-badge-row.sektor-perikanan {
     background: #f0f9ff;
     color: #075985;
     border-color: #bae6fd;
 }
+.sektor-badge-row.sektor-perikanan::before { background: #0284c7; }
 
 .date-slot {
     justify-content: flex-start;
-    padding: 0 6px;
+    padding: 0 4px;
 }
 
 .date-pill-val {
@@ -1341,48 +1362,48 @@ main.wrapper {
     font-weight: 600;
     color: var(--sp-ink-primary);
     background: #f8fafc;
-    border: 1px solid #dce6f2;
-    border-radius: 5px;
-    padding: 4px 8px;
+    border: 1px solid #d7e3f0;
+    border-radius: 6px;
+    padding: 5px 9px;
     white-space: nowrap;
 }
 
-/* Kartu Komoditas seperti tabel komoditas terstruktur */
+/* Kartu Komoditas */
 .komoditas-slot {
     width: 100%;
-    min-width: 295px;
-    padding: 7px 10px;
-    border-radius: 7px;
-    border: 1px solid #cfe0f2;
+    padding: 8px 11px;
+    border-radius: 8px;
+    border: 1px solid #cbd9e8;
     border-left: 4px solid var(--sp-navy-800);
-    background: #f9fcff;
+    background: #ffffff;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 5px;
+    gap: 6px;
+    box-shadow: 0 1px 3px rgba(6, 22, 41, 0.04);
 }
 
 .komoditas-slot.sektor-pertanian {
     border-left-color: #15803d;
-    background: #f4fdf7;
+    background: #f8fdf9;
     border-color: #ccead6;
 }
 
 .komoditas-slot.sektor-perkebunan {
     border-left-color: #b45309;
-    background: #fffdf5;
+    background: #fffef8;
     border-color: #f3e1a9;
 }
 
 .komoditas-slot.sektor-peternakan {
     border-left-color: #1d4ed8;
-    background: #f5f9ff;
+    background: #f8fbff;
     border-color: #c9dcf8;
 }
 
 .komoditas-slot.sektor-perikanan {
     border-left-color: #0284c7;
-    background: #f3faff;
+    background: #f7fcff;
     border-color: #c5e5f8;
 }
 
@@ -1406,7 +1427,7 @@ main.wrapper {
     align-items: center;
     justify-content: center;
     min-width: 22px;
-    height: 19px;
+    height: 20px;
     padding: 0 5px;
     border-radius: 4px;
     background: var(--sp-navy-950);
@@ -1421,8 +1442,6 @@ main.wrapper {
     font-size: 12.5px;
     color: var(--sp-navy-950);
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
 
 .komoditas-sektor-pill {
@@ -1461,12 +1480,6 @@ main.wrapper {
     flex-wrap: nowrap;
     align-items: center;
     gap: 6px;
-    overflow-x: auto;
-    scrollbar-width: none;
-}
-
-.komoditas-metrics-row::-webkit-scrollbar {
-    display: none;
 }
 
 .metric-chip {
@@ -1477,8 +1490,8 @@ main.wrapper {
     color: var(--sp-navy-900);
     background: #ffffff;
     border: 1px solid #c5d6ea;
-    border-radius: 4px;
-    padding: 2px 7px;
+    border-radius: 5px;
+    padding: 2.5px 8px;
     white-space: nowrap;
     flex-shrink: 0;
 }
@@ -1502,11 +1515,15 @@ main.wrapper {
     outline: 2px solid var(--sp-navy-800);
 }
 
+.col-aksi {
+    text-align: center;
+}
+
 .btn-edit-lanud {
     background: linear-gradient(135deg, var(--sp-navy-950) 0%, var(--sp-navy-800) 100%) !important;
     color: #ffffff !important;
     border: 1px solid rgba(229, 185, 76, 0.45) !important;
-    padding: 6px 12px !important;
+    padding: 7px 12px !important;
     border-radius: var(--radius-sm) !important;
     font-size: 11.5px !important;
     font-weight: 700 !important;
@@ -1586,7 +1603,7 @@ main.wrapper {
 
 .footer-inner strong {
     color: var(--sp-gold-bright);
-    letter-spacing: 0.9px;
+    letter-spacing: 0.7px;
 }
 
 /* ============================================================================
@@ -1594,7 +1611,7 @@ main.wrapper {
    ============================================================================ */
 @media (min-width: 1600px) {
     .wrapper {
-        max-width: 1820px;
+        max-width: 1840px;
     }
 
     .grid-layout {
@@ -1627,17 +1644,13 @@ main.wrapper {
     }
 
     .sheet-table {
-        min-width: 1020px;
+        min-width: 1120px;
     }
 
     .sheet-table thead th,
     .sheet-table tbody td {
-        padding: 10px 9px;
+        padding: 10px 8px;
         font-size: 12px;
-    }
-
-    .komoditas-slot {
-        min-width: 250px;
     }
 
     .komoditas-name {
