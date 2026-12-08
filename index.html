@@ -15,8 +15,34 @@
     <div class="au-topbar">
         <div class="wrapper topbar-inner">
             <span class="topbar-unit">
-                <img src="LOGO STERAU.png.png" alt="Logo STERAU" class="topbar-sterau-icon" onerror="this.style.display='none'">
-                STERAU &bull; SWA BHUWANA PAKSA
+                <span class="topbar-logo-frame" aria-hidden="true">
+                    <img
+                        src="logo-sbp.png"
+                        alt="Logo TNI AU"
+                        class="topbar-tniau-icon"
+                        onload="this.classList.add('is-loaded')"
+                        onerror="this.style.display='none'; this.nextElementSibling.classList.add('is-visible');"
+                    >
+                    <svg class="topbar-fallback-svg" viewBox="0 0 100 100" width="16" height="16" role="img" aria-label="Logo TNI AU">
+                        <defs>
+                            <radialGradient id="topSbpMedallion" cx="50%" cy="35%" r="65%">
+                                <stop offset="0%" stop-color="#1976a8"/>
+                                <stop offset="65%" stop-color="#062f47"/>
+                                <stop offset="100%" stop-color="#010d1a"/>
+                            </radialGradient>
+                            <linearGradient id="topSbpGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fef08a"/>
+                                <stop offset="50%" stop-color="#eab308"/>
+                                <stop offset="100%" stop-color="#92400e"/>
+                            </linearGradient>
+                        </defs>
+                        <circle cx="50" cy="50" r="46.5" fill="url(#topSbpMedallion)" stroke="url(#topSbpGold)" stroke-width="4"/>
+                        <path d="M50 20 L53.5 30 L64 30.5 L55.8 37 L58.6 47 L50 41.2 L41.4 47 L44.2 37 L36 30.5 L46.5 30 Z" fill="url(#topSbpGold)"/>
+                        <path d="M14 50 Q32 39 46 49 Q33 53.5 14 50 Z" fill="url(#topSbpGold)"/>
+                        <path d="M86 50 Q68 39 54 49 Q67 53.5 86 50 Z" fill="url(#topSbpGold)"/>
+                    </svg>
+                </span>
+                MARKAS BESAR TNI ANGKATAN UDARA
             </span>
             <div class="topbar-right">
                 <div class="waktu-wilayah-strip" aria-label="Waktu Wilayah Operasi TNI AU">
@@ -40,7 +66,7 @@
     <header class="au-header">
         <div class="wrapper header-flex">
             <div class="header-brand">
-                <div class="emblem-cluster" aria-label="Lambang Swa Bhuwana Paksa dan Logo STERAU">
+                <div class="emblem-cluster" aria-label="Lambang Swa Bhuwana Paksa">
                     <div class="emblem-ring emblem-ring-primary" title="Swa Bhuwana Paksa — TNI Angkatan Udara">
                         <div class="emblem-frame">
                             <img
@@ -72,19 +98,6 @@
                             </svg>
                         </div>
                     </div>
-
-                    <div class="emblem-ring emblem-ring-sterau" title="Logo STERAU — Staf Teritorial TNI Angkatan Udara">
-                        <div class="emblem-frame">
-                            <img
-                                src="LOGO STERAU.png.png"
-                                alt="Logo STERAU"
-                                class="emblem-img sterau-logo-img"
-                                onload="this.classList.add('is-loaded')"
-                                onerror="this.style.display='none'; this.nextElementSibling.classList.add('is-visible');"
-                            >
-                            <span class="sterau-fallback-badge" aria-hidden="true">STERAU</span>
-                        </div>
-                    </div>
                 </div>
 
                 <div class="header-kiri">
@@ -92,7 +105,7 @@
                         <span class="tag-mabes">STERAU &bull; SWA BHUWANA PAKSA</span>
                         <span class="tag-sterau-pill">
                             <img src="LOGO STERAU.png.png" alt="" onerror="this.style.display='none'">
-                            STAF TERITORIAL TNI AU
+                            STAF TERITORIAL ANGKATAN UDARA
                         </span>
                     </div>
                     <h1>DASHBOARD KETAHANAN PANGAN TNI AU</h1>
@@ -101,10 +114,6 @@
             </div>
 
             <div class="header-kanan">
-                <span class="badge-kodau-top badge-sterau-highlight">
-                    <img src="LOGO STERAU.png.png" alt="Logo STERAU" onerror="this.style.display='none'">
-                    STERAU
-                </span>
                 <span class="badge-kodau-top">
                     <img src="Lambang_Koopsau_I.png.PNG" alt="Lambang KODAU I">
                     KODAU I
@@ -117,6 +126,19 @@
                     <img src="Lambang_Kodau III_.png" alt="Lambang KODAU III">
                     KODAU III
                 </span>
+
+                <div class="emblem-ring emblem-ring-sterau header-sterau-right" title="Logo STERAU — Staf Teritorial Angkatan Udara">
+                    <div class="emblem-frame emblem-frame-sterau">
+                        <img
+                            src="LOGO STERAU.png.png"
+                            alt="Logo STERAU"
+                            class="emblem-img sterau-logo-img"
+                            onload="this.classList.add('is-loaded')"
+                            onerror="this.style.display='none'; this.nextElementSibling.classList.add('is-visible');"
+                        >
+                        <span class="sterau-fallback-badge" aria-hidden="true">STERAU</span>
+                    </div>
+                </div>
             </div>
         </div>
     </header>
@@ -138,7 +160,7 @@
     <main class="wrapper">
         <section id="komando-wilayah" class="visual-showcase" aria-label="Struktur Komando Kewilayahan">
             <div class="visual-showcase-head">
-                <h2>Struktur Komando Kewilayahan Ketahanan Pangan TNI AU &bull; STERAU</h2>
+                <h2>STRUKTUR KOMANDO KEWILAYAHAN KETAHANAN PANGAN TNI AU</h2>
                 <span id="tanggal-operasi-header" class="tag-gold-solid">WAKTU OPERASI</span>
             </div>
             <div class="emblem-strip">
