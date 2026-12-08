@@ -1,5 +1,5 @@
 /* ============================================================================
-- DASHBOARD KETAHANAN PANGAN TNI AU — STERAU & SWA BHUWANA PAKSA
+- DASHBOARD KETAHANAN PANGAN TNI AU — MARKAS BESAR TNI ANGKATAN UDARA
 - File: script.js
 - ============================================================================ */
 
@@ -215,6 +215,14 @@ function isSektorEkor(sektor) {
 
 function isSektorTanpaEkor(sektor) {
     return SEKTOR_TANPA_EKOR.has(String(sektor || "").trim());
+}
+
+function getSektorSlug(sektor) {
+    const clean = String(sektor || "Pertanian").trim().toLowerCase();
+    if (["pertanian", "perkebunan", "peternakan", "perikanan"].includes(clean)) {
+        return `sektor-${clean}`;
+    }
+    return "sektor-pertanian";
 }
 
 function parseNumber(val) {
@@ -797,7 +805,7 @@ function handleFormSubmit(e) {
 
     if (el.aktivitasTerbaru) {
         el.aktivitasTerbaru.innerHTML = `
-            Update terbaru ke STERAU: <strong>${escapeHtml(lanud)}</strong> (${escapeHtml(kodau)}) — <strong>${newLanudRecords.length}</strong> komoditas disatukan dalam 1 baris &bull; Pelapor: <strong>${escapeHtml(pelapor)}</strong> &bull; <span>${escapeHtml(stampWib)}</span>
+            Update terbaru ke MARKAS BESAR TNI ANGKATAN UDARA: <strong>${escapeHtml(lanud)}</strong> (${escapeHtml(kodau)}) — <strong>${newLanudRecords.length}</strong> komoditas disatukan dalam 1 baris &bull; Pelapor: <strong>${escapeHtml(pelapor)}</strong> &bull; <span>${escapeHtml(stampWib)}</span>
         `;
     }
 }
@@ -901,22 +909,35 @@ function renderTable(groups) {
             .map((it) => `<span class="sektor-line">${escapeHtml(it.sektor)}</span>`)
             .join("");
 
-        const komoditasDetail = grp.items
-            .map((it) => {
-                const isLocked = isSektorTanpaEkor(it.sektor);
-                const ekorBadge = isLocked
-                    ? `<span class="metric-chip is-locked">Ekor: Nonaktif</span>`
-                    : `<span class="metric-chip">Ekor: ${formatNumber(it.ekor)}</span>`;
-                return `
-                    <span class="komoditas-line">
-                        <strong>${escapeHtml(it.komoditas)}</strong>
-                        <span class="metric-chip">Luas: ${formatNumber(it.luas)} M</span>
-                        <span class="metric-chip">Hasil: ${formatNumber(it.hasil)} Ton</span>
-                        ${ekorBadge}
-                    </span>
-                `;
-            })
-            .join("");
+        const komoditasDetail = `
+            <div class="komoditas-stack">
+                ${grp.items
+                    .map((it, itemIdx) => {
+                        const sektorSlug = getSektorSlug(it.sektor);
+                        const isLocked = isSektorTanpaEkor(it.sektor);
+                        const ekorBadge = isLocked
+                            ? `<span class="metric-chip is-locked">Ekor: Nonaktif</span>`
+                            : `<span class="metric-chip">Ekor: ${formatNumber(it.ekor)}</span>`;
+                        return `
+                            <div class="komoditas-card-item ${sektorSlug}">
+                                <div class="komoditas-card-head">
+                                    <div class="komoditas-title-group">
+                                        <span class="komoditas-idx">#${itemIdx + 1}</span>
+                                        <span class="komoditas-nama">${escapeHtml(it.komoditas)}</span>
+                                    </div>
+                                    <span class="komoditas-sektor-tag">${escapeHtml(it.sektor)}</span>
+                                </div>
+                                <div class="komoditas-metrics-row">
+                                    <span class="metric-chip">Luas: ${formatNumber(it.luas)} M</span>
+                                    <span class="metric-chip">Hasil: ${formatNumber(it.hasil)} Ton</span>
+                                    ${ekorBadge}
+                                </div>
+                            </div>
+                        `;
+                    })
+                    .join("")}
+            </div>
+        `;
 
         const masaTanamList = grp.items
             .map((it) => `<span class="date-line">${escapeHtml(formatDateDMY(it.masaTanam))}</span>`)
@@ -1020,8 +1041,8 @@ function downloadExcel() {
 
     const ws = XLSX.utils.json_to_sheet(rows);
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Ketahanan Pangan STERAU");
-    XLSX.writeFile(wb, `Ketahanan_Pangan_STERAU_TNI_AU_${getTodayDateWIB()}.xlsx`);
+    XLSX.utils.book_append_sheet(wb, ws, "Ketahanan Pangan Mabes AU");
+    XLSX.writeFile(wb, `Ketahanan_Pangan_MABES_TNI_AU_${getTodayDateWIB()}.xlsx`);
 }
 
 function bindEvents() {
