@@ -17,8 +17,6 @@
 
     --sp-emerald: #0f766e;
     --sp-emerald-tint: #f0fdfa;
-    --sp-emerald-border: #99f6e4;
-
     --sp-crimson: #991b1b;
     --sp-crimson-tint: #fef2f2;
     --sp-crimson-border: #fecaca;
@@ -530,7 +528,7 @@ main.wrapper {
 
 .kpi-value {
     display: block;
-    font-size: 24px;
+    font-size: 26px;
     font-weight: 800;
     color: var(--sp-ink-primary);
     margin: 7px 0 4px;
@@ -699,12 +697,6 @@ main.wrapper {
     border-radius: var(--radius-sm);
     padding: 11px;
     box-shadow: var(--shadow-subtle);
-    transition: border-left-color 0.2s var(--ease-state), background-color 0.2s var(--ease-state);
-}
-
-.bulk-item-card.is-ekor-card {
-    border-left-color: var(--sp-emerald);
-    background: #fcfffe;
 }
 
 .bulk-item-card.is-tidak-sesuai {
@@ -749,49 +741,9 @@ main.wrapper {
     color: var(--sp-ink-primary);
 }
 
-.bulk-item-card input:focus,
-.bulk-item-card select:focus {
-    outline: none;
-    border-color: var(--sp-navy-800);
-    box-shadow: 0 0 0 2.5px rgba(19, 56, 99, 0.1);
-}
-
-/* PILIHAN SATUAN HASIL (TON / EKOR) UNTUK KOMODITAS PETERNAKAN & PERIKANAN */
-.bulk-hasil-label-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    margin-bottom: 3px;
-}
-
-.bulk-hasil-label-row .bulk-label-hasil {
-    margin-bottom: 0;
-}
-
-.select-satuan-komoditas {
-    width: auto !important;
-    min-width: 64px;
-    padding: 2px 6px !important;
-    font-size: 11px !important;
-    font-weight: 700 !important;
-    border-radius: 4px !important;
-    background-color: var(--sp-paper-subtle) !important;
-    color: var(--sp-navy-900) !important;
-    cursor: pointer;
-    transition: background-color 0.18s var(--ease-state), color 0.18s var(--ease-state), border-color 0.18s var(--ease-state);
-}
-
-.select-satuan-komoditas.is-ekor {
-    background-color: var(--sp-emerald-tint) !important;
-    color: var(--sp-emerald) !important;
-    border-color: var(--sp-emerald-border) !important;
-}
-
 .bulk-totals-bar {
     display: flex;
     justify-content: space-between;
-    flex-wrap: wrap;
     gap: 8px;
     font-size: 12px;
     background: #eff6ff;
@@ -1011,37 +963,10 @@ main.wrapper {
     line-height: 1.4;
 }
 
-.komoditas-chip-ekor {
-    background: var(--sp-emerald-tint);
-    border-color: var(--sp-emerald-border);
-    border-left-color: var(--sp-emerald);
-}
-
 .komoditas-chip-tidak-sesuai {
     background: var(--sp-crimson-tint);
     border-color: var(--sp-crimson-border);
     border-left-color: var(--sp-crimson);
-}
-
-.badge-satuan-ton,
-.badge-satuan-ekor {
-    display: inline-block;
-    font-size: 10px;
-    font-weight: 700;
-    padding: 1px 6px;
-    border-radius: 999px;
-    letter-spacing: 0.3px;
-}
-
-.badge-satuan-ton {
-    background: var(--sp-gold-tint);
-    color: #785206;
-    border: 1px solid #f3d27a;
-}
-
-.badge-satuan-ekor {
-    background: var(--sp-emerald);
-    color: #ffffff;
 }
 
 .badge-tidak-sesuai {
