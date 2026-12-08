@@ -241,9 +241,11 @@ function sanitizeRecordsList(records) {
     });
 }
 
-function removeKVWorkerBadge() {
+function removeHiddenBadges() {
     document
-        .querySelectorAll("#kv-status-badge, .kv-badge, .badge-kv-worker, [data-kv-worker], [id*='kv-worker'], [class*='kv-worker']")
+        .querySelectorAll(
+            "#kv-status-badge, .kv-badge, .badge-kv-worker, [data-kv-worker], [id*='kv-worker'], [class*='kv-worker'], .badge-sterau-highlight"
+        )
         .forEach((node) => node.remove());
 }
 
@@ -393,7 +395,7 @@ function setStatusBadge(label, isOnline = false) {
     if (!el.statusSinkron) return;
     el.statusSinkron.textContent = label || "Mode Lokal";
     el.statusSinkron.className = isOnline ? "status-badge online" : "status-badge";
-    removeKVWorkerBadge();
+    removeHiddenBadges();
 }
 
 function initFirebaseIfConfigured() {
@@ -895,24 +897,39 @@ function renderTable(groups) {
             tr.classList.add("row-highlight");
         }
 
-        const sektorList = grp.items.map((it) => escapeHtml(it.sektor)).join("<br>");
+        const sektorList = grp.items
+            .map((it) => `<span class="sektor-line">${escapeHtml(it.sektor)}</span>`)
+            .join("");
+
         const komoditasDetail = grp.items
             .map((it) => {
-                const ekorText = isSektorTanpaEkor(it.sektor)
-                    ? "Ekor: Nonaktif"
-                    : `Ekor: ${formatNumber(it.ekor)}`;
-                return `${escapeHtml(it.komoditas)} (Luas: ${formatNumber(it.luas)} M, Hasil: ${formatNumber(it.hasil)} Ton, ${ekorText})`;
+                const isLocked = isSektorTanpaEkor(it.sektor);
+                const ekorBadge = isLocked
+                    ? `<span class="metric-chip is-locked">Ekor: Nonaktif</span>`
+                    : `<span class="metric-chip">Ekor: ${formatNumber(it.ekor)}</span>`;
+                return `
+                    <span class="komoditas-line">
+                        <strong>${escapeHtml(it.komoditas)}</strong>
+                        <span class="metric-chip">Luas: ${formatNumber(it.luas)} M</span>
+                        <span class="metric-chip">Hasil: ${formatNumber(it.hasil)} Ton</span>
+                        ${ekorBadge}
+                    </span>
+                `;
             })
-            .join("<br>");
+            .join("");
 
-        const masaTanamList = grp.items.map((it) => escapeHtml(formatDateDMY(it.masaTanam))).join("<br>");
-        const masaPanenList = grp.items.map((it) => escapeHtml(formatDateDMY(it.masaPanen))).join("<br>");
+        const masaTanamList = grp.items
+            .map((it) => `<span class="date-line">${escapeHtml(formatDateDMY(it.masaTanam))}</span>`)
+            .join("");
+        const masaPanenList = grp.items
+            .map((it) => `<span class="date-line">${escapeHtml(formatDateDMY(it.masaPanen))}</span>`)
+            .join("");
 
         tr.innerHTML = `
             <td class="col-no">${idx + 1}</td>
             <td>${escapeHtml(formatDateDMY(grp.tanggal))}</td>
-            <td>${escapeHtml(grp.kodau)}</td>
-            <td><strong>${escapeHtml(grp.lanud)}</strong></td>
+            <td><span class="kodau-pill">${escapeHtml(grp.kodau)}</span></td>
+            <td><span class="lanud-title">${escapeHtml(grp.lanud)}</span></td>
             <td>${sektorList}</td>
             <td>${komoditasDetail}</td>
             <td>${masaTanamList}</td>
@@ -969,7 +986,7 @@ function renderTable(groups) {
 }
 
 function renderAll() {
-    removeKVWorkerBadge();
+    removeHiddenBadges();
     const filtered = getFilteredRecords();
     const groups = groupRecordsByLanud(filtered);
     updateKpiSummary(filtered);
@@ -1057,7 +1074,7 @@ function bindEvents() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-    removeKVWorkerBadge();
+    removeHiddenBadges();
     if (el.tanggal) el.tanggal.value = getTodayDateWIB();
     populateLanudSelect("");
     populateFilterLanudSelect("ALL");
