@@ -1,5 +1,5 @@
 /* ============================================================================
-- DASHBOARD KETAHANAN PANGAN TNI AU — STERAU
+- DASHBOARD KETAHANAN PANGAN TNI AU — MARKAS BESAR TNI ANGKATAN UDARA
 - File: script.js
 - ============================================================================ */
 
@@ -16,6 +16,8 @@ const FIREBASE_CONFIG = {
 };
 const FIREBASE_DB_PATH = "ketahanan_pangan_tniau_v2";
 const LOCAL_STORAGE_KEY = "ketahanan_pangan_tniau_data_v2";
+
+const INSTANSI_UTAMA = "Markas Besar TNI Angkatan Udara";
 
 const DATA_WILAYAH_LANUD = {
     "KODAU I": {
@@ -803,7 +805,7 @@ function handleFormSubmit(e) {
 
     if (el.aktivitasTerbaru) {
         el.aktivitasTerbaru.innerHTML = `
-            Update terbaru ke STERAU: <strong>${escapeHtml(lanud)}</strong> (${escapeHtml(kodau)}) — <strong>${newLanudRecords.length}</strong> komoditas disatukan dalam 1 baris &bull; Pelapor: <strong>${escapeHtml(pelapor)}</strong> &bull; <span>${escapeHtml(stampWib)}</span>
+            Update terbaru ke <strong>${escapeHtml(INSTANSI_UTAMA)}</strong>: <strong>${escapeHtml(lanud)}</strong> (${escapeHtml(kodau)}) — <strong>${newLanudRecords.length}</strong> komoditas disusun lurus per baris &bull; Pelapor: <strong>${escapeHtml(pelapor)}</strong> &bull; <span>${escapeHtml(stampWib)}</span>
         `;
     }
 }
@@ -977,7 +979,10 @@ function renderTable(groups) {
             <td class="col-no">${idx + 1}</td>
             <td>${escapeHtml(formatDateDMY(grp.tanggal))}</td>
             <td><span class="kodau-pill">${escapeHtml(grp.kodau)}</span></td>
-            <td><span class="lanud-title">${escapeHtml(grp.lanud)}</span></td>
+            <td>
+                <span class="lanud-title">${escapeHtml(grp.lanud)}</span>
+                <span class="lanud-sub-count">${grp.items.length} Komoditas</span>
+            </td>
             <td class="td-aligned-stack">${sektorStackHtml}</td>
             <td class="td-aligned-stack">${komoditasStackHtml}</td>
             <td class="td-aligned-stack">${masaTanamStackHtml}</td>
@@ -1068,8 +1073,8 @@ function downloadExcel() {
 
     const ws = XLSX.utils.json_to_sheet(rows);
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Ketahanan Pangan STERAU");
-    XLSX.writeFile(wb, `Ketahanan_Pangan_STERAU_TNI_AU_${getTodayDateWIB()}.xlsx`);
+    XLSX.utils.book_append_sheet(wb, ws, "Ketahanan Pangan Mabes AU");
+    XLSX.writeFile(wb, `Ketahanan_Pangan_Mabes_TNI_AU_${getTodayDateWIB()}.xlsx`);
 }
 
 function bindEvents() {
