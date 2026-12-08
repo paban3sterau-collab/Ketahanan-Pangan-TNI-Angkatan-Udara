@@ -1,6 +1,6 @@
 /* ============================================================================
 - DASHBOARD KETAHANAN PANGAN TNI AU — SWA BHUWANA PAKSA
-- File: script.js
+- File: script.js (Sinkronisasi Ekor untuk Sektor Peternakan & Perikanan)
 - ============================================================================ */
 
 const WORKER_API_URL = "https://ketahananpangantniangkatanudara.paban3sterau.workers.dev";
@@ -20,153 +20,154 @@ const LOCAL_STORAGE_KEY = "ketahanan_pangan_tniau_data_v2";
 const DATA_WILAYAH_LANUD = {
     "KODAU I": {
         "Lanud Halim Perdanakusuma (Jakarta)": [
-            { sektor: "Pertanian", komoditas: "Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" },
-            { sektor: "Pertanian", komoditas: "Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" },
+            { sektor: "Pertanian", komoditas: "Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Atang Sendjaja (Bogor)": [
-            { sektor: "Pertanian", komoditas: "Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" },
-            { sektor: "Perikanan", komoditas: "Ikan Nila", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" },
+            { sektor: "Perikanan", komoditas: "Ikan Nila", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Husein Sastranegara (Bandung)": [
-            { sektor: "Pertanian", komoditas: "Sayuran & Hortikultura", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Sayuran & Hortikultura", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Roesmin Nurjadin (Pekanbaru)": [
-            { sektor: "Pertanian", komoditas: "Jagung Hibrida", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Jagung Hibrida", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Supadio (Pontianak)": [
-            { sektor: "Pertanian", komoditas: "Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Suryadarma (Kalijati)": [
-            { sektor: "Pertanian", komoditas: "Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Soewondo (Medan)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Sayuran", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Jagung & Sayuran", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Raden Sadjad (Ranai)": [
-            { sektor: "Pertanian", komoditas: "Hortikultura & Umbi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Hortikultura & Umbi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Sulaiman (Bandung)": [
-            { sektor: "Pertanian", komoditas: "Sayuran Hidroponik", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Sayuran Hidroponik", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Sultan Iskandar Muda (Aceh)": [
-            { sektor: "Pertanian", komoditas: "Padi & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Padi & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Sri Mulyono Herlambang (Palembang)": [
-            { sektor: "Pertanian", komoditas: "Padi & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Padi & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Sutan Sjahrir (Padang)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Cabai", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Jagung & Cabai", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Raja Haji Fisabilillah (Tanjung Pinang)": [
-            { sektor: "Pertanian", komoditas: "Sayuran & Cabai", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Sayuran & Cabai", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Wiriadinata (Tasikmalaya)": [
-            { sektor: "Pertanian", komoditas: "Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Maimun Saleh (Sabang)": [
-            { sektor: "Pertanian", komoditas: "Hortikultura", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Hortikultura", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud H.A.S. Hanandjoeddin (Tanjung Pandan)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Sayuran", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Jagung & Sayuran", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Hang Nadim (Batam)": [
-            { sektor: "Pertanian", komoditas: "Sayuran Hidroponik", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Sayuran Hidroponik", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Pangeran M. Bun Yamin (Lampung)": [
-            { sektor: "Pertanian", komoditas: "Singkong & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Singkong & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Harry Hadisoemantri (Singkawang)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Jagung & Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Sugiri Sukani (Majalengka)": [
-            { sektor: "Pertanian", komoditas: "Padi & Tebu", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Padi & Tebu", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Iskandar (Pangkalan Bun)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Sayuran", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Jagung & Sayuran", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Sultan Ageng Tirtayasa (Serang)": [
-            { sektor: "Pertanian", komoditas: "Padi & Palawija", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Padi & Palawija", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Saleh Basarah (Rumpin Bogor)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Singkong", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Jagung & Singkong", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ]
     },
     "KODAU II": {
         "Lanud Iswahjudi (Madiun)": [
-            { sektor: "Pertanian", komoditas: "Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Abdulrachman Saleh (Malang)": [
-            { sektor: "Pertanian", komoditas: "Padi & Tebu", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Padi & Tebu", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Sultan Hasanuddin (Makassar)": [
-            { sektor: "Pertanian", komoditas: "Padi & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Padi & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Sam Ratulangi (Manado)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Hortikultura", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Jagung & Hortikultura", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud El Tari (Kupang)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Kacang Tanah", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Jagung & Kacang Tanah", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Adisutjipto (Yogyakarta)": [
-            { sektor: "Pertanian", komoditas: "Padi & Sayuran", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Padi & Sayuran", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Adi Soemarmo (Surakarta)": [
-            { sektor: "Pertanian", komoditas: "Padi & Palawija", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Padi & Palawija", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Anang Busra (Tarakan)": [
-            { sektor: "Pertanian", komoditas: "Sayuran & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Sayuran & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Muljono (Surabaya)": [
-            { sektor: "Perikanan", komoditas: "Ikan Nila", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Perikanan", komoditas: "Ikan Nila", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Dhomber (Balikpapan)": [
-            { sektor: "Pertanian", komoditas: "Sayuran & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Sayuran & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud I Gusti Ngurah Rai (Bali)": [
-            { sektor: "Pertanian", komoditas: "Hortikultura", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Hortikultura", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud TGKH. M. Zainuddin Abdul Madjid (Mataram)": [
-            { sektor: "Pertanian", komoditas: "Padi & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Padi & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Sjamsudin Noor (Banjarmasin)": [
-            { sektor: "Pertanian", komoditas: "Padi & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Padi & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Haluoleo (Kendari)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Jagung & Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Jenderal Besar Soedirman (Purbalingga)": [
-            { sektor: "Pertanian", komoditas: "Padi & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Padi & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ]
     },
     "KODAU III": {
         "Lanud Manuhua (Biak)": [
-            { sektor: "Pertanian", komoditas: "Sayuran & Umbi-umbian", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Sayuran & Umbi-umbian", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Silas Papare (Jayapura)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Sayuran", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Jagung & Sayuran", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Pattimura (Ambon)": [
-            { sektor: "Pertanian", komoditas: "Hortikultura & Umbi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Hortikultura & Umbi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Johannes Abraham Dimara (Merauke)": [
-            { sektor: "Pertanian", komoditas: "Padi & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Padi & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Leo Wattimena (Morotai)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Kelapa", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Jagung & Kelapa", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Yohanis Kapiyau (Timika)": [
-            { sektor: "Pertanian", komoditas: "Sayuran & Perikanan", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Sayuran & Perikanan", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Dumatubun (Langgur)": [
-            { sektor: "Pertanian", komoditas: "Umbi-umbian & Sayuran", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Umbi-umbian & Sayuran", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud IG. Dewanto (Saumlaki)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Hortikultura", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Pertanian", komoditas: "Jagung & Hortikultura", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
         ]
     }
 };
 
 const OPSI_SEKTOR = ["Pertanian", "Perkebunan", "Peternakan", "Perikanan"];
+const SEKTOR_BER_EKOR = new Set(["Peternakan", "Perikanan"]);
 
 const el = {
     jamWib: document.getElementById("jam-wib"),
@@ -205,6 +206,10 @@ let dbRef = null;
 let stateRecords = [];
 let editingLanudKey = null;
 let recentHighlightKey = null;
+
+function isSektorEkor(sektor) {
+    return SEKTOR_BER_EKOR.has(String(sektor || "").trim());
+}
 
 function removeKVWorkerBadge() {
     document
@@ -337,6 +342,7 @@ function buildInitialRecords() {
                     masaPanen: normalizeDateInput(item.masaPanen),
                     luas: parseNumber(item.luas),
                     hasil: parseNumber(item.hasil),
+                    ekor: parseNumber(item.ekor),
                     kondisi: item.kondisi || "Sesuai",
                     keterangan: item.keterangan || "",
                     pelapor: "Tim Satgas Hanpangan Satuan",
@@ -422,22 +428,36 @@ async function initStorage() {
             stateRecords = remoteRecords;
             saveLocal();
             renderAll();
+        } else if (Array.isArray(remoteRecords) && remoteRecords.length === 0) {
+            await fetch(WORKER_API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ records: stateRecords })
+            });
         }
-        setStatusBadge("Mode Lokal", false);
+        setStatusBadge("Sinkron KV", true);
     } catch (_) {
         setStatusBadge("Mode Lokal", false);
     }
 }
 
-function persistRecords() {
+async function persistRecords(patchPayload = null) {
     saveLocal();
     if (dbRef) dbRef.set(stateRecords).catch(() => {});
-    if (WORKER_API_URL) {
-        fetch(WORKER_API_URL, {
-            method: "POST",
+    if (!WORKER_API_URL) return;
+
+    try {
+        const method = patchPayload ? "PATCH" : "POST";
+        const body = patchPayload ? JSON.stringify(patchPayload) : JSON.stringify({ records: stateRecords });
+        const res = await fetch(WORKER_API_URL, {
+            method,
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ records: stateRecords })
-        }).catch(() => {});
+            body
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setStatusBadge("Sinkron KV", true);
+    } catch (_) {
+        setStatusBadge("Mode Lokal", false);
     }
 }
 
@@ -459,18 +479,41 @@ function populateLanudSelect(kodauValue, selectedLanud = "") {
     });
 }
 
+function syncCardSektorUI(card) {
+    const sektorVal = card.querySelector(".bulk-sektor")?.value || "Pertanian";
+    const isEkor = isSektorEkor(sektorVal);
+    const ekorWrap = card.querySelector(".bulk-ekor-wrap");
+    const ekorInput = card.querySelector(".bulk-ekor");
+    const hasilLabel = card.querySelector(".bulk-hasil-label");
+
+    if (ekorWrap) {
+        ekorWrap.classList.toggle("is-highlighted", isEkor);
+    }
+    if (ekorInput) {
+        ekorInput.dataset.activeSektor = isEkor ? sektorVal : "";
+    }
+    if (hasilLabel) {
+        hasilLabel.textContent = isEkor
+            ? `Hasil Panen / Produksi (Ton) • ${sektorVal}`
+            : "Hasil Panen (Ton)";
+    }
+}
+
 function createBulkCard(item = {}) {
     const card = document.createElement("div");
     const isTidakSesuai = item.kondisi === "Tidak Sesuai";
+    const sektorAwal = item.sektor || "Pertanian";
+    const isEkorAwal = isSektorEkor(sektorAwal);
+
     card.className = `bulk-item-card${isTidakSesuai ? " is-tidak-sesuai" : ""}`;
 
     const sektorOptions = OPSI_SEKTOR.map(
-        (s) => `<option value="${s}" ${item.sektor === s ? "selected" : ""}>${s}</option>`
+        (s) => `<option value="${s}" ${sektorAwal === s ? "selected" : ""}>${s}</option>`
     ).join("");
 
     card.innerHTML = `
         <div class="bulk-item-top">
-            <input type="text" class="bulk-komoditas-nama" placeholder="Nama Komoditas" value="${escapeHtml(item.komoditas || "")}" required>
+            <input type="text" class="bulk-komoditas-nama" placeholder="Nama Komoditas (mis. Sapi, Nila, Padi)" value="${escapeHtml(item.komoditas || "")}" required>
             <select class="bulk-sektor" aria-label="Sektor">${sektorOptions}</select>
             <button type="button" class="btn-hapus-baris-bulk" title="Hapus komoditas">&times;</button>
         </div>
@@ -491,23 +534,38 @@ function createBulkCard(item = {}) {
                 <input type="date" class="bulk-masa-panen" value="${escapeHtml(normalizeDateInput(item.masaPanen))}">
             </div>
             <div class="bulk-mini-field">
-                <label>Luas Lahan (M)</label>
+                <label>Luas Lahan / Kolam (M)</label>
                 <input type="number" step="any" min="0" class="bulk-luas" value="${parseNumber(item.luas)}">
             </div>
             <div class="bulk-mini-field">
-                <label>Hasil Panen (Ton)</label>
+                <label class="bulk-hasil-label">${isEkorAwal ? `Hasil Panen / Produksi (Ton) • ${sektorAwal}` : "Hasil Panen (Ton)"}</label>
                 <input type="number" step="any" min="0" class="bulk-hasil" value="${parseNumber(item.hasil)}">
+            </div>
+            <div class="bulk-mini-field bulk-ekor-wrap${isEkorAwal ? " is-highlighted" : ""}">
+                <label>Jumlah Populasi (Ekor)</label>
+                <input type="number" step="1" min="0" class="bulk-ekor" placeholder="0 Ekor" value="${parseNumber(item.ekor)}">
             </div>
         </div>
     `;
+
+    card.querySelector(".bulk-sektor").addEventListener("change", () => {
+        syncCardSektorUI(card);
+        refreshBulkTotalsBar();
+    });
+
+    card.querySelector(".bulk-kondisi-lapangan").addEventListener("change", (ev) => {
+        card.classList.toggle("is-tidak-sesuai", ev.target.value === "Tidak Sesuai");
+    });
 
     card.querySelector(".btn-hapus-baris-bulk").addEventListener("click", () => {
         card.remove();
         refreshBulkTotalsBar();
     });
-    card.querySelectorAll(".bulk-luas, .bulk-hasil").forEach((inp) => {
+
+    card.querySelectorAll(".bulk-luas, .bulk-hasil, .bulk-ekor").forEach((inp) => {
         inp.addEventListener("input", refreshBulkTotalsBar);
     });
+
     return card;
 }
 
@@ -524,9 +582,11 @@ function refreshBulkTotalsBar() {
 
     let sumLuas = 0;
     let sumHasil = 0;
+    let sumEkor = 0;
     cards.forEach((c) => {
         sumLuas += parseNumber(c.querySelector(".bulk-luas")?.value);
         sumHasil += parseNumber(c.querySelector(".bulk-hasil")?.value);
+        sumEkor += parseNumber(c.querySelector(".bulk-ekor")?.value);
     });
 
     const bar = totalsBar || document.createElement("div");
@@ -535,6 +595,7 @@ function refreshBulkTotalsBar() {
         <span>Item: <strong>${cards.length}</strong></span>
         <span>Luas: <strong>${formatNumber(sumLuas)} M</strong></span>
         <span>Hasil: <strong>${formatNumber(sumHasil)} Ton</strong></span>
+        <span>Ekor: <strong>${formatNumber(sumEkor)} Ekor</strong></span>
     `;
     if (!totalsBar) el.bulkList.prepend(bar);
 }
@@ -593,7 +654,7 @@ function handleFormSubmit(e) {
 
     const nowMs = Date.now();
     const stampWib = getUpdateStampWIB();
-    const newRecords = [];
+    const newLanudRecords = [];
 
     for (let i = 0; i < cards.length; i++) {
         const card = cards[i];
@@ -602,17 +663,21 @@ function handleFormSubmit(e) {
             alert(`Nama komoditas pada baris ke-${i + 1} wajib diisi.`);
             return;
         }
-        newRecords.push({
+        const sektor = card.querySelector(".bulk-sektor")?.value || "Pertanian";
+        const ekorVal = parseNumber(card.querySelector(".bulk-ekor")?.value);
+
+        newLanudRecords.push({
             id: `${kodau}__${lanud}__${nowMs}__${i}`,
             tanggal,
             kodau,
             lanud,
-            sektor: card.querySelector(".bulk-sektor")?.value || "Pertanian",
+            sektor,
             komoditas,
             masaTanam: normalizeDateInput(card.querySelector(".bulk-masa-tanam")?.value),
             masaPanen: normalizeDateInput(card.querySelector(".bulk-masa-panen")?.value),
             luas: parseNumber(card.querySelector(".bulk-luas")?.value),
             hasil: parseNumber(card.querySelector(".bulk-hasil")?.value),
+            ekor: isSektorEkor(sektor) ? ekorVal : ekorVal,
             kondisi: card.querySelector(".bulk-kondisi-lapangan")?.value || "Sesuai",
             keterangan: (card.querySelector(".bulk-keterangan-lapangan")?.value || "").trim(),
             pelapor,
@@ -622,7 +687,7 @@ function handleFormSubmit(e) {
         });
     }
 
-    stateRecords = stateRecords.filter((r) => !(r.kodau === kodau && r.lanud === lanud)).concat(newRecords);
+    stateRecords = stateRecords.filter((r) => !(r.kodau === kodau && r.lanud === lanud)).concat(newLanudRecords);
     recentHighlightKey = makeLanudKey(kodau, lanud);
     editingLanudKey = null;
 
@@ -630,12 +695,12 @@ function handleFormSubmit(e) {
     if (el.judulForm) el.judulForm.textContent = "Update Semua Komoditas Lanud";
     if (el.btnSimpanForm) el.btnSimpanForm.textContent = "Simpan Semua Komoditas Lanud";
 
-    persistRecords();
+    persistRecords({ kodau, lanud, lanudRecords: newLanudRecords });
     renderAll();
 
     if (el.aktivitasTerbaru) {
         el.aktivitasTerbaru.innerHTML = `
-            Update terbaru: <strong>${escapeHtml(lanud)}</strong> (${escapeHtml(kodau)}) — <strong>${newRecords.length}</strong> komoditas disatukan dalam 1 baris &bull; Pelapor: <strong>${escapeHtml(pelapor)}</strong> &bull; <span>${escapeHtml(stampWib)}</span>
+            Update terbaru: <strong>${escapeHtml(lanud)}</strong> (${escapeHtml(kodau)}) — <strong>${newLanudRecords.length}</strong> komoditas disatukan dalam 1 baris &bull; Pelapor: <strong>${escapeHtml(pelapor)}</strong> &bull; <span>${escapeHtml(stampWib)}</span>
         `;
     }
 }
@@ -657,6 +722,7 @@ function groupRecordsByLanud(records) {
                 updatedAtMs: Number(rec.updatedAtMs || 0),
                 totalLuas: 0,
                 totalHasil: 0,
+                totalEkor: 0,
                 items: []
             });
         }
@@ -665,6 +731,7 @@ function groupRecordsByLanud(records) {
         grp.items.push(rec);
         grp.totalLuas += parseNumber(rec.luas);
         grp.totalHasil += parseNumber(rec.hasil);
+        grp.totalEkor += parseNumber(rec.ekor);
         if (rec.tanggal && rec.tanggal > grp.tanggal) grp.tanggal = rec.tanggal;
         if (rec.pelapor) grp.pelapor = rec.pelapor;
         if (Number(rec.updatedAtMs || 0) >= grp.updatedAtMs && rec.updateTerakhir) {
@@ -691,7 +758,7 @@ function getFilteredRecords() {
         if (fKodau !== "ALL" && r.kodau !== fKodau) return false;
         if (fLanud !== "ALL" && r.lanud !== fLanud) return false;
         if (q) {
-            const hay = `${r.kodau} ${r.lanud} ${r.sektor} ${r.komoditas} ${r.pelapor} ${r.keterangan}`.toLowerCase();
+            const hay = `${r.kodau} ${r.lanud} ${r.sektor} ${r.komoditas} ${r.pelapor} ${r.keterangan} ${r.ekor || 0}`.toLowerCase();
             if (!hay.includes(q)) return false;
         }
         return true;
@@ -731,6 +798,14 @@ function renderKPI(filteredRecords) {
     el.totalHasil.textContent = `${formatNumber(filteredRecords.reduce((s, r) => s + parseNumber(r.hasil), 0))} Ton`;
 }
 
+function formatItemMetrics(it) {
+    const hasilStr = `${formatNumber(it.hasil)} Ton`;
+    const ekorNum = parseNumber(it.ekor);
+    const showEkor = isSektorEkor(it.sektor) || ekorNum > 0;
+    const ekorStr = showEkor ? ` &bull; <strong>${formatNumber(ekorNum)} Ekor</strong>` : "";
+    return `${formatNumber(it.luas)} M &bull; ${hasilStr}${ekorStr}`;
+}
+
 function renderTable(groups) {
     el.outputTbody.innerHTML = "";
     if (!groups.length) {
@@ -752,7 +827,7 @@ function renderTable(groups) {
                 const tidakSesuai = it.kondisi === "Tidak Sesuai";
                 const ket = it.keterangan ? ` (${escapeHtml(it.keterangan)})` : "";
                 return `<span class="komoditas-chip ${tidakSesuai ? "komoditas-chip-tidak-sesuai" : ""}">
-                    <strong>${escapeHtml(it.komoditas)}</strong>: ${formatNumber(it.luas)} M &bull; ${formatNumber(it.hasil)} Ton${ket}
+                    <strong>${escapeHtml(it.komoditas)}</strong>: ${formatItemMetrics(it)}${ket}
                     ${tidakSesuai ? `<span class="badge-tidak-sesuai">Tidak Sesuai</span>` : ""}
                 </span>`;
             })
@@ -795,7 +870,7 @@ function renderTable(groups) {
                 });
 
                 recentHighlightKey = grp.key;
-                persistRecords();
+                persistRecords({ kodau: grp.kodau, lanud: grp.lanud, lanudRecords: matching });
                 renderAll();
             });
 
@@ -825,7 +900,7 @@ function renderTable(groups) {
             if (!confirm(`Hapus seluruh data komoditas pada ${grp.lanud}?`)) return;
             stateRecords = stateRecords.filter((item) => makeLanudKey(item.kodau, item.lanud) !== grp.key);
             if (editingLanudKey === grp.key) resetForm();
-            persistRecords();
+            persistRecords({ kodau: grp.kodau, lanud: grp.lanud, lanudRecords: [] });
             renderAll();
         });
 
@@ -853,7 +928,8 @@ function downloadExcel() {
         "Masa Tanam": formatDateDMY(r.masaTanam),
         "Masa Panen": formatDateDMY(r.masaPanen),
         "Luas (M)": parseNumber(r.luas),
-        "Hasil (Ton)": parseNumber(r.hasil),
+        "Hasil Panen (Ton)": parseNumber(r.hasil),
+        "Jumlah (Ekor)": parseNumber(r.ekor),
         Kondisi: r.kondisi || "Sesuai",
         Keterangan: r.keterangan || "",
         Pelapor: r.pelapor,
@@ -886,7 +962,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (el.btnTambahKomoditasRow) {
         el.btnTambahKomoditasRow.addEventListener("click", () => {
             el.bulkList.querySelector(".bulk-empty")?.remove();
-            el.bulkList.appendChild(createBulkCard({ kondisi: "Sesuai", sektor: "Pertanian", luas: 0, hasil: 0 }));
+            el.bulkList.appendChild(createBulkCard({ kondisi: "Sesuai", sektor: "Pertanian", luas: 0, hasil: 0, ekor: 0 }));
             refreshBulkTotalsBar();
         });
     }
