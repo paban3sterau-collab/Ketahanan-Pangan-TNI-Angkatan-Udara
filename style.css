@@ -31,6 +31,10 @@
     --sp-ink-secondary: #334155;
     --sp-ink-muted: #64748b;
 
+    --sp-locked-bg: #eef2f6;
+    --sp-locked-border: #cbd5e1;
+    --sp-locked-ink: #64748b;
+
     --radius-sm: 6px;
     --radius-md: 10px;
     --radius-lg: 14px;
@@ -550,11 +554,13 @@ main.wrapper {
     align-items: start;
 }
 
-.grid-layout.is-expanded {
+.grid-layout.is-expanded,
+.grid-layout.table-expanded {
     grid-template-columns: minmax(0, 1fr);
 }
 
-.grid-layout.is-expanded .kolom-kiri {
+.grid-layout.is-expanded .kolom-kiri,
+.grid-layout.table-expanded .kolom-kiri {
     display: none;
 }
 
@@ -647,9 +653,12 @@ main.wrapper {
     box-shadow: 0 0 0 3px rgba(19, 56, 99, 0.12);
 }
 
-.field select:disabled {
-    background: var(--sp-paper-subtle);
-    color: var(--sp-ink-muted);
+.field select:disabled,
+.field input:disabled,
+.field input[readonly] {
+    background: var(--sp-locked-bg);
+    color: var(--sp-locked-ink);
+    border-color: var(--sp-locked-border);
     cursor: not-allowed;
 }
 
@@ -703,6 +712,10 @@ main.wrapper {
 .bulk-item-card.is-tidak-sesuai {
     border-left-color: var(--sp-crimson);
     background: #fffdfd;
+}
+
+.bulk-item-card.is-ekor-locked {
+    border-left-color: var(--sp-slate-blue);
 }
 
 .bulk-item-top,
@@ -773,7 +786,16 @@ main.wrapper {
     box-shadow: 0 0 0 2.5px rgba(19, 56, 99, 0.12);
 }
 
-/* SINKRONISASI KOLOM PETERNAKAN & PERIKANAN (HASIL PANEN & EKOR) */
+.bulk-item-card input:disabled,
+.bulk-item-card input[readonly] {
+    background: var(--sp-locked-bg);
+    color: var(--sp-locked-ink);
+    border-color: var(--sp-locked-border);
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* SINKRONISASI KOLOM EKOR (TERKUNCI UNTUK PERTANIAN/PERKEBUNAN, AKTIF UNTUK PETERNAKAN/PERIKANAN) */
 .bulk-ekor-wrap {
     grid-column: 1 / -1;
     padding: 7px 9px;
@@ -783,10 +805,22 @@ main.wrapper {
     transition: background-color 0.2s var(--ease-state), border-color 0.2s var(--ease-state);
 }
 
+.bulk-ekor-wrap.is-ekor-disabled {
+    background: var(--sp-locked-bg);
+    border: 1px solid var(--sp-locked-border);
+    border-left: 3px solid var(--sp-locked-ink);
+    opacity: 0.92;
+}
+
+.bulk-ekor-wrap.is-ekor-disabled label {
+    color: var(--sp-locked-ink);
+}
+
 .bulk-ekor-wrap.is-highlighted {
     background: var(--sp-gold-tint);
     border: 1px solid var(--sp-gold-champagne);
     border-left: 3px solid var(--sp-gold-champagne);
+    opacity: 1;
 }
 
 .bulk-ekor-wrap.is-highlighted label {
@@ -799,6 +833,18 @@ main.wrapper {
     background: #ffffff;
     font-weight: 700;
     color: var(--sp-navy-950);
+}
+
+.bulk-ekor-hint {
+    display: block;
+    margin-top: 4px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--sp-ink-muted);
+}
+
+.bulk-ekor-wrap.is-highlighted .bulk-ekor-hint {
+    color: #785206;
 }
 
 .bulk-totals-bar {
@@ -1011,7 +1057,8 @@ main.wrapper {
 .sheet-table tbody tr:nth-child(even) { background: #fafbfd; }
 .sheet-table tbody tr:hover { background: #f1f6fc; }
 
-.row-recent td { background: var(--sp-emerald-tint) !important; }
+.row-recent td,
+.row-highlight td { background: var(--sp-emerald-tint) !important; }
 .row-editing td { background: var(--sp-gold-tint) !important; }
 
 .komoditas-chips-wrap {
@@ -1051,18 +1098,21 @@ main.wrapper {
     border-radius: 999px;
 }
 
-.editable-cell {
+.editable-cell,
+.editable-pelapor {
     cursor: text;
     border-radius: var(--radius-sm);
     font-variant-numeric: tabular-nums;
 }
 
-.editable-cell:hover {
+.editable-cell:hover,
+.editable-pelapor:hover {
     background: var(--sp-gold-tint);
     outline: 1px dashed var(--sp-gold-muted);
 }
 
-.editable-cell:focus {
+.editable-cell:focus,
+.editable-pelapor:focus {
     background: #ffffff;
     outline: 2px solid var(--sp-navy-800);
 }
