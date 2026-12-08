@@ -148,18 +148,18 @@
             </div>
             <div class="kpi-card kpi-sky">
                 <span class="kpi-label">Total Luas Lahan</span>
-                <strong id="total-luas" class="kpi-value">0 M</strong>
-                <span class="kpi-sub">Satuan Meter (M)</span>
+                <strong id="total-luas" class="kpi-value">0 M&sup2;</strong>
+                <span class="kpi-sub">Satuan Meter (M&sup2;)</span>
             </div>
             <div class="kpi-card kpi-gold">
                 <span class="kpi-label">Total Hasil Panen</span>
                 <strong id="total-hasil" class="kpi-value">0 Ton</strong>
-                <span class="kpi-sub">Satuan Ton</span>
+                <span class="kpi-sub">Pertanian &amp; Perikanan (Ton)</span>
             </div>
             <div class="kpi-card kpi-emerald">
-                <span class="kpi-label">Wilayah Komando</span>
-                <strong class="kpi-value">46 Lanud</strong>
-                <span class="kpi-sub">KODAU I, II &amp; III</span>
+                <span class="kpi-label">Total Populasi Ternak</span>
+                <strong id="total-ekor" class="kpi-value">0 Ekor</strong>
+                <span class="kpi-sub">Sektor Peternakan (Ekor)</span>
             </div>
         </section>
 
@@ -206,7 +206,7 @@
                             <div class="bulk-komoditas-header">
                                 <div>
                                     <strong>Daftar Komoditas Lanud (Update Sekaligus)</strong>
-                                    <p class="hint-text" style="margin:2px 0 0;">Pilih KODAU &amp; Lanud untuk memuat semua komoditas sekaligus. Isi Luas (M) &amp; Hasil (Ton) per komoditas.</p>
+                                    <p class="hint-text" style="margin:2px 0 0;">Pilih KODAU &amp; Lanud untuk memuat semua komoditas. Isi Luas (M) &amp; Hasil (<strong>Ton</strong> atau <strong>Ekor</strong> untuk peternakan).</p>
                                 </div>
                                 <button type="button" id="btn-tambah-komoditas-row" class="btn-sync-top">+ Komoditas</button>
                             </div>
@@ -271,7 +271,7 @@
                         type="text"
                         id="filter-cari"
                         aria-label="Cari Lanud atau Komoditas"
-                        placeholder="Cari Lanud / Komoditas (mis. Halim padi)..."
+                        placeholder="Cari Lanud / Komoditas (mis. Halim sapi)..."
                     >
                 </div>
 
@@ -289,6 +289,8 @@
                                 <th>Lanud</th>
                                 <th>Sektor</th>
                                 <th>Komoditas</th>
+                                <th>Luas Lahan</th>
+                                <th>Hasil (Ton / Ekor)</th>
                                 <th>Masa Tanam</th>
                                 <th>Masa Panen</th>
                                 <th>Pelapor</th>
@@ -305,7 +307,7 @@
                     <ol class="tatacara-list">
                         <li><strong>Pilih KODAU &amp; Satuan / Lanud:</strong> Pilih <strong>KODAU</strong> lalu pilih <strong>Satuan / Lanud</strong>. Seluruh komoditas Lanud akan langsung muncul sekaligus sehingga tidak perlu menginput satu per satu.</li>
                         <li><strong>Tambah Komoditas Bila Perlu:</strong> Klik tombol <strong>+ Komoditas</strong> jika ada komoditas tambahan di Lanud tersebut.</li>
-                        <li><strong>Isi Tanggal, Pelapor, Luas (M) &amp; Hasil Panen (Ton):</strong> Masukkan tanggal update, identitas pelapor, tanggal masa tanam/panen, luas lahan (<strong>M</strong>), dan hasil panen (<strong>Ton</strong>) pada masing-masing komoditas.</li>
+                        <li><strong>Isi Tanggal, Pelapor, Luas (M) &amp; Hasil (Ton / Ekor):</strong> Masukkan tanggal update, identitas pelapor, luas lahan (<strong>M</strong>), dan hasil panen/ternak dengan memilih satuan <strong>Ton</strong> atau <strong>Ekor</strong> (otomatis terpilih <strong>Ekor</strong> untuk sektor Peternakan).</li>
                         <li><strong>Simpan Sekaligus:</strong> Klik <strong>Simpan Semua Komoditas Lanud</strong> agar seluruh komoditas Lanud ter-update bersamaan dalam 1 baris rumah dan otomatis terhitung pada KPI &amp; rekap.</li>
                         <li><strong>Edit Langsung di Tabel atau Klik Update Lanud:</strong> Anda dapat mengedit nama pelapor langsung pada sel tabel atau klik <strong>Update Lanud</strong> untuk membuka seluruh komoditas Lanud ke form.</li>
                         <li><strong>Filter &amp; Download Excel:</strong> Saring berdasarkan KODAU, Lanud, atau komoditas, lalu klik <strong>Download Excel</strong> untuk mengunduh rekap data.</li>
