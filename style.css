@@ -530,7 +530,7 @@ main.wrapper {
 
 .kpi-value {
     display: block;
-    font-size: 26px;
+    font-size: 24px;
     font-weight: 800;
     color: var(--sp-ink-primary);
     margin: 7px 0 4px;
@@ -702,7 +702,7 @@ main.wrapper {
     transition: border-left-color 0.2s var(--ease-state), background-color 0.2s var(--ease-state);
 }
 
-.bulk-item-card.is-peternakan {
+.bulk-item-card.is-ekor-card {
     border-left-color: var(--sp-emerald);
     background: #fcfffe;
 }
@@ -756,40 +756,36 @@ main.wrapper {
     box-shadow: 0 0 0 2.5px rgba(19, 56, 99, 0.1);
 }
 
-/* PILIHAN SATUAN HASIL (TON / EKOR) UNTUK KOMODITAS PETERNAKAN */
-.hasil-satuan-group {
+/* PILIHAN SATUAN HASIL (TON / EKOR) UNTUK KOMODITAS PETERNAKAN & PERIKANAN */
+.bulk-hasil-label-row {
     display: flex;
-    align-items: stretch;
-    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 3px;
 }
 
-.hasil-satuan-group input {
-    flex: 1;
-    min-width: 0;
-    border-top-right-radius: 0;
-    border-bottom-right-radius: 0;
-    border-right: none;
-    font-variant-numeric: tabular-nums;
+.bulk-hasil-label-row .bulk-label-hasil {
+    margin-bottom: 0;
 }
 
-.hasil-satuan-group select.select-satuan-komoditas {
-    width: 72px;
-    flex-shrink: 0;
-    border-top-left-radius: 0;
-    border-bottom-left-radius: 0;
-    background: var(--sp-paper-subtle);
-    color: var(--sp-navy-900);
-    font-weight: 700;
-    font-size: 11.5px;
-    padding: 6px 6px;
+.select-satuan-komoditas {
+    width: auto !important;
+    min-width: 64px;
+    padding: 2px 6px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    border-radius: 4px !important;
+    background-color: var(--sp-paper-subtle) !important;
+    color: var(--sp-navy-900) !important;
     cursor: pointer;
     transition: background-color 0.18s var(--ease-state), color 0.18s var(--ease-state), border-color 0.18s var(--ease-state);
 }
 
-.hasil-satuan-group select.select-satuan-komoditas.is-ekor {
-    background: var(--sp-emerald-tint);
-    color: var(--sp-emerald);
-    border-color: var(--sp-emerald-border);
+.select-satuan-komoditas.is-ekor {
+    background-color: var(--sp-emerald-tint) !important;
+    color: var(--sp-emerald) !important;
+    border-color: var(--sp-emerald-border) !important;
 }
 
 .bulk-totals-bar {
@@ -1015,7 +1011,7 @@ main.wrapper {
     line-height: 1.4;
 }
 
-.komoditas-chip-peternakan {
+.komoditas-chip-ekor {
     background: var(--sp-emerald-tint);
     border-color: var(--sp-emerald-border);
     border-left-color: var(--sp-emerald);
@@ -1032,7 +1028,7 @@ main.wrapper {
     display: inline-block;
     font-size: 10px;
     font-weight: 700;
-    padding: 1px 7px;
+    padding: 1px 6px;
     border-radius: 999px;
     letter-spacing: 0.3px;
 }
