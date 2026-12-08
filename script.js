@@ -1,5 +1,5 @@
 /* ============================================================================
-- DASHBOARD KETAHANAN PANGAN TNI AU — MARKAS BESAR TNI ANGKATAN UDARA
+- DASHBOARD KETAHANAN PANGAN TNI AU — STERAU
 - File: script.js
 - ============================================================================ */
 
@@ -803,7 +803,7 @@ function handleFormSubmit(e) {
 
     if (el.aktivitasTerbaru) {
         el.aktivitasTerbaru.innerHTML = `
-            Update terbaru ke MARKAS BESAR TNI ANGKATAN UDARA: <strong>${escapeHtml(lanud)}</strong> (${escapeHtml(kodau)}) — <strong>${newLanudRecords.length}</strong> komoditas disatukan dalam 1 baris &bull; Pelapor: <strong>${escapeHtml(pelapor)}</strong> &bull; <span>${escapeHtml(stampWib)}</span>
+            Update terbaru ke STERAU: <strong>${escapeHtml(lanud)}</strong> (${escapeHtml(kodau)}) — <strong>${newLanudRecords.length}</strong> komoditas disatukan dalam 1 baris &bull; Pelapor: <strong>${escapeHtml(pelapor)}</strong> &bull; <span>${escapeHtml(stampWib)}</span>
         `;
     }
 }
@@ -1040,8 +1040,8 @@ function downloadExcel() {
 
     const ws = XLSX.utils.json_to_sheet(rows);
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Ketahanan Pangan Mabes AU");
-    XLSX.writeFile(wb, `Ketahanan_Pangan_MABES_TNI_AU_${getTodayDateWIB()}.xlsx`);
+    XLSX.utils.book_append_sheet(wb, ws, "Ketahanan Pangan STERAU");
+    XLSX.writeFile(wb, `Ketahanan_Pangan_STERAU_TNI_AU_${getTodayDateWIB()}.xlsx`);
 }
 
 function bindEvents() {
