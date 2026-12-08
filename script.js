@@ -903,12 +903,23 @@ function renderTable(groups) {
             tr.classList.add("row-highlight");
         }
 
-        const sektorList = grp.items
-            .map((it) => `<span class="sektor-line">${escapeHtml(it.sektor)}</span>`)
-            .join("");
+        const sektorStackHtml = `
+            <div class="aligned-stack">
+                ${grp.items
+                    .map((it) => {
+                        const sektorSlug = getSektorSlug(it.sektor);
+                        return `
+                            <div class="aligned-row-slot sektor-slot">
+                                <span class="sektor-badge-row ${sektorSlug}">${escapeHtml(it.sektor)}</span>
+                            </div>
+                        `;
+                    })
+                    .join("")}
+            </div>
+        `;
 
-        const komoditasDetail = `
-            <div class="komoditas-stack">
+        const komoditasStackHtml = `
+            <div class="aligned-stack">
                 ${grp.items
                     .map((it, itemIdx) => {
                         const sektorSlug = getSektorSlug(it.sektor);
@@ -918,7 +929,7 @@ function renderTable(groups) {
                             : "";
                         const numLabel = String(itemIdx + 1).padStart(2, "0");
                         return `
-                            <div class="komoditas-entry ${sektorSlug}">
+                            <div class="aligned-row-slot komoditas-slot ${sektorSlug}">
                                 <div class="komoditas-head-row">
                                     <div class="komoditas-name-wrap">
                                         <span class="komoditas-num">${numLabel}</span>
@@ -938,22 +949,39 @@ function renderTable(groups) {
             </div>
         `;
 
-        const masaTanamList = grp.items
-            .map((it) => `<span class="date-line">${escapeHtml(formatDateDMY(it.masaTanam))}</span>`)
-            .join("");
-        const masaPanenList = grp.items
-            .map((it) => `<span class="date-line">${escapeHtml(formatDateDMY(it.masaPanen))}</span>`)
-            .join("");
+        const masaTanamStackHtml = `
+            <div class="aligned-stack">
+                ${grp.items
+                    .map((it) => `
+                        <div class="aligned-row-slot date-slot">
+                            <span class="date-pill-val">${escapeHtml(formatDateDMY(it.masaTanam))}</span>
+                        </div>
+                    `)
+                    .join("")}
+            </div>
+        `;
+
+        const masaPanenStackHtml = `
+            <div class="aligned-stack">
+                ${grp.items
+                    .map((it) => `
+                        <div class="aligned-row-slot date-slot">
+                            <span class="date-pill-val">${escapeHtml(formatDateDMY(it.masaPanen))}</span>
+                        </div>
+                    `)
+                    .join("")}
+            </div>
+        `;
 
         tr.innerHTML = `
             <td class="col-no">${idx + 1}</td>
             <td>${escapeHtml(formatDateDMY(grp.tanggal))}</td>
             <td><span class="kodau-pill">${escapeHtml(grp.kodau)}</span></td>
             <td><span class="lanud-title">${escapeHtml(grp.lanud)}</span></td>
-            <td>${sektorList}</td>
-            <td>${komoditasDetail}</td>
-            <td>${masaTanamList}</td>
-            <td>${masaPanenList}</td>
+            <td class="td-aligned-stack">${sektorStackHtml}</td>
+            <td class="td-aligned-stack">${komoditasStackHtml}</td>
+            <td class="td-aligned-stack">${masaTanamStackHtml}</td>
+            <td class="td-aligned-stack">${masaPanenStackHtml}</td>
             <td class="editable-pelapor" contenteditable="true" data-kodau="${escapeHtml(grp.kodau)}" data-lanud="${escapeHtml(grp.lanud)}" title="Klik untuk mengedit pelapor">${escapeHtml(grp.pelapor)}</td>
             <td>${escapeHtml(grp.updateTerakhir)}</td>
             <td class="col-aksi">
