@@ -107,7 +107,7 @@ body.tniau-dashboard {
 
 .wrapper {
     width: 100%;
-    max-width: 1460px;
+    max-width: 1640px;
     margin: 0 auto;
     padding: 0 28px;
 }
@@ -674,7 +674,7 @@ main.wrapper {
    ============================================================================ */
 .grid-layout {
     display: grid;
-    grid-template-columns: 410px minmax(0, 1fr);
+    grid-template-columns: 390px minmax(0, 1fr);
     gap: 24px;
     align-items: start;
 }
@@ -1096,7 +1096,7 @@ main.wrapper {
 }
 
 /* ============================================================================
-   OUTPUT & TABEL DATA EKSEKUTIF AIR FORCE
+   OUTPUT & TABEL DATA EKSEKUTIF AIR FORCE (LEGA UNTUK RAPAT PIMPINAN)
    ============================================================================ */
 .output-top {
     display: flex;
@@ -1150,20 +1150,20 @@ main.wrapper {
     border-left: 3.5px solid var(--sp-gold-champagne);
     color: var(--sp-ink-primary);
     border-radius: var(--radius-sm);
-    padding: 10px 14px;
-    font-size: 12.5px;
+    padding: 11px 15px;
+    font-size: 13px;
     margin: 14px 0;
 }
 
 .filter-row {
     display: grid;
-    grid-template-columns: 160px 235px minmax(0, 1fr);
+    grid-template-columns: 170px 250px minmax(0, 1fr);
     gap: 10px;
     margin-bottom: 8px;
 }
 
 .hint-text {
-    font-size: 12px;
+    font-size: 12.5px;
     color: var(--sp-ink-muted);
     margin: 6px 0 14px;
 }
@@ -1180,8 +1180,8 @@ main.wrapper {
 .sheet-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 12px;
-    min-width: 1080px;
+    font-size: 13px;
+    min-width: 1260px;
     font-variant-numeric: tabular-nums;
 }
 
@@ -1189,13 +1189,17 @@ main.wrapper {
     background: linear-gradient(180deg, var(--sp-navy-800) 0%, var(--sp-navy-950) 100%);
     color: #ffffff;
     font-weight: 700;
-    font-size: 11.5px;
+    font-size: 12px;
     letter-spacing: 0.45px;
     text-align: left;
-    padding: 12px 12px;
+    padding: 13px 14px;
     white-space: nowrap;
     border-right: 1px solid rgba(255, 255, 255, 0.12);
     border-bottom: 2.5px solid var(--sp-gold-champagne);
+}
+
+.sheet-table thead th.col-komoditas {
+    min-width: 360px;
 }
 
 .sheet-table thead th:last-child {
@@ -1203,12 +1207,12 @@ main.wrapper {
 }
 
 .sheet-table tbody td {
-    padding: 12px 12px;
+    padding: 13px 14px;
     border-bottom: 1px solid var(--sp-line-light);
     border-right: 1px solid #eef3f8;
     vertical-align: top;
     color: var(--sp-ink-primary);
-    line-height: 1.5;
+    line-height: 1.55;
 }
 
 .sheet-table tbody td:last-child {
@@ -1236,14 +1240,14 @@ main.wrapper {
     text-align: center !important;
     font-weight: 700;
     color: var(--sp-navy-900);
-    width: 48px;
+    width: 52px;
 }
 
 .kodau-pill {
     display: inline-block;
-    padding: 3px 8px;
+    padding: 3.5px 9px;
     border-radius: 4px;
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.5px;
     background: rgba(19, 56, 99, 0.1);
@@ -1256,7 +1260,8 @@ main.wrapper {
     display: block;
     font-weight: 700;
     color: var(--sp-navy-950);
-    font-size: 12.5px;
+    font-size: 13px;
+    min-width: 175px;
 }
 
 /* ============================================================================
@@ -1265,17 +1270,17 @@ main.wrapper {
 .komoditas-stack {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    min-width: 245px;
+    gap: 9px;
+    min-width: 350px;
 }
 
 .komoditas-card-item {
     background: #ffffff;
     border: 1px solid #cfe0f2;
     border-left: 4px solid var(--sp-navy-800);
-    border-radius: 7px;
-    padding: 8px 10px;
-    box-shadow: 0 1px 3px rgba(6, 22, 41, 0.05);
+    border-radius: 8px;
+    padding: 10px 12px;
+    box-shadow: 0 1px 4px rgba(6, 22, 41, 0.05);
 }
 
 .komoditas-card-item.sektor-pertanian {
@@ -1302,14 +1307,14 @@ main.wrapper {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 6px;
+    gap: 10px;
+    margin-bottom: 7px;
 }
 
 .komoditas-title-group {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
     min-width: 0;
 }
 
@@ -1317,28 +1322,28 @@ main.wrapper {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 20px;
-    height: 20px;
-    padding: 0 5px;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
     border-radius: 999px;
     background: var(--sp-navy-900);
     color: var(--sp-gold-bright);
-    font-size: 10px;
+    font-size: 10.5px;
     font-weight: 800;
     flex-shrink: 0;
 }
 
 .komoditas-nama {
     font-weight: 800;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--sp-navy-950);
     word-break: break-word;
 }
 
 .komoditas-sektor-tag {
-    font-size: 10px;
+    font-size: 10.5px;
     font-weight: 700;
-    padding: 2px 7px;
+    padding: 2.5px 8px;
     border-radius: 999px;
     background: #e2e8f0;
     color: #1e293b;
@@ -1369,7 +1374,7 @@ main.wrapper {
 .komoditas-metrics-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
+    gap: 6px;
 }
 
 .sektor-line,
@@ -1386,20 +1391,14 @@ main.wrapper {
 
 .metric-chip {
     display: inline-block;
-    font-size: 10.5px;
-    font-weight: 600;
-    color: var(--sp-navy-800);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--sp-navy-900);
     background: #f1f6fc;
     border: 1px solid #d5e2f0;
-    border-radius: 4px;
-    padding: 2px 6px;
+    border-radius: 5px;
+    padding: 3px 8px;
     white-space: nowrap;
-}
-
-.metric-chip.is-locked {
-    color: var(--sp-locked-ink);
-    background: var(--sp-locked-bg);
-    border-color: var(--sp-locked-border);
 }
 
 .editable-cell,
@@ -1425,7 +1424,7 @@ main.wrapper {
     background: linear-gradient(135deg, var(--sp-navy-950) 0%, var(--sp-navy-800) 100%) !important;
     color: #ffffff !important;
     border: 1px solid rgba(229, 185, 76, 0.45) !important;
-    padding: 6px 11px !important;
+    padding: 6px 12px !important;
     border-radius: var(--radius-sm) !important;
     font-size: 11.5px !important;
     font-weight: 700 !important;
@@ -1513,11 +1512,11 @@ main.wrapper {
    ============================================================================ */
 @media (min-width: 1600px) {
     .wrapper {
-        max-width: 1620px;
+        max-width: 1760px;
     }
 
     .grid-layout {
-        grid-template-columns: 440px minmax(0, 1fr);
+        grid-template-columns: 410px minmax(0, 1fr);
     }
 }
 
@@ -1570,6 +1569,10 @@ main.wrapper {
     .emblem-ring-sterau {
         width: 66px;
         height: 66px;
+    }
+
+    .komoditas-stack {
+        min-width: 260px;
     }
 }
 
