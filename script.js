@@ -1,6 +1,6 @@
 /* ============================================================================
-- DASHBOARD KETAHANAN PANGAN TNI AU — SWA BHUWANA PAKSA
-- File: script.js (Kolom Ekor Otomatis Nonaktif untuk Pertanian & Perkebunan)
+- DASHBOARD KETAHANAN PANGAN TNI AU — STERAU & SWA BHUWANA PAKSA
+- File: script.js
 - ============================================================================ */
 
 const WORKER_API_URL = "https://ketahananpangantniangkatanudara.paban3sterau.workers.dev";
@@ -525,10 +525,6 @@ function populateFilterLanudSelect(kodauValue = "ALL") {
     }
 }
 
-/**
- * Mengunci input Ekor secara langsung untuk Pertanian & Perkebunan,
- * dan mengaktifkan input Ekor untuk Peternakan & Perikanan.
- */
 function syncCardSektorUI(card) {
     if (!card) return;
     const sektorSelect = card.querySelector(".bulk-sektor");
@@ -799,7 +795,7 @@ function handleFormSubmit(e) {
 
     if (el.aktivitasTerbaru) {
         el.aktivitasTerbaru.innerHTML = `
-            Update terbaru: <strong>${escapeHtml(lanud)}</strong> (${escapeHtml(kodau)}) — <strong>${newLanudRecords.length}</strong> komoditas disatukan dalam 1 baris &bull; Pelapor: <strong>${escapeHtml(pelapor)}</strong> &bull; <span>${escapeHtml(stampWib)}</span>
+            Update terbaru ke STERAU: <strong>${escapeHtml(lanud)}</strong> (${escapeHtml(kodau)}) — <strong>${newLanudRecords.length}</strong> komoditas disatukan dalam 1 baris &bull; Pelapor: <strong>${escapeHtml(pelapor)}</strong> &bull; <span>${escapeHtml(stampWib)}</span>
         `;
     }
 }
@@ -1007,8 +1003,8 @@ function downloadExcel() {
 
     const ws = XLSX.utils.json_to_sheet(rows);
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Ketahanan Pangan TNI AU");
-    XLSX.writeFile(wb, `Ketahanan_Pangan_TNI_AU_${getTodayDateWIB()}.xlsx`);
+    XLSX.utils.book_append_sheet(wb, ws, "Ketahanan Pangan STERAU");
+    XLSX.writeFile(wb, `Ketahanan_Pangan_STERAU_TNI_AU_${getTodayDateWIB()}.xlsx`);
 }
 
 function bindEvents() {
