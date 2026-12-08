@@ -25,7 +25,7 @@ const DATA_WILAYAH_LANUD = {
         ],
         "Lanud Atang Sendjaja (Bogor)": [
             { sektor: "Pertanian", komoditas: "Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, satuan: "Ton", kondisi: "Sesuai", keterangan: "" },
-            { sektor: "Perikanan", komoditas: "Ikan Nila", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, satuan: "Ton", kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Perikanan", komoditas: "Ikan Nila", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, satuan: "Ekor", kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Husein Sastranegara (Bandung)": [
             { sektor: "Pertanian", komoditas: "Sayuran & Hortikultura", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, satuan: "Ton", kondisi: "Sesuai", keterangan: "" }
@@ -117,7 +117,7 @@ const DATA_WILAYAH_LANUD = {
             { sektor: "Pertanian", komoditas: "Sayuran & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, satuan: "Ton", kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Muljono (Surabaya)": [
-            { sektor: "Perikanan", komoditas: "Ikan Nila", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, satuan: "Ton", kondisi: "Sesuai", keterangan: "" }
+            { sektor: "Perikanan", komoditas: "Ikan Nila", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, satuan: "Ekor", kondisi: "Sesuai", keterangan: "" }
         ],
         "Lanud Dhomber (Balikpapan)": [
             { sektor: "Pertanian", komoditas: "Sayuran & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, satuan: "Ton", kondisi: "Sesuai", keterangan: "" }
@@ -169,8 +169,18 @@ const DATA_WILAYAH_LANUD = {
 const OPSI_SEKTOR = ["Pertanian", "Perkebunan", "Peternakan", "Perikanan"];
 const OPSI_SATUAN = ["Ton", "Ekor"];
 
-const KATA_KUNCI_TERNAK = [
+const SEKTOR_DEFAULT_EKOR = new Set(["Peternakan", "Perikanan"]);
+
+const KATA_KUNCI_EKOR = [
     "peternakan",
+    "perikanan",
+    "ikan",
+    "lele",
+    "nila",
+    "gurame",
+    "patin",
+    "bandeng",
+    "udang",
     "sapi",
     "kambing",
     "domba",
@@ -180,9 +190,10 @@ const KATA_KUNCI_TERNAK = [
     "entok",
     "puyuh",
     "kerbau",
-    "babi",
     "kelinci",
-    "ternak"
+    "ternak",
+    "bibit",
+    "benih"
 ];
 
 const el = {
@@ -289,9 +300,9 @@ function formatDateDMY(val) {
 }
 
 function deteksiSatuanDefault(sektor, komoditas = "") {
-    if (sektor === "Peternakan") return "Ekor";
+    if (SEKTOR_DEFAULT_EKOR.has(sektor)) return "Ekor";
     const gabungan = `${sektor} ${komoditas}`.toLowerCase();
-    return KATA_KUNCI_TERNAK.some((k) => gabungan.includes(k)) ? "Ekor" : "Ton";
+    return KATA_KUNCI_EKOR.some((k) => gabungan.includes(k)) ? "Ekor" : "Ton";
 }
 
 function normalizeSatuan(val, sektor = "", komoditas = "") {
@@ -526,6 +537,14 @@ function populateLanudSelect(kodauValue, selectedLanud = "") {
     });
 }
 
+function getLabelHasilBySektorAndSatuan(sektor, satuan) {
+    if (satuan === "Ekor") {
+        if (sektor === "Perikanan") return "Hasil / Bibit (Ekor)";
+        return "Hasil Ternak (Ekor)";
+    }
+    return "Hasil Panen (Ton)";
+}
+
 function createBulkCard(item = {}) {
     const card = document.createElement("div");
     const isTidakSesuai = item.kondisi === "Tidak Sesuai";
@@ -536,7 +555,7 @@ function createBulkCard(item = {}) {
 
     card.className = [
         "bulk-item-card",
-        isEkor ? "is-peternakan" : "",
+        isEkor ? "is-ekor-card" : "",
         isTidakSesuai ? "is-tidak-sesuai" : ""
     ]
         .filter(Boolean)
@@ -552,7 +571,7 @@ function createBulkCard(item = {}) {
 
     card.innerHTML = `
         <div class="bulk-item-top">
-            <input type="text" class="bulk-komoditas-nama" placeholder="Nama Komoditas (mis. Padi / Sapi / Ayam)" value="${escapeHtml(komoditasAktif)}" required>
+            <input type="text" class="bulk-komoditas-nama" placeholder="Nama Komoditas" value="${escapeHtml(komoditasAktif)}" required>
             <select class="bulk-sektor" aria-label="Sektor">${sektorOptions}</select>
             <button type="button" class="btn-hapus-baris-bulk" title="Hapus komoditas">&times;</button>
         </div>
@@ -573,17 +592,17 @@ function createBulkCard(item = {}) {
                 <input type="date" class="bulk-masa-panen" value="${escapeHtml(normalizeDateInput(item.masaPanen))}">
             </div>
             <div class="bulk-mini-field">
-                <label>Luas Lahan / Kandang (M)</label>
+                <label>Luas Lahan (M)</label>
                 <input type="number" step="any" min="0" class="bulk-luas" value="${parseNumber(item.luas)}">
             </div>
             <div class="bulk-mini-field">
-                <label class="bulk-label-hasil">${isEkor ? "Populasi Ternak (Ekor)" : "Hasil Panen (Ton)"}</label>
-                <div class="hasil-satuan-group">
-                    <input type="number" step="any" min="0" class="bulk-hasil" value="${parseNumber(item.hasil)}">
+                <div class="bulk-hasil-label-row">
+                    <label class="bulk-label-hasil">${escapeHtml(getLabelHasilBySektorAndSatuan(sektorAktif, satuanAktif))}</label>
                     <select class="select-satuan-komoditas ${isEkor ? "is-ekor" : ""}" aria-label="Satuan Hasil (Ton atau Ekor)">
                         ${satuanOptions}
                     </select>
                 </div>
+                <input type="number" step="any" min="0" class="bulk-hasil" value="${parseNumber(item.hasil)}">
             </div>
         </div>
     `;
@@ -594,32 +613,32 @@ function createBulkCard(item = {}) {
     const lblHasil = card.querySelector(".bulk-label-hasil");
     const selKondisi = card.querySelector(".bulk-kondisi-lapangan");
 
-    function terapkanSatuan(satuanBaru) {
+    function terapkanSatuan(satuanBaru, sektorPilihan = selSektor.value) {
         const normal = satuanBaru === "Ekor" ? "Ekor" : "Ton";
         selSatuan.value = normal;
-        lblHasil.textContent = normal === "Ekor" ? "Populasi Ternak (Ekor)" : "Hasil Panen (Ton)";
+        lblHasil.textContent = getLabelHasilBySektorAndSatuan(sektorPilihan, normal);
         selSatuan.classList.toggle("is-ekor", normal === "Ekor");
-        card.classList.toggle("is-peternakan", normal === "Ekor");
+        card.classList.toggle("is-ekor-card", normal === "Ekor");
         refreshBulkTotalsBar();
     }
 
+    // Saat sektor diubah ke Peternakan atau Perikanan -> otomatis ganti ke Ekor
     selSektor.addEventListener("change", () => {
-        terapkanSatuan(deteksiSatuanDefault(selSektor.value, inpNama.value));
+        const autoSatuan = deteksiSatuanDefault(selSektor.value, inpNama.value);
+        terapkanSatuan(autoSatuan, selSektor.value);
     });
 
+    // Saat nama komoditas diketik/diubah -> otomatis sesuaikan jika cocok ternak/ikan
     inpNama.addEventListener("change", () => {
-        if (selSektor.value === "Peternakan" || KATA_KUNCI_TERNAK.some((k) => inpNama.value.toLowerCase().includes(k))) {
-            if (selSektor.value === "Peternakan") {
-                selSektor.value = "Peternakan";
-            } else if (KATA_KUNCI_TERNAK.some((k) => inpNama.value.toLowerCase().includes(k))) {
-                selSektor.value = "Peternakan";
-            }
-            terapkanSatuan("Ekor");
+        const autoSatuan = deteksiSatuanDefault(selSektor.value, inpNama.value);
+        if (autoSatuan === "Ekor") {
+            terapkanSatuan("Ekor", selSektor.value);
         }
     });
 
+    // Jika user mengganti secara manual antara Ton dan Ekor
     selSatuan.addEventListener("change", () => {
-        terapkanSatuan(selSatuan.value);
+        terapkanSatuan(selSatuan.value, selSektor.value);
     });
 
     selKondisi.addEventListener("change", () => {
@@ -934,7 +953,7 @@ function renderTable(filteredRecords) {
                     : "";
 
                 return `
-                    <span class="komoditas-chip ${isEkor ? "komoditas-chip-peternakan" : ""} ${isTidakSesuai ? "komoditas-chip-tidak-sesuai" : ""}">
+                    <span class="komoditas-chip ${isEkor ? "komoditas-chip-ekor" : ""} ${isTidakSesuai ? "komoditas-chip-tidak-sesuai" : ""}">
                         <strong>${escapeHtml(it.komoditas)}</strong>
                         <span>[${escapeHtml(it.sektor)}]</span>
                         <span>${formatNumber(it.luas)} M</span>
@@ -1110,7 +1129,7 @@ function bindEvents() {
             return;
         }
         el.bulkList.querySelector(".bulk-empty")?.remove();
-        el.bulkList.appendChild(createBulkCard({ sektor: "Peternakan", satuan: "Ekor", kondisi: "Sesuai" }));
+        el.bulkList.appendChild(createBulkCard({ sektor: "Perikanan", satuan: "Ekor", kondisi: "Sesuai" }));
         refreshBulkTotalsBar();
     });
 
