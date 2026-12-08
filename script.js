@@ -914,10 +914,10 @@ function renderTable(groups) {
                 ${grp.items
                     .map((it, itemIdx) => {
                         const sektorSlug = getSektorSlug(it.sektor);
-                        const isLocked = isSektorTanpaEkor(it.sektor);
-                        const ekorBadge = isLocked
-                            ? `<span class="metric-chip is-locked">Ekor: Nonaktif</span>`
-                            : `<span class="metric-chip">Ekor: ${formatNumber(it.ekor)}</span>`;
+                        const showEkor = isSektorEkor(it.sektor);
+                        const ekorBadge = showEkor
+                            ? `<span class="metric-chip">Ekor: ${formatNumber(it.ekor)}</span>`
+                            : "";
                         return `
                             <div class="komoditas-card-item ${sektorSlug}">
                                 <div class="komoditas-card-head">
