@@ -571,9 +571,7 @@ function syncCardSektorUI(card) {
     }
 
     if (ekorHint) {
-        ekorHint.textContent = isLocked
-            ? `Nonaktif (${sektorVal} tidak menggunakan satuan ekor)`
-            : `Aktif (${sektorVal} menggunakan satuan ekor)`;
+        ekorHint.textContent = isEkor ? `Satuan populasi aktif untuk ${sektorVal}` : "";
     }
 
     if (hasilLabel) {
@@ -918,14 +916,15 @@ function renderTable(groups) {
                         const ekorBadge = showEkor
                             ? `<span class="metric-chip">Ekor: ${formatNumber(it.ekor)}</span>`
                             : "";
+                        const numLabel = String(itemIdx + 1).padStart(2, "0");
                         return `
-                            <div class="komoditas-card-item ${sektorSlug}">
-                                <div class="komoditas-card-head">
-                                    <div class="komoditas-title-group">
-                                        <span class="komoditas-idx">#${itemIdx + 1}</span>
-                                        <span class="komoditas-nama">${escapeHtml(it.komoditas)}</span>
+                            <div class="komoditas-entry ${sektorSlug}">
+                                <div class="komoditas-head-row">
+                                    <div class="komoditas-name-wrap">
+                                        <span class="komoditas-num">${numLabel}</span>
+                                        <span class="komoditas-name">${escapeHtml(it.komoditas)}</span>
                                     </div>
-                                    <span class="komoditas-sektor-tag">${escapeHtml(it.sektor)}</span>
+                                    <span class="komoditas-sektor-pill">${escapeHtml(it.sektor)}</span>
                                 </div>
                                 <div class="komoditas-metrics-row">
                                     <span class="metric-chip">Luas: ${formatNumber(it.luas)} M</span>
