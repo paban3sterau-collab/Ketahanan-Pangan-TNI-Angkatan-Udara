@@ -433,8 +433,7 @@ select:focus-visible {
 /* RUNNING TEXT / TICKER BAR */
 .au-ticker-bar {
     background: var(--navy-950);
-    border-bottom: 1px solid rgba(212, 160, 23, 0.35);
-    padding: 7px 0;
+    padding: 6px 0;
     overflow: hidden;
 }
 
@@ -442,10 +441,6 @@ select:focus-visible {
     display: flex;
     align-items: center;
     gap: 0;
-}
-
-.ticker-badge {
-    display: none !important;
 }
 
 .ticker-marquee-wrap {
