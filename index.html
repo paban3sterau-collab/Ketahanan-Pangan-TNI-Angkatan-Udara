@@ -3,11 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#030b14">
+    <meta name="theme-color" content="#04101e">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Dashboard Ketahanan Pangan TNI AU — Markas Besar TNI Angkatan Udara</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css?v=20261214">
 </head>
 <body class="tniau-dashboard">
@@ -93,7 +96,7 @@
                                 <path d="M13 48 Q31 37 45 47 Q32 51.5 13 48 Z" fill="url(#sbpGold)"/>
                                 <path d="M87 48 Q69 37 55 47 Q68 51.5 87 48 Z" fill="url(#sbpGold)"/>
                                 <path d="M12 67.5 Q50 59 88 67.5 L84.5 80.5 Q50 72 15.5 80.5 Z" fill="#021121" stroke="url(#sbpGold)" stroke-width="1.6"/>
-                                <text x="50" y="75" text-anchor="middle" fill="#fef08a" font-family="Segoe UI, Arial, sans-serif" font-size="6.4" font-weight="800" letter-spacing="0.7">SWA BHUWANA PAKSA</text>
+                                <text x="50" y="75" text-anchor="middle" fill="#fef08a" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="6.4" font-weight="800" letter-spacing="0.7">SWA BHUWANA PAKSA</text>
                             </svg>
                         </div>
                     </div>
@@ -121,15 +124,21 @@
             </div>
             <div class="header-kanan">
                 <span class="badge-kodau-top">
-                    <img src="Lambang_Koopsau_I.png.PNG" alt="Lambang KODAU I">
+                    <span class="mini-emblem-box">
+                        <img src="Lambang_Koopsau_I.png.PNG" alt="Lambang KODAU I">
+                    </span>
                     KODAU I
                 </span>
                 <span class="badge-kodau-top">
-                    <img src="Lambang_Kodau II_.png" alt="Lambang KODAU II">
+                    <span class="mini-emblem-box">
+                        <img src="Lambang_Kodau II_.png" alt="Lambang KODAU II">
+                    </span>
                     KODAU II
                 </span>
                 <span class="badge-kodau-top">
-                    <img src="Lambang_Kodau III_.png" alt="Lambang KODAU III">
+                    <span class="mini-emblem-box">
+                        <img src="Lambang_Kodau III_.png" alt="Lambang KODAU III">
+                    </span>
                     KODAU III
                 </span>
             </div>
@@ -167,7 +176,9 @@
             </div>
             <div class="emblem-strip">
                 <div class="emblem-box">
-                    <img src="Lambang_Koopsau_I.png.PNG" alt="Lambang KODAU I">
+                    <div class="emblem-card-media">
+                        <img src="Lambang_Koopsau_I.png.PNG" alt="Lambang KODAU I">
+                    </div>
                     <div class="emblem-info">
                         <strong>KODAU I &bull; Wilayah Barat (23 Lanud)</strong>
                         <span>Koordinasi Satuan &amp; Lanud Wilayah Barat &rarr; Markas Besar TNI Angkatan Udara</span>
@@ -175,7 +186,9 @@
                     </div>
                 </div>
                 <div class="emblem-box">
-                    <img src="Lambang_Kodau II_.png" alt="Lambang KODAU II">
+                    <div class="emblem-card-media">
+                        <img src="Lambang_Kodau II_.png" alt="Lambang KODAU II">
+                    </div>
                     <div class="emblem-info">
                         <strong>KODAU II &bull; Wilayah Tengah (15 Lanud)</strong>
                         <span>Koordinasi Satuan &amp; Lanud Wilayah Tengah &rarr; Markas Besar TNI Angkatan Udara</span>
@@ -183,7 +196,9 @@
                     </div>
                 </div>
                 <div class="emblem-box">
-                    <img src="Lambang_Kodau III_.png" alt="Lambang KODAU III">
+                    <div class="emblem-card-media">
+                        <img src="Lambang_Kodau III_.png" alt="Lambang KODAU III">
+                    </div>
                     <div class="emblem-info">
                         <strong>KODAU III &bull; Wilayah Timur (8 Lanud)</strong>
                         <span>Koordinasi Satuan &amp; Lanud Wilayah Timur &rarr; Markas Besar TNI Angkatan Udara</span>
@@ -358,7 +373,9 @@
     <footer class="au-footer">
         <div class="wrapper footer-inner">
             <div class="footer-brand-left">
-                <img src="LOGO STERAU.png.png" alt="Logo Markas Besar TNI Angkatan Udara" class="footer-sterau-logo" onerror="this.style.display='none'">
+                <span class="footer-logo-frame">
+                    <img src="LOGO STERAU.png.png" alt="Logo Markas Besar TNI Angkatan Udara" class="footer-sterau-logo" onerror="this.parentElement.style.display='none'">
+                </span>
                 <strong>MARKAS BESAR TNI ANGKATAN UDARA &bull; SWA BHUWANA PAKSA</strong>
             </div>
             <span>Dashboard Pelaporan Ketahanan Pangan Berjenjang TNI Angkatan Udara</span>
