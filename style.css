@@ -1,5 +1,5 @@
 /* ============================================================================
- * DASHBOARD TNI AU — MARKAS BESAR TNI ANGKATAN UDARA
+ * DASHBOARD KETAHANAN PANGAN TNI ANGKATAN UDARA — MARKAS BESAR TNI ANGKATAN UDARA
  * File: style.css (Logo Seragam, Anti-Pecah, & 1 Nomor Lanud + Cabang Komoditas)
  * ============================================================================ */
 
@@ -343,7 +343,7 @@ select:focus-visible {
 
 .header-kiri h1 {
     margin: 0;
-    font-size: clamp(20px, 2.5vw, 29px);
+    font-size: clamp(19px, 2.3vw, 27px);
     font-weight: 800;
     letter-spacing: 0.35px;
     line-height: 1.2;
