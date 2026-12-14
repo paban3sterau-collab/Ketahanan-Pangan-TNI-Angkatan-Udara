@@ -1,5 +1,5 @@
 /* ============================================================================
- * DASHBOARD KETAHANAN PANGAN TNI AU — MARKAS BESAR TNI ANGKATAN UDARA
+ * DASHBOARD KETAHANAN PANGAN TNI ANGKATAN UDARA — MARKAS BESAR TNI ANGKATAN UDARA
  * File: script.js (Logo Seragam, Anti-Pecah, & 1 Nomor Lanud + Cabang Komoditas)
  * ============================================================================ */
 
@@ -180,9 +180,7 @@ const PHRASES_TO_REMOVE = [
     "Setiap Lanud memegang 1 nomor urut utama dengan cabang komoditas yang mengiringi di sisinya agar nomor tidak mencar"
 ];
 
-const WORDS_TO_STRIP = [
-    "KETAHANAN PANGAN"
-];
+const WORDS_TO_STRIP = [];
 
 const el = {
     runningTextWrap: document.getElementById("running-text-wrap"),
