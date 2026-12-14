@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261214c">
+    <link rel="stylesheet" href="style.css?v=20261214d">
 </head>
 <body class="tniau-dashboard">
     <!-- TOP BAR PROTOKOL & ZONA WAKTU WILAYAH -->
@@ -305,7 +305,7 @@
                 <div class="output-top">
                     <div class="panel-head output-title">
                         <h2>Output Data Laporan</h2>
-                        <span class="panel-tag tag-navy">TABEL ANALISIS KOMODITAS</span>
+                        <span class="panel-tag tag-navy">TABEL KOMODITAS TERPISAH</span>
                     </div>
                     <div class="output-actions">
                         <button type="button" id="btn-toggle-lebar" class="btn-lebar" aria-pressed="false">Perlebar Tabel</button>
@@ -313,7 +313,7 @@
                     </div>
                 </div>
                 <div id="aktivitas-terbaru" class="aktivitas-bar" aria-live="polite">
-                    Menampilkan seluruh komoditas per KODAU &amp; Lanud secara terkelompok dan lurus per komoditas untuk pelaporan ke Markas Besar TNI Angkatan Udara.
+                    Setiap komoditas ditampilkan pada baris terpisah dan sejajar horizontal (Sektor, Komoditas, Masa Tanam, Masa Panen) untuk memudahkan analisis data.
                 </div>
                 <div class="filter-row">
                     <select id="filter-kodau" aria-label="Filter KODAU">
@@ -333,15 +333,15 @@
                     >
                 </div>
                 <div class="legend-strip" aria-label="Keterangan Warna Sektor dan Kondisi">
-                    <span class="legend-item"><i class="dot dot-pertanian"></i>Pertanian</span>
-                    <span class="legend-item"><i class="dot dot-perkebunan"></i>Perkebunan</span>
-                    <span class="legend-item"><i class="dot dot-peternakan"></i>Peternakan</span>
-                    <span class="legend-item"><i class="dot dot-perikanan"></i>Perikanan</span>
+                    <span class="legend-item"><i class="dot dot-pertanian"></i>Pertanian (Hijau)</span>
+                    <span class="legend-item"><i class="dot dot-perkebunan"></i>Perkebunan (Emas)</span>
+                    <span class="legend-item"><i class="dot dot-peternakan"></i>Peternakan (Amber)</span>
+                    <span class="legend-item"><i class="dot dot-perikanan"></i>Perikanan (Biru)</span>
                     <span class="legend-item"><i class="dot dot-sesuai"></i>Kondisi Sesuai</span>
-                    <span class="legend-item"><i class="dot dot-tidak-sesuai"></i>Perlu Perhatian (Tidak Sesuai)</span>
+                    <span class="legend-item"><i class="dot dot-tidak-sesuai"></i>Tidak Sesuai</span>
                 </div>
                 <p class="hint-text">
-                    Semua kolom pada tabel bersifat <strong>baca-saja (tidak bisa diedit langsung di tempat)</strong> dan sejajar per item komoditas. Perubahan data hanya dapat dilakukan melalui tombol <strong>Update Lanud</strong>.
+                    Setiap komoditas dipisah ke baris tersendiri agar mudah dibaca &amp; dianalisis. Seluruh kolom bersifat <strong>baca-saja</strong>; perubahan dilakukan lewat tombol <strong>Update Lanud</strong>.
                 </p>
                 <div class="table-wrap">
                     <table class="sheet-table">
@@ -393,6 +393,6 @@
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-    <script src="script.js?v=20261214c"></script>
+    <script src="script.js?v=20261214d"></script>
 </body>
 </html>
