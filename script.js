@@ -1,6 +1,6 @@
 /* ============================================================================
 - DASHBOARD KETAHANAN PANGAN TNI AU — MARKAS BESAR TNI ANGKATAN UDARA
-- File: script.js (Seluruh komoditas per Lanud digabung menjadi 1 baris <tr>)
+- File: script.js (1 nama Lanud = 1 baris <tr> saja, seluruh komoditas digabung)
 - ============================================================================ */
 
 const WORKER_API_URL = "https://ketahananpangantniangkatanudara.paban3sterau.workers.dev";
@@ -433,8 +433,13 @@ function updateClocks() {
     }
 }
 
-function makeLanudKey(kodau, lanud) {
-    return `${kodau || ""}__${lanud || ""}`;
+function normalizeLanudName(lanud) {
+    return String(lanud || "").trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+// Kunci unik per nama Lanud agar satu nama Lanud tidak pernah terpecah menjadi dua baris
+function makeLanudKey(_kodau, lanud) {
+    return normalizeLanudName(lanud);
 }
 
 function formatNumber(val) {
@@ -601,16 +606,22 @@ function populateFilterLanudSelect(kodauValue = "ALL") {
     const prev = el.filterLanud.value;
     el.filterLanud.innerHTML = `<option value="ALL">Semua Lanud</option>`;
 
-    const lanudSet = new Set();
+    const lanudMapSeen = new Map();
     if (kodauValue && kodauValue !== "ALL" && DATA_WILAYAH_LANUD[kodauValue]) {
-        Object.keys(DATA_WILAYAH_LANUD[kodauValue]).forEach((l) => lanudSet.add(l));
+        Object.keys(DATA_WILAYAH_LANUD[kodauValue]).forEach((l) => {
+            const k = normalizeLanudName(l);
+            if (!lanudMapSeen.has(k)) lanudMapSeen.set(k, l);
+        });
     } else {
-        Object.values(DATA_WILAYAH_LANUD).forEach((lanudMap) => {
-            Object.keys(lanudMap).forEach((l) => lanudSet.add(l));
+        Object.values(DATA_WILAYAH_LANUD).forEach((mapPerKodau) => {
+            Object.keys(mapPerKodau).forEach((l) => {
+                const k = normalizeLanudName(l);
+                if (!lanudMapSeen.has(k)) lanudMapSeen.set(k, l);
+            });
         });
     }
 
-    Array.from(lanudSet).forEach((lanudName) => {
+    Array.from(lanudMapSeen.values()).forEach((lanudName) => {
         const opt = document.createElement("option");
         opt.value = lanudName;
         opt.textContent = lanudName;
@@ -837,8 +848,8 @@ function resetFormToDefault() {
 }
 
 function startEditLanud(kodau, lanud, scrollToForm = true) {
-    const key = makeLanudKey(kodau, lanud);
-    editingLanudKey = key;
+    const targetKey = makeLanudKey(kodau, lanud);
+    editingLanudKey = targetKey;
     if (el.judulForm) el.judulForm.textContent = `Update Komoditas — ${lanud}`;
     if (el.btnSimpanForm) el.btnSimpanForm.textContent = "Simpan Semua Komoditas Lanud";
     if (el.btnBatalEdit) el.btnBatalEdit.hidden = false;
@@ -847,7 +858,7 @@ function startEditLanud(kodau, lanud, scrollToForm = true) {
     populateLanudSelect(kodau, lanud);
     el.lanud.value = lanud;
 
-    const matching = stateRecords.filter((r) => r.kodau === kodau && r.lanud === lanud);
+    const matching = stateRecords.filter((r) => normalizeLanudName(r.lanud) === targetKey);
     loadBulkCommoditiesForLanud(kodau, lanud, matching);
 
     renderAll();
@@ -858,13 +869,15 @@ function startEditLanud(kodau, lanud, scrollToForm = true) {
 }
 
 /* ============================================================================
- * PENGGABUNGAN 1 BARIS PER LANUD (GROUPING)
+ * PENGGABUNGAN KETAT: 1 NAMA LANUD = 1 BARIS <tr> SAJA
  * ============================================================================ */
-function groupRecordsByLanud(records) {
+function groupRecordsBySingleLanud(records) {
     const groupsMap = new Map();
 
     records.forEach((rec) => {
         const key = makeLanudKey(rec.kodau, rec.lanud);
+        if (!key) return;
+
         if (!groupsMap.has(key)) {
             groupsMap.set(key, {
                 key,
@@ -887,6 +900,7 @@ function groupRecordsByLanud(records) {
         }
         if (parseNumber(rec.updatedAtMs) >= group.updatedAtMs) {
             group.updatedAtMs = parseNumber(rec.updatedAtMs);
+            if (rec.kodau) group.kodau = rec.kodau;
             if (rec.updateTerakhir) group.updateTerakhir = rec.updateTerakhir;
             if (rec.pelapor) group.pelapor = rec.pelapor;
         }
@@ -901,11 +915,12 @@ function groupRecordsByLanud(records) {
 function getFilteredRecords() {
     const fKodau = el.filterKodau ? el.filterKodau.value : "ALL";
     const fLanud = el.filterLanud ? el.filterLanud.value : "ALL";
+    const fLanudNorm = normalizeLanudName(fLanud);
     const q = (el.filterCari ? el.filterCari.value : "").trim().toLowerCase();
 
     return stateRecords.filter((r) => {
         if (fKodau !== "ALL" && r.kodau !== fKodau) return false;
-        if (fLanud !== "ALL" && r.lanud !== fLanud) return false;
+        if (fLanud !== "ALL" && normalizeLanudName(r.lanud) !== fLanudNorm) return false;
         if (q) {
             const haystack = [
                 r.kodau,
@@ -946,7 +961,7 @@ function renderKpiAndActivity(filteredRecords, groupedLanuds) {
 
     if (el.aktivitasTerbaru && !el.aktivitasTerbaru.dataset.customNotice) {
         el.aktivitasTerbaru.textContent =
-            "Seluruh komoditas pada satu Lanud digabung dalam 1 baris agar ringkas dibaca. Klik tombol Update Lanud untuk mengubah seluruh komoditas sekaligus.";
+            "Setiap nama Lanud hanya ditampilkan 1 baris saja dengan seluruh komoditas digabung di dalamnya. Klik Update Lanud untuk mengubah seluruh komoditas sekaligus.";
     }
 }
 
@@ -954,7 +969,7 @@ function renderTable() {
     if (!el.outputTbody) return;
 
     const filteredRecords = getFilteredRecords();
-    const groupedLanuds = groupRecordsByLanud(filteredRecords);
+    const groupedLanuds = groupRecordsBySingleLanud(filteredRecords);
     renderKpiAndActivity(filteredRecords, groupedLanuds);
 
     if (!groupedLanuds.length) {
@@ -1011,11 +1026,17 @@ function renderTable() {
             .join("");
 
         const masaTanamListHtml = grp.items
-            .map((it, idx) => `<div class="merged-date-line"><span class="merged-idx">${idx + 1}.</span><span class="date-pill-val">${escapeHtml(formatDateDMY(it.masaTanam))}</span></div>`)
+            .map(
+                (it, idx) =>
+                    `<div class="merged-date-line"><span class="merged-idx">${idx + 1}.</span><span class="date-pill-val">${escapeHtml(formatDateDMY(it.masaTanam))}</span></div>`
+            )
             .join("");
 
         const masaPanenListHtml = grp.items
-            .map((it, idx) => `<div class="merged-date-line"><span class="merged-idx">${idx + 1}.</span><span class="date-pill-val">${escapeHtml(formatDateDMY(it.masaPanen))}</span></div>`)
+            .map(
+                (it, idx) =>
+                    `<div class="merged-date-line"><span class="merged-idx">${idx + 1}.</span><span class="date-pill-val">${escapeHtml(formatDateDMY(it.masaPanen))}</span></div>`
+            )
             .join("");
 
         const rowClasses = [
@@ -1081,7 +1102,7 @@ function renderAll() {
 }
 
 /* ============================================================================
- * SUBMIT FORM MASSAL PER LANUD
+ * SUBMIT FORM MASSAL PER LANUD (MENIMPA SELURUH RECORD NAMA LANUD TERSEBUT)
  * ============================================================================ */
 async function handleFormSubmit(ev) {
     ev.preventDefault();
@@ -1150,7 +1171,8 @@ async function handleFormSubmit(ev) {
     if (el.btnSimpanForm) el.btnSimpanForm.disabled = true;
 
     try {
-        const remaining = stateRecords.filter((r) => !(r.kodau === kodau && r.lanud === lanud));
+        const targetLanudNorm = normalizeLanudName(lanud);
+        const remaining = stateRecords.filter((r) => normalizeLanudName(r.lanud) !== targetLanudNorm);
         stateRecords = [...remaining, ...newLanudRecords];
 
         const lanudKey = makeLanudKey(kodau, lanud);
@@ -1170,7 +1192,7 @@ async function handleFormSubmit(ev) {
 }
 
 /* ============================================================================
- * EKSPOR EXCEL (.xlsx) — 1 BARIS PER LANUD (GABUNGAN KOMODITAS)
+ * EKSPOR EXCEL (.xlsx) — 1 BARIS PER NAMA LANUD
  * ============================================================================ */
 function handleDownloadExcel() {
     if (typeof XLSX === "undefined") {
@@ -1179,7 +1201,7 @@ function handleDownloadExcel() {
     }
 
     const filteredRecords = getFilteredRecords();
-    const groupedLanuds = groupRecordsByLanud(filteredRecords);
+    const groupedLanuds = groupRecordsBySingleLanud(filteredRecords);
 
     if (!groupedLanuds.length) {
         alert("Tidak ada data untuk diunduh.");
@@ -1261,7 +1283,8 @@ function bindEvents() {
                 loadBulkCommoditiesForLanud(kVal, lVal);
                 return;
             }
-            const existing = stateRecords.filter((r) => r.kodau === kVal && r.lanud === lVal);
+            const targetNorm = normalizeLanudName(lVal);
+            const existing = stateRecords.filter((r) => normalizeLanudName(r.lanud) === targetNorm);
             loadBulkCommoditiesForLanud(kVal, lVal, existing);
         });
     }
