@@ -214,6 +214,7 @@ let dbRef = null;
 let stateRecords = [];
 let editingLanudKey = null;
 let recentHighlightKey = null;
+let tableLockObserver = null;
 
 function isSektorEkor(sektor) {
     return SEKTOR_BER_EKOR.has(String(sektor || "").trim());
@@ -271,6 +272,19 @@ function lockTableInlineEditing() {
     el.outputTbody.querySelectorAll("[contenteditable]").forEach((node) => {
         node.removeAttribute("contenteditable");
         node.setAttribute("contenteditable", "false");
+    });
+}
+
+function initTableLockObserver() {
+    if (!el.outputTbody || typeof MutationObserver === "undefined" || tableLockObserver) return;
+    tableLockObserver = new MutationObserver(() => {
+        lockTableInlineEditing();
+    });
+    tableLockObserver.observe(el.outputTbody, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["contenteditable"]
     });
 }
 
@@ -1007,7 +1021,7 @@ function renderTable(filteredRecords) {
                     <td class="td-aligned-stack"><div class="aligned-stack">${masaTanamHtml}</div></td>
                     <td class="td-aligned-stack"><div class="aligned-stack">${masaPanenHtml}</div></td>
                     <td>
-                        <span class="readonly-pelapor">${escapeHtml(grp.pelapor)}</span>
+                        <span class="pelapor-teks-saja">${escapeHtml(grp.pelapor)}</span>
                     </td>
                     <td>${escapeHtml(grp.updateTerakhir)}</td>
                     <td class="col-aksi">
@@ -1185,6 +1199,10 @@ function bindEvents() {
         el.outputTbody.addEventListener("beforeinput", (e) => {
             e.preventDefault();
         });
+
+        el.outputTbody.addEventListener("paste", (e) => {
+            e.preventDefault();
+        });
     }
 
     if (el.btnDownloadExcel) {
@@ -1257,6 +1275,7 @@ function bindEvents() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+    initTableLockObserver();
     removeHiddenBadges();
     initRunningText();
     updateClocks();
