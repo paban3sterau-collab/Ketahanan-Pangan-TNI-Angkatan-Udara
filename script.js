@@ -1,6 +1,6 @@
 /* ============================================================================
 - DASHBOARD KETAHANAN PANGAN TNI AU — MARKAS BESAR TNI ANGKATAN UDARA
-- File: script.js (1 Nomor Lanud + Cabang Komoditas Mengiringi)
+- File: script.js (Estetik Tenang, Logo Berseragam, 1 Nomor Lanud + Cabang Komoditas)
 - ============================================================================ */
 
 const WORKER_API_URL = "https://ketahananpangantniangkatanudara.paban3sterau.workers.dev";
@@ -174,6 +174,12 @@ const OPSI_SEKTOR = ["Pertanian", "Perkebunan", "Peternakan", "Perikanan"];
 const SEKTOR_BER_EKOR = new Set(["Peternakan", "Perikanan"]);
 const SEKTOR_TANPA_EKOR = new Set(["Pertanian", "Perkebunan"]);
 
+const PHRASES_TO_REMOVE = [
+    "TABEL KOMODITAS TERPISAH",
+    "Setiap Lanud memegang 1 nomor urut utama dengan cabang komoditas yang mengiringi di sisinya agar nomor tidak mencar.",
+    "Setiap Lanud memegang 1 nomor urut utama dengan cabang komoditas yang mengiringi di sisinya agar nomor tidak mencar"
+];
+
 const el = {
     runningTextWrap: document.getElementById("running-text-wrap"),
     runningTextTrack: document.getElementById("running-text-track"),
@@ -265,14 +271,27 @@ function escapeHtml(str) {
         .replace(/'/g, "&#39;");
 }
 
-function replaceLegacySloganOnce() {
+function cleanDomTextsOnce() {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    let node;
-    while ((node = walker.nextNode())) {
-        if (node.nodeValue && node.nodeValue.includes(LEGACY_SLOGAN_TEXT)) {
-            node.nodeValue = node.nodeValue.split(LEGACY_SLOGAN_TEXT).join(RUNNING_TEXT_SLOGAN);
-        }
+    const textNodes = [];
+    let current;
+    while ((current = walker.nextNode())) {
+        textNodes.push(current);
     }
+
+    textNodes.forEach((node) => {
+        let val = node.nodeValue;
+        if (!val) return;
+        if (val.includes(LEGACY_SLOGAN_TEXT)) {
+            val = val.split(LEGACY_SLOGAN_TEXT).join(RUNNING_TEXT_SLOGAN);
+        }
+        PHRASES_TO_REMOVE.forEach((phrase) => {
+            if (val.includes(phrase)) {
+                val = val.split(phrase).join("");
+            }
+        });
+        node.nodeValue = val.replace(/\s{2,}/g, " ");
+    });
 }
 
 function lockTableInlineEditing() {
@@ -289,7 +308,7 @@ function removeHiddenBadgesOnce() {
             "#kv-status-badge, .kv-badge, .badge-kv-worker, [data-kv-worker], [id*='kv-worker'], [class*='kv-worker'], .badge-sterau-highlight, .ticker-badge"
         )
         .forEach((node) => node.remove());
-    replaceLegacySloganOnce();
+    cleanDomTextsOnce();
 }
 
 function initRunningText() {
@@ -794,7 +813,7 @@ function refreshBulkTotalsBar() {
 
     const barHtml = `
         <div class="bulk-totals-bar">
-            <span><strong>${cards.length}</strong> Cabang Komoditas</span>
+            <span><strong>${cards.length}</strong> Komoditas</span>
             <span>Luas: <strong>${formatNumber(totalLuas)} M</strong></span>
             <span>Hasil: <strong>${formatNumber(totalHasil)} Ton</strong></span>
             <span>Populasi: <strong>${formatNumber(totalEkor)} Ekor</strong></span>
@@ -849,7 +868,7 @@ function resetFormToDefault() {
 function startEditLanud(kodau, lanud, scrollToForm = true) {
     const targetKey = makeLanudKey(kodau, lanud);
     editingLanudKey = targetKey;
-    if (el.judulForm) el.judulForm.textContent = `Update Cabang Komoditas — ${lanud}`;
+    if (el.judulForm) el.judulForm.textContent = `Update Komoditas — ${lanud}`;
     if (el.btnSimpanForm) el.btnSimpanForm.textContent = "Simpan Semua Komoditas Lanud";
     if (el.btnBatalEdit) el.btnBatalEdit.hidden = false;
 
@@ -867,9 +886,6 @@ function startEditLanud(kodau, lanud, scrollToForm = true) {
     }
 }
 
-/* ============================================================================
- * PENGELOMPOKAN 1 NOMOR LANUD + CABANG KOMODITAS MENGIRINGI
- * ============================================================================ */
 function groupRecordsByLanudTree(records) {
     const groupsMap = new Map();
 
@@ -952,7 +968,7 @@ function renderKpiAndActivity(filteredRecords, groupedLanuds) {
     });
 
     if (el.kpiJumlah) {
-        el.kpiJumlah.textContent = `${groupedLanuds.length} Lanud (${filteredRecords.length} Cabang)`;
+        el.kpiJumlah.textContent = `${groupedLanuds.length} Lanud (${filteredRecords.length} Komoditas)`;
     }
     if (el.totalLuas) el.totalLuas.textContent = `${formatNumber(sumLuas)} M`;
     if (el.totalHasil) el.totalHasil.textContent = `${formatNumber(sumHasil)} Ton`;
@@ -960,7 +976,7 @@ function renderKpiAndActivity(filteredRecords, groupedLanuds) {
 
     if (el.aktivitasTerbaru && !el.aktivitasTerbaru.dataset.customNotice) {
         el.aktivitasTerbaru.textContent =
-            "Setiap Lanud memegang 1 nomor urut utama dengan cabang komoditas yang mengiringi di sisinya agar nomor tidak mencar.";
+            "Rekapitulasi data komoditas ketahanan pangan per satuan / Lanud.";
     }
 }
 
@@ -974,7 +990,7 @@ function renderTable() {
     if (!groupedLanuds.length) {
         el.outputTbody.innerHTML = `
             <tr>
-                <td colspan="11" style="text-align:center; padding:20px; background:#ffffff; border-radius:10px; color:#52647c;">
+                <td colspan="11" style="text-align:center; padding:20px; background:#ffffff; color:#64748b;">
                     Tidak ada data Lanud / komoditas yang sesuai dengan filter aktif.
                 </td>
             </tr>
@@ -984,15 +1000,12 @@ function renderTable() {
 
     const blocksHtml = groupedLanuds.map((grp, lanudIdx) => {
         const lanudNumber = lanudIdx + 1;
-        const hasAlert = grp.items.some((it) => it.kondisi === "Tidak Sesuai");
-        const primarySlug = getSektorSlug(grp.items[0]?.sektor || "Pertanian");
-        const branchCount = grp.items.length;
+        const itemCount = grp.items.length;
 
         const branchRowsHtml = grp.items.map((it, branchIdx) => {
             const isFirst = branchIdx === 0;
-            const isLast = branchIdx === branchCount - 1;
-            const isSingle = branchCount === 1;
-            const itSlug = getSektorSlug(it.sektor);
+            const isLast = branchIdx === itemCount - 1;
+            const isSingle = itemCount === 1;
             const isTidakSesuai = it.kondisi === "Tidak Sesuai";
             const ekorVal = sanitizeEkorBySektor(it.sektor, it.ekor);
             const statusText = isTidakSesuai
@@ -1013,8 +1026,6 @@ function renderTable() {
                 "commodity-row",
                 "lanud-branch-row",
                 branchPosClass,
-                itSlug,
-                isTidakSesuai ? "is-alert-row" : "",
                 recentHighlightKey === grp.key ? "row-recent" : "",
                 editingLanudKey === grp.key ? "row-editing" : ""
             ]
@@ -1023,37 +1034,37 @@ function renderTable() {
 
             const lanudAnchorCell = isFirst
                 ? `
-                    <td class="col-no lanud-anchor-cell" rowspan="${branchCount}">
+                    <td class="col-no lanud-anchor-cell" rowspan="${itemCount}">
                         <span class="lanud-main-no">${lanudNumber}</span>
                     </td>
-                    <td class="col-tgl-update lanud-anchor-cell" rowspan="${branchCount}">
+                    <td class="col-tgl-update lanud-anchor-cell" rowspan="${itemCount}">
                         <span class="date-pill-val">${escapeHtml(formatDateDMY(grp.tanggal))}</span>
                     </td>
-                    <td class="col-kodau lanud-anchor-cell" rowspan="${branchCount}">
+                    <td class="col-kodau lanud-anchor-cell" rowspan="${itemCount}">
                         <span class="kodau-pill">${escapeHtml(grp.kodau)}</span>
                     </td>
-                    <td class="col-lanud lanud-anchor-cell" rowspan="${branchCount}">
+                    <td class="col-lanud lanud-anchor-cell" rowspan="${itemCount}">
                         <span class="lanud-title">${escapeHtml(grp.lanud)}</span>
-                        <span class="lanud-branch-badge">${branchCount} Cabang Komoditas</span>
+                        <span class="lanud-komoditas-count">${itemCount} Komoditas</span>
                     </td>
                 `
                 : "";
 
             const metaTailCell = isFirst
                 ? `
-                    <td class="col-pelapor lanud-anchor-cell" rowspan="${branchCount}">
+                    <td class="col-pelapor lanud-anchor-cell" rowspan="${itemCount}">
                         <span class="pelapor-teks-saja">${escapeHtml(grp.pelapor || "-")}</span>
                     </td>
-                    <td class="col-update lanud-anchor-cell" rowspan="${branchCount}">
+                    <td class="col-update lanud-anchor-cell" rowspan="${itemCount}">
                         <span class="pelapor-teks-saja">${escapeHtml(grp.updateTerakhir || "-")}</span>
                     </td>
-                    <td class="col-aksi lanud-anchor-cell" rowspan="${branchCount}">
+                    <td class="col-aksi lanud-anchor-cell" rowspan="${itemCount}">
                         <button
                             type="button"
                             class="btn-edit-lanud"
                             data-kodau="${escapeHtml(grp.kodau)}"
                             data-lanud="${escapeHtml(grp.lanud)}"
-                            aria-label="Update seluruh cabang ${escapeHtml(grp.lanud)}"
+                            aria-label="Update ${escapeHtml(grp.lanud)}"
                         >
                             Update Lanud
                         </button>
@@ -1067,11 +1078,11 @@ function renderTable() {
                     <td class="col-sektor branch-child-cell">
                         <div class="branch-connector-wrap">
                             <span class="branch-tree-glyph" aria-hidden="true">${branchSymbol}</span>
-                            <span class="sektor-badge-row ${itSlug}">${escapeHtml(it.sektor || "Pertanian")}</span>
+                            <span class="sektor-badge-row">${escapeHtml(it.sektor || "Pertanian")}</span>
                         </div>
                     </td>
                     <td class="col-komoditas branch-child-cell">
-                        <div class="branch-komoditas-card ${isTidakSesuai ? "is-alert-card" : ""}">
+                        <div class="branch-komoditas-card">
                             <div class="komoditas-head-row">
                                 <div class="komoditas-name-wrap">
                                     <span class="komoditas-num">${branchIdx + 1}</span>
@@ -1103,7 +1114,7 @@ function renderTable() {
         }).join("");
 
         return `
-            <tbody class="lanud-tree-group ${primarySlug} ${hasAlert ? "has-alert-group" : ""}" data-lanud-key="${escapeHtml(grp.key)}">
+            <tbody class="lanud-tree-group" data-lanud-key="${escapeHtml(grp.key)}">
                 ${branchRowsHtml}
             </tbody>
         `;
@@ -1117,6 +1128,7 @@ function renderTable() {
     }
 
     lockTableInlineEditing();
+    cleanDomTextsOnce();
 }
 
 function renderAll() {
@@ -1155,7 +1167,7 @@ async function handleFormSubmit(ev) {
         const card = cards[i];
         const komoditas = (card.querySelector(".bulk-komoditas-nama")?.value || "").trim();
         if (!komoditas) {
-            alert(`Nama komoditas pada cabang ke-${i + 1} belum diisi.`);
+            alert(`Nama komoditas pada item ke-${i + 1} belum diisi.`);
             card.querySelector(".bulk-komoditas-nama")?.focus();
             return;
         }
@@ -1203,7 +1215,7 @@ async function handleFormSubmit(ev) {
 
         if (el.aktivitasTerbaru) {
             el.aktivitasTerbaru.dataset.customNotice = "1";
-            el.aktivitasTerbaru.textContent = `Berhasil memperbarui ${newLanudRecords.length} cabang komoditas untuk ${lanud} (${kodau}) pada ${stamp} oleh ${pelapor}.`;
+            el.aktivitasTerbaru.textContent = `Data ${lanud} (${kodau}) diperbarui (${newLanudRecords.length} Komoditas) pada ${stamp} oleh ${pelapor}.`;
         }
 
         resetFormToDefault();
@@ -1238,7 +1250,7 @@ function handleDownloadExcel() {
             const ekorVal = sanitizeEkorBySektor(it.sektor, it.ekor);
             exportRows.push({
                 "No. Lanud": noLanud,
-                "Cabang Ke": `${branchIdx + 1}/${grp.items.length}`,
+                "No. Komoditas": `${branchIdx + 1}/${grp.items.length}`,
                 Tanggal: formatDateDMY(grp.tanggal),
                 KODAU: grp.kodau,
                 "Satuan / Lanud": grp.lanud,
@@ -1301,7 +1313,7 @@ function bindEvents() {
     if (el.btnTambahKomoditasRow) {
         el.btnTambahKomoditasRow.addEventListener("click", () => {
             if (!el.kodau.value || !el.lanud.value) {
-                alert("Pilih KODAU dan Satuan / Lanud terlebih dahulu sebelum menambah cabang komoditas.");
+                alert("Pilih KODAU dan Satuan / Lanud terlebih dahulu sebelum menambah komoditas.");
                 return;
             }
             const emptyState = el.bulkList.querySelector(".bulk-empty");
