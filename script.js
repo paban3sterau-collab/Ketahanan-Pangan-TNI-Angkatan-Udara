@@ -677,7 +677,8 @@ function initFirebaseIfConfigured() {
 }
 
 async function initStorage() {
-    stateRecords = loadLocal() || buildInitialRecords();
+    const localData = loadLocal();
+    stateRecords = localData || buildInitialRecords();
     saveLocal();
     renderAll();
 
@@ -685,11 +686,12 @@ async function initStorage() {
     if (!WORKER_API_URL) return;
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 5000);
+    const timeoutId = setTimeout(() => controller.abort(), 7000);
 
     try {
-        const res = await fetch(WORKER_API_URL, {
+        const res = await fetch(`${WORKER_API_URL}?t=${Date.now()}`, {
             method: "GET",
+            cache: "no-store",
             signal: controller.signal
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -700,7 +702,8 @@ async function initStorage() {
             saveLocal();
             renderAll();
         }
-    } catch (_) {
+    } catch (err) {
+        console.warn("Gagal sinkronisasi awal dari Worker:", err);
     } finally {
         clearTimeout(timeoutId);
     }
@@ -712,10 +715,10 @@ async function persistRecords(patchPayload = null) {
     if (dbRef) {
         dbRef.set(stateRecords).catch(() => {});
     }
-    if (!WORKER_API_URL) return;
+    if (!WORKER_API_URL) return { ok: true, localOnly: true };
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 6000);
+    const timeoutId = setTimeout(() => controller.abort(), 8000);
 
     try {
         const isLanudPatch =
@@ -736,15 +739,21 @@ async function persistRecords(patchPayload = null) {
             signal: controller.signal
         });
 
-        if (res.ok && !isSaving) {
-            const data = await res.json().catch(() => null);
-            if (Array.isArray(data?.records) && data.records.length > 0) {
-                stateRecords = sanitizeRecordsList(data.records);
-                saveLocal();
-                renderAll();
-            }
+        const data = await res.json().catch(() => null);
+        if (!res.ok) {
+            throw new Error(data?.error || `HTTP ${res.status}`);
         }
-    } catch (_) {
+
+        if (Array.isArray(data?.records) && data.records.length > 0) {
+            stateRecords = sanitizeRecordsList(data.records);
+            saveLocal();
+            renderAll();
+        }
+
+        return { ok: true, data };
+    } catch (err) {
+        console.warn("Gagal menyimpan ke Worker KV:", err);
+        return { ok: false, error: err };
     } finally {
         clearTimeout(timeoutId);
     }
@@ -1443,11 +1452,15 @@ function bindEvents() {
             recentHighlightKey = targetKey;
             renderAll();
 
-            await persistRecords({
+            const syncResult = await persistRecords({
                 kodau,
                 lanud,
                 lanudRecords: newLanudRecords
             });
+
+            if (!syncResult?.ok) {
+                alert("Data tersimpan di perangkat ini, namun gagal tersinkronkan ke server Worker. Periksa koneksi atau binding KV.");
+            }
 
             resetFormState();
         } finally {
