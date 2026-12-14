@@ -1,6 +1,6 @@
 /* ============================================================================
 - DASHBOARD KETAHANAN PANGAN TNI AU — MARKAS BESAR TNI ANGKATAN UDARA
-- File: style.css (Versi Lengkap — 1 Baris per Lanud & Responsif)
+- File: style.css (Versi Lengkap — 1 Nama Lanud = 1 Baris <tr>)
 - ============================================================================ */
 
 :root {
@@ -1035,7 +1035,7 @@ main.wrapper {
     text-decoration: underline;
 }
 
-/* OUTPUT & TABEL 1 BARIS PER LANUD */
+/* OUTPUT & TABEL 1 NAMA LANUD = 1 BARIS */
 .output-top {
     display: flex;
     align-items: center;
