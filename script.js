@@ -184,7 +184,6 @@ const el = {
     cardJamWita: document.getElementById("card-jam-wita"),
     cardJamWit: document.getElementById("card-jam-wit"),
     tanggalOperasiHeader: document.getElementById("tanggal-operasi-header"),
-    statusSinkron: document.getElementById("status-sinkron"),
     btnUpdateWaktu: document.getElementById("btn-update-waktu"),
     layoutUtama: document.getElementById("layout-utama"),
     btnToggleLebar: document.getElementById("btn-toggle-lebar"),
@@ -258,7 +257,7 @@ function sanitizeRecordsList(records) {
 function removeHiddenBadges() {
     document
         .querySelectorAll(
-            "#kv-status-badge, .kv-badge, .badge-kv-worker, [data-kv-worker], [id*='kv-worker'], [class*='kv-worker'], .badge-sterau-highlight"
+            "#kv-status-badge, .kv-badge, .badge-kv-worker, [data-kv-worker], [id*='kv-worker'], [class*='kv-worker'], .badge-sterau-highlight, .ticker-badge"
         )
         .forEach((node) => node.remove());
 }
@@ -276,21 +275,15 @@ function initRunningText() {
     const track = el.runningTextTrack;
     if (!wrap || !track) return;
 
-    const safeText = escapeHtml(RUNNING_TEXT_SLOGAN);
-    const sep = `<span class="ticker-sep" aria-hidden="true" style="color:#e5b94c;font-size:14px;">&bull;</span>`;
-    const unitHtml = `<span data-ticker-unit style="display:inline-flex;align-items:center;gap:36px;white-space:nowrap;"><span>${safeText}</span>${sep}</span>`;
-
-    track.style.animation = "none";
-    track.style.display = "inline-flex";
-    track.style.alignItems = "center";
+    track.textContent = RUNNING_TEXT_SLOGAN;
+    track.style.display = "inline-block";
     track.style.whiteSpace = "nowrap";
     track.style.willChange = "transform";
-    track.innerHTML = unitHtml + unitHtml + unitHtml + unitHtml;
 
-    let offset = 0;
+    let x = wrap.clientWidth || window.innerWidth || 800;
     let paused = false;
     let lastTime = performance.now();
-    const speedPxPerSec = 65;
+    const speedPxPerSec = 70;
 
     wrap.addEventListener("mouseenter", () => { paused = true; });
     wrap.addEventListener("mouseleave", () => {
@@ -298,23 +291,25 @@ function initRunningText() {
         lastTime = performance.now();
     });
 
-    function getCycleWidth() {
-        const firstUnit = track.querySelector("[data-ticker-unit]");
-        const w = firstUnit ? firstUnit.getBoundingClientRect().width : 0;
-        return w > 0 ? w : Math.max(track.scrollWidth / 4, 200);
-    }
+    window.addEventListener("resize", () => {
+        const containerW = wrap.clientWidth || window.innerWidth || 800;
+        if (x > containerW) {
+            x = containerW;
+        }
+    });
 
     function step(now) {
         const dt = Math.min((now - lastTime) / 1000, 0.1);
         lastTime = now;
 
         if (!paused) {
-            const cycleW = getCycleWidth();
-            offset += speedPxPerSec * dt;
-            if (offset >= cycleW) {
-                offset -= cycleW;
+            const containerW = wrap.clientWidth || window.innerWidth || 800;
+            const textW = track.getBoundingClientRect().width || track.scrollWidth || 400;
+            x -= speedPxPerSec * dt;
+            if (x < -textW) {
+                x = containerW;
             }
-            track.style.transform = `translate3d(${-offset}px, 0, 0)`;
+            track.style.transform = `translate3d(${x}px, 0, 0)`;
         }
 
         requestAnimationFrame(step);
@@ -457,13 +452,6 @@ function loadLocal() {
     }
 }
 
-function setStatusBadge(label, isOnline = false) {
-    if (!el.statusSinkron) return;
-    el.statusSinkron.textContent = label || "Mode Lokal";
-    el.statusSinkron.className = isOnline ? "status-badge online" : "status-badge";
-    removeHiddenBadges();
-}
-
 function initFirebaseIfConfigured() {
     const hasFirebase =
         typeof firebase !== "undefined" &&
@@ -476,7 +464,6 @@ function initFirebaseIfConfigured() {
     try {
         if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
         dbRef = firebase.database().ref(FIREBASE_DB_PATH);
-        setStatusBadge("Terhubung Cloud", true);
         dbRef.on("value", (snap) => {
             const val = snap.val();
             if (val) {
@@ -498,7 +485,6 @@ function initFirebaseIfConfigured() {
 async function initStorage() {
     stateRecords = loadLocal() || buildInitialRecords();
     saveLocal();
-    setStatusBadge("Mode Lokal", false);
     renderAll();
 
     if (initFirebaseIfConfigured()) return;
@@ -520,10 +506,7 @@ async function initStorage() {
                 body: JSON.stringify({ records: stateRecords })
             });
         }
-        setStatusBadge("Sinkron KV", true);
-    } catch (_) {
-        setStatusBadge("Mode Lokal", false);
-    }
+    } catch (_) {}
 }
 
 async function persistRecords(patchPayload = null) {
@@ -535,16 +518,12 @@ async function persistRecords(patchPayload = null) {
     try {
         const method = patchPayload ? "PATCH" : "POST";
         const body = patchPayload ? JSON.stringify(patchPayload) : JSON.stringify({ records: stateRecords });
-        const res = await fetch(WORKER_API_URL, {
+        await fetch(WORKER_API_URL, {
             method,
             headers: { "Content-Type": "application/json" },
             body
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        setStatusBadge("Sinkron KV", true);
-    } catch (_) {
-        setStatusBadge("Mode Lokal", false);
-    }
+    } catch (_) {}
 }
 
 function populateLanudSelect(kodauValue, selectedLanud = "") {
