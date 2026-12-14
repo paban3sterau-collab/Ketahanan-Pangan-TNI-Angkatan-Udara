@@ -946,14 +946,14 @@ function renderTable(filteredRecords) {
                                 <span class="komoditas-sektor-pill">${escapeHtml(item.sektor || "Pertanian")}</span>
                             </div>
                             <div class="komoditas-metrics-row">
-                                <span class="metric-chip editable-cell" contenteditable="true" data-id="${escapeHtml(item.id)}" data-field="luas" title="Klik untuk edit Luas (M)">Luas: ${formatNumber(item.luas)} M</span>
-                                <span class="metric-chip editable-cell" contenteditable="true" data-id="${escapeHtml(item.id)}" data-field="hasil" title="Klik untuk edit Hasil (Ton)">Hasil: ${formatNumber(item.hasil)} Ton</span>
+                                <span class="metric-chip">Luas: ${formatNumber(item.luas)} M</span>
+                                <span class="metric-chip">Hasil: ${formatNumber(item.hasil)} Ton</span>
                                 ${
                                     showEkorChip
-                                        ? `<span class="metric-chip editable-cell" contenteditable="true" data-id="${escapeHtml(item.id)}" data-field="ekor" title="Klik untuk edit Populasi (Ekor)">Populasi: ${formatNumber(ekorClean)} Ekor</span>`
+                                        ? `<span class="metric-chip">Populasi: ${formatNumber(ekorClean)} Ekor</span>`
                                         : ""
                                 }
-                                <span class="metric-chip" title="Kondisi Lapangan">${escapeHtml(kondisiText)}${ketText}</span>
+                                <span class="metric-chip">${escapeHtml(kondisiText)}${ketText}</span>
                             </div>
                         </div>
                     `;
@@ -996,7 +996,7 @@ function renderTable(filteredRecords) {
                     <td class="td-aligned-stack"><div class="aligned-stack">${masaTanamHtml}</div></td>
                     <td class="td-aligned-stack"><div class="aligned-stack">${masaPanenHtml}</div></td>
                     <td>
-                        <div class="editable-pelapor" contenteditable="true" data-key="${escapeHtml(grp.key)}" title="Klik untuk edit Pelapor">${escapeHtml(grp.pelapor)}</div>
+                        <span class="readonly-pelapor">${escapeHtml(grp.pelapor)}</span>
                     </td>
                     <td>${escapeHtml(grp.updateTerakhir)}</td>
                     <td class="col-aksi">
@@ -1167,70 +1167,6 @@ function bindEvents() {
             const btn = e.target.closest(".btn-edit-lanud");
             if (!btn) return;
             startEditLanud(btn.dataset.kodau, btn.dataset.lanud);
-        });
-
-        el.outputTbody.addEventListener(
-            "blur",
-            async (e) => {
-                const cell = e.target.closest(".editable-cell");
-                if (cell) {
-                    const id = cell.dataset.id;
-                    const field = cell.dataset.field;
-                    const rec = stateRecords.find((r) => String(r.id) === String(id));
-                    if (!rec || !field) return;
-
-                    const rawText = (cell.textContent || "").replace(/[^0-9.,-]/g, "");
-                    const parsedNum = parseNumber(rawText);
-                    const nowMs = Date.now();
-                    const stamp = getUpdateStampWIB();
-
-                    if (field === "luas") rec.luas = parsedNum;
-                    if (field === "hasil") rec.hasil = parsedNum;
-                    if (field === "ekor") rec.ekor = sanitizeEkorBySektor(rec.sektor, parsedNum);
-
-                    rec.updateTerakhir = stamp;
-                    rec.isUpdated = true;
-                    rec.updatedAtMs = nowMs;
-                    recentHighlightKey = makeLanudKey(rec.kodau, rec.lanud);
-
-                    await persistRecords();
-                    renderAll();
-                    return;
-                }
-
-                const pelaporCell = e.target.closest(".editable-pelapor");
-                if (pelaporCell) {
-                    const key = pelaporCell.dataset.key;
-                    const newPelapor = (pelaporCell.textContent || "").trim() || "Tim Satgas Hanpangan Satuan";
-                    const nowMs = Date.now();
-                    const stamp = getUpdateStampWIB();
-                    let touched = false;
-
-                    stateRecords.forEach((r) => {
-                        if (makeLanudKey(r.kodau, r.lanud) === key) {
-                            r.pelapor = newPelapor;
-                            r.updateTerakhir = stamp;
-                            r.isUpdated = true;
-                            r.updatedAtMs = nowMs;
-                            touched = true;
-                        }
-                    });
-
-                    if (touched) {
-                        recentHighlightKey = key;
-                        await persistRecords();
-                        renderAll();
-                    }
-                }
-            },
-            true
-        );
-
-        el.outputTbody.addEventListener("keydown", (e) => {
-            if (e.key === "Enter" && (e.target.classList.contains("editable-cell") || e.target.classList.contains("editable-pelapor"))) {
-                e.preventDefault();
-                e.target.blur();
-            }
         });
     }
 
