@@ -1,9 +1,9 @@
 :root {
-    --bg-canvas: #eaf0f6;
+    --bg-canvas: #e9eff6;
     --bg-surface: #f8fafc;
     --bg-panel: #ffffff;
     --bg-soft: #f1f6fb;
-    --navy-950: #030e1c;
+    --navy-950: #030d1a;
     --navy-900: #06182e;
     --navy-800: #0c2b52;
     --sky-700: #0f4c81;
@@ -19,7 +19,7 @@
     --text-main: #0f172a;
     --text-muted: #52647c;
     --border-light: #d6e1ec;
-    --border-subtle: #e5edf5;
+    --border-subtle: #e6eef6;
     --shadow-sm: 0 2px 8px rgba(4, 18, 38, 0.04);
     --shadow-card: 0 10px 26px -6px rgba(4, 18, 38, 0.08), 0 2px 6px rgba(4, 18, 38, 0.04);
     --shadow-hover: 0 14px 30px -8px rgba(12, 43, 82, 0.14);
@@ -33,10 +33,12 @@
 
 html {
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
 }
 
 body.tniau-dashboard {
     margin: 0;
+    min-height: 100dvh;
     font-family: "Plus Jakarta Sans", "Segoe UI", Roboto, Arial, sans-serif;
     background:
         radial-gradient(circle at 12% 0%, rgba(22, 104, 174, 0.08) 0%, transparent 38%),
@@ -44,6 +46,7 @@ body.tniau-dashboard {
         var(--bg-canvas);
     color: var(--text-main);
     line-height: 1.55;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
 }
 
@@ -51,7 +54,8 @@ body.tniau-dashboard {
     width: 100%;
     max-width: 1400px;
     margin: 0 auto;
-    padding: 0 20px;
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
 }
 
 /* TOP BAR */
@@ -66,7 +70,9 @@ body.tniau-dashboard {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
+    gap: 10px 14px;
+    padding-top: 6px;
+    padding-bottom: 6px;
     min-height: 44px;
     flex-wrap: wrap;
 }
@@ -76,7 +82,7 @@ body.tniau-dashboard {
     align-items: center;
     gap: 9px;
     font-weight: 700;
-    letter-spacing: 0.6px;
+    letter-spacing: 0.55px;
     color: var(--gold-300);
 }
 
@@ -89,6 +95,7 @@ body.tniau-dashboard {
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(229, 185, 76, 0.45);
+    flex-shrink: 0;
 }
 
 .topbar-tniau-icon,
@@ -117,7 +124,7 @@ body.tniau-dashboard {
 .topbar-right {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
 }
 
@@ -143,12 +150,14 @@ body.tniau-dashboard {
     color: var(--navy-950);
     border: none;
     border-radius: 7px;
-    padding: 6px 12px;
+    padding: 7px 13px;
+    min-height: 34px;
     font-size: 11.5px;
     font-weight: 700;
     cursor: pointer;
     box-shadow: 0 2px 6px rgba(229, 185, 76, 0.28);
     transition: transform 0.15s ease, filter 0.15s ease;
+    white-space: nowrap;
 }
 
 .btn-sync-top:hover {
@@ -159,10 +168,10 @@ body.tniau-dashboard {
 /* HEADER UTAMA */
 .au-header {
     background:
-        radial-gradient(circle at 82% 20%, rgba(229, 185, 76, 0.14) 0%, transparent 36%),
+        radial-gradient(circle at 82% 20%, rgba(229, 185, 76, 0.15) 0%, transparent 38%),
         linear-gradient(130deg, var(--navy-950) 0%, var(--navy-800) 56%, var(--sky-700) 100%);
     color: #ffffff;
-    padding: 22px 0;
+    padding: 20px 0;
     border-bottom: 3px solid var(--gold-500);
     box-shadow: 0 8px 24px rgba(3, 14, 28, 0.18);
 }
@@ -171,21 +180,23 @@ body.tniau-dashboard {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 20px;
+    gap: 18px 22px;
     flex-wrap: wrap;
 }
 
 .header-brand {
     display: flex;
     align-items: center;
-    gap: 18px;
+    gap: 16px 18px;
     flex-wrap: wrap;
+    min-width: 0;
 }
 
 .emblem-cluster {
     display: flex;
     align-items: center;
     gap: 12px;
+    flex-shrink: 0;
 }
 
 .emblem-ring {
@@ -204,7 +215,7 @@ body.tniau-dashboard {
     width: 100%;
     height: 100%;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #0d2b4e 0%, #030d19 85%);
+    background: radial-gradient(circle at 35% 30%, #103259 0%, #030d19 85%);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -217,6 +228,7 @@ body.tniau-dashboard {
     width: 82%;
     height: 82%;
     object-fit: contain;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
 }
 
 .emblem-img.is-loaded {
@@ -255,7 +267,7 @@ body.tniau-dashboard {
     border-radius: 999px;
     font-size: 10.5px;
     font-weight: 700;
-    letter-spacing: 0.65px;
+    letter-spacing: 0.6px;
 }
 
 .tag-sterau-pill {
@@ -269,11 +281,15 @@ body.tniau-dashboard {
     letter-spacing: 0.4px;
 }
 
+.header-kiri {
+    min-width: 0;
+}
+
 .header-kiri h1 {
     margin: 0;
-    font-size: clamp(20px, 2.5vw, 29px);
+    font-size: clamp(19px, 2.5vw, 29px);
     font-weight: 800;
-    letter-spacing: 0.35px;
+    letter-spacing: 0.3px;
     line-height: 1.2;
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
 }
@@ -287,7 +303,7 @@ body.tniau-dashboard {
 .header-kanan {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
 }
 
@@ -295,22 +311,21 @@ body.tniau-dashboard {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: rgba(3, 14, 28, 0.62);
-    border: 1px solid rgba(253, 230, 138, 0.4);
+    background: rgba(3, 14, 28, 0.65);
+    border: 1px solid rgba(253, 230, 138, 0.42);
     color: var(--gold-300);
-    padding: 6px 12px 6px 7px;
+    padding: 5px 12px 5px 6px;
     border-radius: 999px;
     font-size: 12px;
     font-weight: 700;
-    backdrop-filter: blur(4px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
 }
 
 .mini-emblem-box {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
-    background: #ffffff;
+    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #eef4fa 100%);
     border: 1.5px solid var(--gold-400);
     display: inline-flex;
     align-items: center;
@@ -340,16 +355,22 @@ body.tniau-dashboard {
     min-height: 44px;
     display: flex;
     align-items: center;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.nav-inner::-webkit-scrollbar {
+    display: none;
 }
 
 .nav-list {
     list-style: none;
     margin: 0;
-    padding: 0;
+    padding: 4px 0;
     display: flex;
     align-items: center;
     gap: 6px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
 }
 
 .nav-list a {
@@ -358,13 +379,14 @@ body.tniau-dashboard {
     text-decoration: none;
     font-size: 12.5px;
     font-weight: 600;
-    padding: 6px 13px;
+    padding: 7px 13px;
     border-radius: 6px;
+    white-space: nowrap;
     transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .nav-list a:hover {
-    background: rgba(229, 185, 76, 0.15);
+    background: rgba(229, 185, 76, 0.16);
     color: var(--gold-300);
 }
 
@@ -400,8 +422,8 @@ body.tniau-dashboard {
 
 /* KOMANDO WILAYAH */
 main.wrapper {
-    padding-top: 22px;
-    padding-bottom: 34px;
+    padding-top: 20px;
+    padding-bottom: calc(32px + env(safe-area-inset-bottom));
 }
 
 .visual-showcase {
@@ -417,7 +439,7 @@ main.wrapper {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px 12px;
     flex-wrap: wrap;
     margin-bottom: 14px;
     padding-bottom: 10px;
@@ -426,10 +448,10 @@ main.wrapper {
 
 .visual-showcase-head h2 {
     margin: 0;
-    font-size: 14.5px;
+    font-size: clamp(13px, 1.4vw, 15px);
     font-weight: 800;
     color: var(--navy-900);
-    letter-spacing: 0.4px;
+    letter-spacing: 0.35px;
 }
 
 .tag-gold-solid {
@@ -439,7 +461,7 @@ main.wrapper {
     font-weight: 800;
     padding: 5px 12px;
     border-radius: 999px;
-    letter-spacing: 0.4px;
+    letter-spacing: 0.35px;
     box-shadow: 0 2px 8px rgba(229, 185, 76, 0.25);
 }
 
@@ -459,6 +481,7 @@ main.wrapper {
     padding: 14px;
     box-shadow: var(--shadow-sm);
     transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    min-width: 0;
 }
 
 .emblem-box:hover {
@@ -468,23 +491,24 @@ main.wrapper {
 }
 
 .emblem-card-media {
-    width: 66px;
-    height: 66px;
-    border-radius: 12px;
-    background: #ffffff;
-    border: 1px solid var(--border-light);
-    padding: 6px;
+    width: 72px;
+    height: 72px;
+    border-radius: 14px;
+    background: radial-gradient(circle at 30% 25%, #ffffff 0%, #edf3f9 100%);
+    border: 1.5px solid rgba(229, 185, 76, 0.55);
+    padding: 7px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 10px rgba(6, 24, 46, 0.06);
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.85), 0 6px 14px rgba(6, 24, 46, 0.08);
 }
 
 .emblem-card-media img {
     width: 100%;
     height: 100%;
     object-fit: contain;
+    filter: drop-shadow(0 2px 4px rgba(6, 24, 46, 0.12));
 }
 
 .emblem-info {
@@ -513,9 +537,10 @@ main.wrapper {
     color: var(--sky-700);
     font-family: "JetBrains Mono", monospace;
     background: var(--sky-100);
+    border: 1px solid #bae6fd;
     display: inline-block;
     padding: 2px 8px;
-    border-radius: 5px;
+    border-radius: 6px;
     width: fit-content;
 }
 
@@ -538,6 +563,7 @@ main.wrapper {
     flex-direction: column;
     gap: 4px;
     transition: transform 0.18s ease, box-shadow 0.18s ease;
+    min-width: 0;
 }
 
 .kpi-card:hover {
@@ -566,11 +592,12 @@ main.wrapper {
 }
 
 .kpi-value {
-    font-size: 23px;
+    font-size: clamp(19px, 1.8vw, 24px);
     font-weight: 800;
     color: var(--navy-950);
     font-family: "JetBrains Mono", "Plus Jakarta Sans", sans-serif;
     letter-spacing: -0.3px;
+    overflow-wrap: anywhere;
 }
 
 .kpi-sub {
@@ -581,14 +608,14 @@ main.wrapper {
 /* LAYOUT GRID */
 .grid-layout {
     display: grid;
-    grid-template-columns: 425px minmax(0, 1fr);
+    grid-template-columns: minmax(340px, 425px) minmax(0, 1fr);
     gap: 20px;
     align-items: start;
 }
 
 .grid-layout.is-expanded,
 .grid-layout.table-expanded {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
 }
 
 .grid-layout.is-expanded .kolom-kiri,
@@ -600,14 +627,16 @@ main.wrapper {
     display: flex;
     flex-direction: column;
     gap: 18px;
+    min-width: 0;
 }
 
 .panel {
     background: var(--bg-panel);
     border: 1px solid var(--border-light);
     border-radius: 14px;
-    padding: 20px;
+    padding: 18px 20px;
     box-shadow: var(--shadow-card);
+    min-width: 0;
 }
 
 .panel-head {
@@ -664,6 +693,7 @@ main.wrapper {
     display: flex;
     flex-direction: column;
     gap: 5px;
+    min-width: 0;
 }
 
 .field label {
@@ -677,7 +707,8 @@ main.wrapper {
 .filter-row select,
 .filter-row input {
     width: 100%;
-    padding: 9px 11px;
+    min-height: 40px;
+    padding: 8px 11px;
     border: 1px solid #cbd5e1;
     border-radius: 8px;
     font-size: 13px;
@@ -710,6 +741,7 @@ main.wrapper {
     justify-content: space-between;
     gap: 10px;
     margin-bottom: 12px;
+    flex-wrap: wrap;
 }
 
 .bulk-komoditas-list {
@@ -735,7 +767,7 @@ main.wrapper {
 .bulk-totals-bar {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px 12px;
     justify-content: space-between;
     background: linear-gradient(135deg, var(--navy-950), var(--navy-800));
     color: #ffffff;
@@ -767,11 +799,14 @@ main.wrapper {
     display: flex;
     gap: 6px;
     align-items: center;
+    flex-wrap: wrap;
 }
 
 .bulk-komoditas-nama {
     flex: 1.4;
-    padding: 7px 9px;
+    min-width: 150px;
+    min-height: 36px;
+    padding: 6px 9px;
     border: 1px solid #cbd5e1;
     border-radius: 6px;
     font-size: 12.5px;
@@ -779,7 +814,8 @@ main.wrapper {
 
 .bulk-sektor,
 .bulk-kondisi-lapangan {
-    padding: 7px 8px;
+    min-height: 36px;
+    padding: 6px 8px;
     border: 1px solid #cbd5e1;
     border-radius: 6px;
     font-size: 12px;
@@ -788,7 +824,9 @@ main.wrapper {
 
 .bulk-keterangan-lapangan {
     flex: 1;
-    padding: 7px 9px;
+    min-width: 140px;
+    min-height: 36px;
+    padding: 6px 9px;
     border: 1px solid #cbd5e1;
     border-radius: 6px;
     font-size: 12px;
@@ -799,8 +837,8 @@ main.wrapper {
     color: var(--danger-600);
     border: 1px solid #fecaca;
     border-radius: 6px;
-    width: 30px;
-    height: 30px;
+    width: 34px;
+    height: 34px;
     font-size: 16px;
     font-weight: 700;
     cursor: pointer;
@@ -817,6 +855,7 @@ main.wrapper {
     display: flex;
     flex-direction: column;
     gap: 3px;
+    min-width: 0;
 }
 
 .bulk-mini-field label {
@@ -826,6 +865,7 @@ main.wrapper {
 }
 
 .bulk-mini-field input {
+    min-height: 36px;
     padding: 6px 8px;
     border: 1px solid #cbd5e1;
     border-radius: 6px;
@@ -854,10 +894,12 @@ main.wrapper {
 .form-actions {
     display: flex;
     gap: 8px;
+    flex-wrap: wrap;
 }
 
 .btn-submit {
     flex: 1;
+    min-height: 42px;
     background: linear-gradient(135deg, var(--navy-800), var(--sky-700));
     color: #ffffff;
     border: none;
@@ -876,6 +918,7 @@ main.wrapper {
 }
 
 .btn-batal {
+    min-height: 42px;
     background: #e2e8f0;
     color: var(--text-main);
     border: none;
@@ -938,6 +981,7 @@ main.wrapper {
 }
 
 .btn-lebar {
+    min-height: 38px;
     background: var(--bg-soft);
     color: var(--navy-900);
     border: 1px solid #cbd5e1;
@@ -954,6 +998,7 @@ main.wrapper {
 }
 
 .btn-excel {
+    min-height: 38px;
     background: linear-gradient(135deg, #0f766e, #0d9488);
     color: #ffffff;
     border: none;
@@ -991,6 +1036,7 @@ main.wrapper {
 .table-wrap {
     width: 100%;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     border: 1px solid var(--border-light);
     border-radius: 10px;
     box-shadow: var(--shadow-sm);
@@ -1000,7 +1046,7 @@ main.wrapper {
     width: 100%;
     border-collapse: collapse;
     font-size: 12.5px;
-    min-width: 980px;
+    min-width: 960px;
     background: #ffffff;
 }
 
@@ -1056,6 +1102,7 @@ main.wrapper {
     font-size: 11px;
     padding: 3px 8px;
     border-radius: 999px;
+    white-space: nowrap;
 }
 
 .lanud-title {
@@ -1136,6 +1183,7 @@ main.wrapper {
     border: 1px solid var(--border-light);
     padding: 1px 7px;
     border-radius: 999px;
+    white-space: nowrap;
 }
 
 .komoditas-metrics-row {
@@ -1174,9 +1222,11 @@ main.wrapper {
     font-size: 12px;
     font-weight: 600;
     font-family: "JetBrains Mono", monospace;
+    white-space: nowrap;
 }
 
 .btn-edit-lanud {
+    min-height: 34px;
     background: linear-gradient(135deg, var(--gold-400), var(--gold-500));
     color: var(--navy-950);
     border: none;
@@ -1223,7 +1273,7 @@ main.wrapper {
     background: linear-gradient(90deg, #020a14 0%, var(--navy-900) 50%, #020a14 100%);
     color: #cbd5e1;
     border-top: 3px solid var(--gold-500);
-    padding: 16px 0;
+    padding: 16px 0 calc(16px + env(safe-area-inset-bottom));
     font-size: 12px;
 }
 
@@ -1252,6 +1302,7 @@ main.wrapper {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
 }
 
 .footer-sterau-logo {
@@ -1260,13 +1311,13 @@ main.wrapper {
     object-fit: contain;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1080px) {
     .grid-layout {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .emblem-strip {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .kpi-strip {
@@ -1274,11 +1325,29 @@ main.wrapper {
     }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 720px) {
+    .emblem-strip,
     .kpi-strip,
     .field-row,
     .filter-row,
     .bulk-item-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .emblem-ring {
+        width: 64px;
+        height: 64px;
+    }
+
+    .emblem-card-media {
+        width: 58px;
+        height: 58px;
+        border-radius: 12px;
+    }
+
+    .panel,
+    .visual-showcase {
+        padding: 14px;
+        border-radius: 12px;
     }
 }
