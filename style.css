@@ -1,7 +1,7 @@
 :root {
-    --bg-canvas: #e6eef5;
+    --bg-canvas: #e9f0f6;
     --bg-panel: #ffffff;
-    --bg-soft: #f3f7fb;
+    --bg-soft: #f5f8fc;
     --navy-950: #020b16;
     --navy-900: #05162b;
     --navy-800: #0b294e;
@@ -16,7 +16,7 @@
     /* Palet Sektor Berwarna */
     --agri-700: #15803d;
     --agri-100: #dcfce7;
-    --agri-row: #f1fbf4;
+    --agri-row: #f2fcf5;
     --agri-border: #86efac;
 
     --agro-700: #a16207;
@@ -26,12 +26,12 @@
 
     --livestock-700: #b45309;
     --livestock-100: #fed7aa;
-    --livestock-row: #fff7ed;
+    --livestock-row: #fff8f0;
     --livestock-border: #fb923c;
 
     --fish-700: #0369a1;
     --fish-100: #bae6fd;
-    --fish-row: #f0f9ff;
+    --fish-row: #f1f9ff;
     --fish-border: #38bdf8;
 
     --danger-700: #b91c1c;
@@ -41,11 +41,11 @@
 
     --text-main: #0f172a;
     --text-muted: #52647c;
-    --border-light: #d5e0eb;
-    --border-subtle: #e5eef6;
+    --border-light: #d7e2ec;
+    --border-subtle: #e7eff6;
     --shadow-sm: 0 2px 8px rgba(4, 18, 38, 0.04);
-    --shadow-card: 0 10px 26px -6px rgba(4, 18, 38, 0.08), 0 2px 6px rgba(4, 18, 38, 0.04);
-    --shadow-hover: 0 14px 30px -8px rgba(12, 43, 82, 0.14);
+    --shadow-card: 0 10px 26px -6px rgba(4, 18, 38, 0.07), 0 2px 6px rgba(4, 18, 38, 0.03);
+    --shadow-hover: 0 14px 30px -8px rgba(12, 43, 82, 0.12);
 }
 
 *,
@@ -64,8 +64,8 @@ body.tniau-dashboard {
     min-height: 100dvh;
     font-family: "Plus Jakarta Sans", "Segoe UI", Roboto, Arial, sans-serif;
     background:
-        radial-gradient(circle at 12% 0%, rgba(21, 128, 61, 0.08) 0%, transparent 40%),
-        radial-gradient(circle at 88% 8%, rgba(234, 179, 8, 0.1) 0%, transparent 38%),
+        radial-gradient(circle at 12% 0%, rgba(21, 128, 61, 0.07) 0%, transparent 42%),
+        radial-gradient(circle at 88% 8%, rgba(234, 179, 8, 0.09) 0%, transparent 40%),
         var(--bg-canvas);
     color: var(--text-main);
     line-height: 1.5;
@@ -116,8 +116,8 @@ body.tniau-dashboard {
     width: 24px;
     height: 24px;
     border-radius: 50%;
-    background: #ffffff;
-    border: 1.5px solid rgba(250, 204, 21, 0.7);
+    background: transparent;
+    border: 1px solid rgba(250, 204, 21, 0.55);
     overflow: hidden;
     flex-shrink: 0;
 }
@@ -131,7 +131,6 @@ body.tniau-dashboard {
 .topbar-tniau-icon {
     display: none;
     object-fit: contain;
-    mix-blend-mode: multiply;
     image-rendering: -webkit-optimize-contrast;
 }
 
@@ -249,22 +248,17 @@ body.tniau-dashboard {
     position: relative;
 }
 
-/* Bingkai terang + multiply agar latar putih pada logo lambang emas hilang menyatu */
 .emblem-frame-sterau {
-    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f1f5f9 100%);
+    background: radial-gradient(circle at 35% 30%, #163e6e 0%, #05162b 88%);
 }
 
 .emblem-img {
     display: none;
-    width: 80%;
-    height: 80%;
+    width: 82%;
+    height: 82%;
     object-fit: contain;
     image-rendering: -webkit-optimize-contrast;
     filter: contrast(1.06) saturate(1.08);
-}
-
-.emblem-frame-sterau .emblem-img {
-    mix-blend-mode: multiply;
 }
 
 .emblem-img.is-loaded {
@@ -283,7 +277,7 @@ body.tniau-dashboard {
 .sterau-fallback-badge {
     font-size: 10px;
     font-weight: 800;
-    color: var(--navy-950);
+    color: var(--gold-300);
     letter-spacing: 0.6px;
 }
 
@@ -361,12 +355,12 @@ body.tniau-dashboard {
     width: 30px;
     height: 30px;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #eef4fa 100%);
-    border: 1.5px solid var(--gold-400);
+    background: transparent;
+    border: 1px solid rgba(250, 204, 21, 0.65);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 3px;
+    padding: 2px;
     overflow: hidden;
     flex-shrink: 0;
 }
@@ -375,7 +369,6 @@ body.tniau-dashboard {
     width: 100%;
     height: 100%;
     object-fit: contain;
-    mix-blend-mode: multiply;
     image-rendering: -webkit-optimize-contrast;
 }
 
@@ -528,27 +521,26 @@ main.wrapper {
     border-color: #b7cae0;
 }
 
+/* Menyatu halus dengan latar belakang kartu tanpa kotak putih kaku */
 .emblem-card-media {
-    width: 74px;
-    height: 74px;
+    width: 72px;
+    height: 72px;
     border-radius: 14px;
-    background: radial-gradient(circle at 30% 25%, #ffffff 0%, #f1f5f9 100%);
-    border: 1.5px solid rgba(234, 179, 8, 0.6);
-    padding: 7px;
+    background: transparent;
+    border: none;
+    padding: 2px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.85), 0 6px 14px rgba(6, 24, 46, 0.08);
 }
 
 .emblem-card-media img {
     width: 100%;
     height: 100%;
     object-fit: contain;
-    mix-blend-mode: multiply;
     image-rendering: -webkit-optimize-contrast;
-    filter: contrast(1.06) drop-shadow(0 2px 4px rgba(6, 24, 46, 0.12));
+    filter: contrast(1.06) drop-shadow(0 3px 6px rgba(6, 24, 46, 0.16));
 }
 
 .emblem-info {
@@ -1149,7 +1141,6 @@ main.wrapper {
     -webkit-user-modify: read-only !important;
 }
 
-/* Setiap komoditas berada di baris <tr> terpisah dengan warna sesuai sektor */
 .sheet-table tbody tr.commodity-row > td {
     padding: 11px 10px;
     border-top: 1px solid var(--border-subtle);
@@ -1474,9 +1465,9 @@ main.wrapper {
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    background: #ffffff;
-    border: 1.5px solid var(--gold-400);
-    padding: 3px;
+    background: transparent;
+    border: 1px solid rgba(250, 204, 21, 0.55);
+    padding: 2px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1487,7 +1478,6 @@ main.wrapper {
     width: 100%;
     height: 100%;
     object-fit: contain;
-    mix-blend-mode: multiply;
     image-rendering: -webkit-optimize-contrast;
 }
 
