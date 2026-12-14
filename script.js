@@ -1,6 +1,6 @@
 /* ============================================================================
  * DASHBOARD KETAHANAN PANGAN TNI AU — MARKAS BESAR TNI ANGKATAN UDARA
- * File: script.js (Setiap komoditas dipisah ke baris <tr> tersendiri)
+ * File: script.js (1 Lanud = 1 Baris Tabel dengan Komoditas Terurut)
  * ============================================================================ */
 
 const WORKER_API_URL = "https://ketahananpangantniangkatanudara.paban3sterau.workers.dev";
@@ -682,7 +682,7 @@ function createBulkCard(item = {}) {
 
     card.innerHTML = `
         <div class="bulk-item-top">
-            <input type="text" class="bulk-komoditas-nama" placeholder="Nama Komoditas (mis. Sapi, Nila, Padi)" value="${escapeHtml(item.komoditas || "")}" required>
+            <input type="text" class="bulk-komoditas-nama" placeholder="Nama Komoditas (mis. Kuda, Lele, Padi)" value="${escapeHtml(item.komoditas || "")}" required>
             <select class="bulk-sektor" aria-label="Sektor">${sektorOptions}</select>
             <button type="button" class="btn-hapus-baris-bulk" title="Hapus komoditas">&times;</button>
         </div>
@@ -840,15 +840,6 @@ function startEditLanud(kodau, lanud) {
     el.form?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-function countKomoditasPerLanud(records) {
-    const counts = new Map();
-    records.forEach((r) => {
-        const key = makeLanudKey(r.kodau, r.lanud);
-        counts.set(key, (counts.get(key) || 0) + 1);
-    });
-    return counts;
-}
-
 function getFilteredRecords() {
     const fKodau = el.filterKodau ? el.filterKodau.value : "ALL";
     const fLanud = el.filterLanud ? el.filterLanud.value : "ALL";
@@ -875,8 +866,25 @@ function getFilteredRecords() {
     });
 }
 
+function groupRecordsByLanud(records) {
+    const map = new Map();
+    records.forEach((rec) => {
+        const key = makeLanudKey(rec.kodau, rec.lanud);
+        if (!map.has(key)) {
+            map.set(key, {
+                key,
+                kodau: rec.kodau,
+                lanud: rec.lanud,
+                items: []
+            });
+        }
+        map.get(key).items.push(rec);
+    });
+    return Array.from(map.values());
+}
+
 function updateKPI(filteredRecords) {
-    const lanudCount = new Set(filteredRecords.map((r) => makeLanudKey(r.kodau, r.lanud))).size;
+    const grouped = groupRecordsByLanud(filteredRecords);
     let sumLuas = 0;
     let sumHasil = 0;
     let sumEkor = 0;
@@ -887,7 +895,7 @@ function updateKPI(filteredRecords) {
         sumEkor += sanitizeEkorBySektor(rec.sektor, rec.ekor);
     });
 
-    if (el.kpiJumlah) el.kpiJumlah.textContent = `${filteredRecords.length} Komoditas (${lanudCount} Lanud)`;
+    if (el.kpiJumlah) el.kpiJumlah.textContent = `${filteredRecords.length} Komoditas (${grouped.length} Lanud)`;
     if (el.totalLuas) el.totalLuas.textContent = `${formatNumber(sumLuas)} M`;
     if (el.totalHasil) el.totalHasil.textContent = `${formatNumber(sumHasil)} Ton`;
     if (el.totalEkor) el.totalEkor.textContent = `${formatNumber(sumEkor)} Ekor`;
@@ -895,24 +903,27 @@ function updateKPI(filteredRecords) {
 
 function updateActivityBar(filteredRecords) {
     if (!el.aktivitasTerbaru) return;
+    const grouped = groupRecordsByLanud(filteredRecords);
     const updatedOnly = stateRecords.filter((r) => r.isUpdated && parseNumber(r.updatedAtMs) > 0);
     if (!updatedOnly.length) {
-        el.aktivitasTerbaru.innerHTML = `<strong>Aktivitas Terbaru:</strong> Belum ada pembaruan data lapangan terbaru hari ini. Menampilkan <strong>${filteredRecords.length}</strong> baris komoditas terpisah.`;
+        el.aktivitasTerbaru.innerHTML = `<strong>Aktivitas Terbaru:</strong> Belum ada pembaruan data lapangan terbaru hari ini. Menampilkan <strong>${grouped.length}</strong> baris Lanud (${filteredRecords.length} komoditas).`;
         return;
     }
     updatedOnly.sort((a, b) => parseNumber(b.updatedAtMs) - parseNumber(a.updatedAtMs));
     const latest = updatedOnly[0];
-    el.aktivitasTerbaru.innerHTML = `<strong>Aktivitas Terbaru:</strong> <strong>${escapeHtml(latest.lanud)}</strong> (${escapeHtml(latest.kodau)}) — <em>${escapeHtml(latest.komoditas)}</em> oleh <strong>${escapeHtml(latest.pelapor || "Satgas")}</strong> (${escapeHtml(latest.updateTerakhir || "")}).`;
+    el.aktivitasTerbaru.innerHTML = `<strong>Aktivitas Terbaru:</strong> <strong>${escapeHtml(latest.lanud)}</strong> (${escapeHtml(latest.kodau)}) — diperbarui oleh <strong>${escapeHtml(latest.pelapor || "Satgas")}</strong> (${escapeHtml(latest.updateTerakhir || "")}).`;
 }
 
 function renderTable(filteredRecords) {
     if (!el.outputTbody) return;
 
-    if (!filteredRecords.length) {
+    const grouped = groupRecordsByLanud(filteredRecords);
+
+    if (!grouped.length) {
         el.outputTbody.innerHTML = `
             <tr>
-                <td colspan="11" style="text-align:center; padding:24px; color:#52647c; background:#ffffff; border-radius:10px;">
-                    Tidak ada data komoditas yang sesuai dengan filter atau kata kunci pencarian.
+                <td colspan="10" style="text-align:center; padding:24px; color:#52647c; background:#ffffff; border-radius:10px;">
+                    Tidak ada data Lanud atau komoditas yang sesuai dengan filter atau kata kunci pencarian.
                 </td>
             </tr>
         `;
@@ -920,53 +931,36 @@ function renderTable(filteredRecords) {
         return;
     }
 
-    const totalPerLanud = countKomoditasPerLanud(filteredRecords);
-    const indexInLanud = new Map();
-
-    el.outputTbody.innerHTML = filteredRecords
-        .map((item, idx) => {
-            const lanudKey = makeLanudKey(item.kodau, item.lanud);
-            const itemNum = (indexInLanud.get(lanudKey) || 0) + 1;
-            indexInLanud.set(lanudKey, itemNum);
-            const totalItems = totalPerLanud.get(lanudKey) || 1;
-
-            const isRecent = recentHighlightKey && lanudKey === recentHighlightKey;
-            const isEditing = editingLanudKey && lanudKey === editingLanudKey;
-            const slug = getSektorSlug(item.sektor);
-            const isAlert = item.kondisi === "Tidak Sesuai";
+    el.outputTbody.innerHTML = grouped
+        .map((grp, idx) => {
+            const first = grp.items[0];
+            const isRecent = recentHighlightKey && grp.key === recentHighlightKey;
+            const isEditing = editingLanudKey && grp.key === editingLanudKey;
+            const hasAlert = grp.items.some((it) => it.kondisi === "Tidak Sesuai");
 
             const rowClasses = [
-                "commodity-row",
-                slug,
-                isAlert ? "is-alert-row" : "",
+                "lanud-summary-row",
+                hasAlert ? "has-alert" : "",
                 isEditing ? "row-editing" : "",
                 isRecent ? "row-recent" : ""
             ]
                 .filter(Boolean)
                 .join(" ");
 
-            const ekorClean = sanitizeEkorBySektor(item.sektor, item.ekor);
-            const showEkorChip = isSektorEkor(item.sektor) || ekorClean > 0;
-            const kondisiText = item.kondisi || "Sesuai";
-            const ketText = item.keterangan ? ` • ${escapeHtml(item.keterangan)}` : "";
+            const komoditasHtml = grp.items
+                .map((item, kIdx) => {
+                    const slug = getSektorSlug(item.sektor);
+                    const isAlert = item.kondisi === "Tidak Sesuai";
+                    const ekorClean = sanitizeEkorBySektor(item.sektor, item.ekor);
+                    const showEkorChip = isSektorEkor(item.sektor) || ekorClean > 0;
+                    const kondisiText = item.kondisi || "Sesuai";
+                    const ketText = item.keterangan ? ` • ${escapeHtml(item.keterangan)}` : "";
 
-            return `
-                <tr class="${rowClasses}">
-                    <td class="col-no"><strong>${idx + 1}</strong></td>
-                    <td>${escapeHtml(formatDateDMY(item.tanggal || getTodayDateWIB()))}</td>
-                    <td><span class="kodau-pill">${escapeHtml(item.kodau)}</span></td>
-                    <td>
-                        <span class="lanud-title">${escapeHtml(item.lanud)}</span>
-                        <span class="lanud-sub-count">Item ${itemNum} / ${totalItems}</span>
-                    </td>
-                    <td>
-                        <span class="sektor-badge-row ${slug}">${escapeHtml(item.sektor || "Pertanian")}</span>
-                    </td>
-                    <td>
-                        <div class="komoditas-card-inline">
+                    return `
+                        <div class="komoditas-card-inline ${slug}${isAlert ? " is-tidak-sesuai" : ""}">
                             <div class="komoditas-head-row">
                                 <div class="komoditas-name-wrap">
-                                    <span class="komoditas-num">${itemNum}</span>
+                                    <span class="komoditas-num">${kIdx + 1}</span>
                                     <span class="komoditas-name">${escapeHtml(item.komoditas || "-")}</span>
                                 </div>
                                 <span class="komoditas-sektor-pill">${escapeHtml(item.sektor || "Pertanian")}</span>
@@ -982,13 +976,44 @@ function renderTable(filteredRecords) {
                                 <span class="metric-chip ${isAlert ? "chip-status-alert" : "chip-status-ok"}">${escapeHtml(kondisiText)}${ketText}</span>
                             </div>
                         </div>
+                    `;
+                })
+                .join("");
+
+            const masaTanamHtml = grp.items
+                .map((item) => `<span class="date-pill-val">${escapeHtml(formatDateDMY(item.masaTanam))}</span>`)
+                .join("");
+
+            const masaPanenHtml = grp.items
+                .map((item) => `<span class="date-pill-val">${escapeHtml(formatDateDMY(item.masaPanen))}</span>`)
+                .join("");
+
+            const latestStamp = grp.items
+                .map((it) => ({ stamp: it.updateTerakhir || getInitialStampWIB(), ms: parseNumber(it.updatedAtMs) }))
+                .sort((a, b) => b.ms - a.ms)[0]?.stamp || getInitialStampWIB();
+
+            return `
+                <tr class="${rowClasses}">
+                    <td class="col-no"><strong>${idx + 1}</strong></td>
+                    <td>${escapeHtml(formatDateDMY(first.tanggal || getTodayDateWIB()))}</td>
+                    <td><span class="kodau-pill">${escapeHtml(grp.kodau)}</span></td>
+                    <td>
+                        <span class="lanud-title">${escapeHtml(grp.lanud)}</span>
+                        <span class="lanud-sub-count">${grp.items.length} Komoditas</span>
                     </td>
-                    <td><span class="date-pill-val">${escapeHtml(formatDateDMY(item.masaTanam))}</span></td>
-                    <td><span class="date-pill-val">${escapeHtml(formatDateDMY(item.masaPanen))}</span></td>
-                    <td><span class="pelapor-teks-saja">${escapeHtml(item.pelapor || "Tim Satgas Hanpangan Satuan")}</span></td>
-                    <td>${escapeHtml(item.updateTerakhir || getInitialStampWIB())}</td>
+                    <td>
+                        <div class="komoditas-list-cell">${komoditasHtml}</div>
+                    </td>
+                    <td>
+                        <div class="tanggal-col-stack">${masaTanamHtml}</div>
+                    </td>
+                    <td>
+                        <div class="tanggal-col-stack">${masaPanenHtml}</div>
+                    </td>
+                    <td><span class="pelapor-teks-saja">${escapeHtml(first.pelapor || "Tim Satgas Hanpangan Satuan")}</span></td>
+                    <td>${escapeHtml(latestStamp)}</td>
                     <td class="col-aksi">
-                        <button type="button" class="btn-edit-lanud" data-kodau="${escapeHtml(item.kodau)}" data-lanud="${escapeHtml(item.lanud)}">Update Lanud</button>
+                        <button type="button" class="btn-edit-lanud" data-kodau="${escapeHtml(grp.kodau)}" data-lanud="${escapeHtml(grp.lanud)}">Update Lanud</button>
                     </td>
                 </tr>
             `;
