@@ -7,11 +7,11 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Dashboard Ketahanan Pangan TNI AU — Markas Besar TNI Angkatan Udara</title>
+    <title>Dashboard TNI AU — Markas Besar TNI Angkatan Udara</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261214d">
+    <link rel="stylesheet" href="style.css?v=20261214f">
 </head>
 <body class="tniau-dashboard">
     <!-- TOP BAR PROTOKOL & ZONA WAKTU WILAYAH -->
@@ -118,7 +118,7 @@
                         <span class="tag-mabes">MARKAS BESAR TNI ANGKATAN UDARA</span>
                         <span class="tag-sterau-pill">SWA BHUWANA PAKSA</span>
                     </div>
-                    <h1>DASHBOARD KETAHANAN PANGAN TNI AU</h1>
+                    <h1>DASHBOARD TNI AU</h1>
                     <p>Sistem Pelaporan Berjenjang: Satuan / Lanud &rarr; KODAU I, II, III &rarr; Markas Besar TNI Angkatan Udara</p>
                 </div>
             </div>
@@ -159,8 +159,9 @@
     </nav>
 
     <!-- BILAH TULISAN BERJALAN (1 TEKS SAJA) -->
-    <div class="au-ticker-bar" role="region" aria-label="Informasi Utama Ketahanan Pangan TNI AU">
+    <div class="au-ticker-bar" role="region" aria-label="Informasi Utama TNI AU">
         <div class="wrapper ticker-inner">
+            <span class="ticker-badge">INFO KOMANDO</span>
             <div class="ticker-marquee-wrap" id="running-text-wrap">
                 <div class="ticker-track" id="running-text-track">STAF TERITORIAL TNI ANGKATAN UDARA</div>
             </div>
@@ -171,7 +172,7 @@
     <main class="wrapper">
         <section id="komando-wilayah" class="visual-showcase" aria-label="Struktur Komando Kewilayahan">
             <div class="visual-showcase-head">
-                <h2>STRUKTUR KOMANDO KEWILAYAHAN KETAHANAN PANGAN TNI AU</h2>
+                <h2>STRUKTUR KOMANDO KEWILAYAHAN TNI AU</h2>
                 <span id="tanggal-operasi-header" class="tag-gold-solid">WAKTU OPERASI</span>
             </div>
             <div class="emblem-strip">
@@ -208,7 +209,7 @@
             </div>
         </section>
 
-        <section class="kpi-strip" aria-label="Ringkasan Data Ketahanan Pangan">
+        <section class="kpi-strip" aria-label="Ringkasan Data Komoditas">
             <div class="kpi-card kpi-navy">
                 <span class="kpi-label">Total Komoditas</span>
                 <strong id="kpi-jumlah" class="kpi-value">0 Data</strong>
@@ -270,7 +271,7 @@
                             <div class="bulk-komoditas-header">
                                 <div>
                                     <strong>Daftar Komoditas Lanud (Update Sekaligus)</strong>
-                                    <p class="hint-text" style="margin:2px 0 0;">Pilih KODAU &amp; Lanud untuk memuat semua komoditas sekaligus. Satuan <strong>Ekor</strong> hanya berlaku untuk <strong>Peternakan</strong> &amp; <strong>Perikanan</strong>.</p>
+                                    <p class="hint-text bulk-komoditas-hint">Pilih KODAU &amp; Lanud untuk memuat semua komoditas sekaligus. Satuan <strong>Ekor</strong> hanya berlaku untuk <strong>Peternakan</strong> &amp; <strong>Perikanan</strong>.</p>
                                 </div>
                                 <button type="button" id="btn-tambah-komoditas-row" class="btn-sync-top">+ Komoditas</button>
                             </div>
@@ -301,11 +302,10 @@
                 </aside>
             </div>
 
-            <section id="bagian-output" class="panel panel-output" aria-label="Output Data Ketahanan Pangan">
+            <section id="bagian-output" class="panel panel-output" aria-label="Output Data Laporan">
                 <div class="output-top">
                     <div class="panel-head output-title">
                         <h2>Output Data Laporan</h2>
-                        <span class="panel-tag tag-navy">TABEL KOMODITAS TERPISAH</span>
                     </div>
                     <div class="output-actions">
                         <button type="button" id="btn-toggle-lebar" class="btn-lebar" aria-pressed="false">Perlebar Tabel</button>
@@ -313,7 +313,7 @@
                     </div>
                 </div>
                 <div id="aktivitas-terbaru" class="aktivitas-bar" aria-live="polite">
-                    Setiap komoditas ditampilkan pada baris terpisah dan sejajar horizontal (Sektor, Komoditas, Masa Tanam, Masa Panen) untuk memudahkan analisis data.
+                    Rekapitulasi data komoditas per satuan / Lanud.
                 </div>
                 <div class="filter-row">
                     <select id="filter-kodau" aria-label="Filter KODAU">
@@ -341,7 +341,7 @@
                     <span class="legend-item"><i class="dot dot-tidak-sesuai"></i>Tidak Sesuai</span>
                 </div>
                 <p class="hint-text">
-                    Setiap komoditas dipisah ke baris tersendiri agar mudah dibaca &amp; dianalisis. Seluruh kolom bersifat <strong>baca-saja</strong>; perubahan dilakukan lewat tombol <strong>Update Lanud</strong>.
+                    Setiap Lanud memegang <strong>1 nomor urut utama</strong> dengan cabang komoditas yang mengiringi di sisinya. Seluruh kolom bersifat <strong>baca-saja</strong>; perubahan dilakukan lewat tombol <strong>Update Lanud</strong>.
                 </p>
                 <div class="table-wrap">
                     <table class="sheet-table">
@@ -386,13 +386,13 @@
                 </span>
                 <strong>MARKAS BESAR TNI ANGKATAN UDARA &bull; SWA BHUWANA PAKSA</strong>
             </div>
-            <span>Dashboard Pelaporan Ketahanan Pangan Berjenjang TNI Angkatan Udara</span>
+            <span>Dashboard Pelaporan Berjenjang TNI Angkatan Udara</span>
         </div>
     </footer>
 
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-    <script src="script.js?v=20261214d"></script>
+    <script src="script.js?v=20261214f"></script>
 </body>
 </html>
