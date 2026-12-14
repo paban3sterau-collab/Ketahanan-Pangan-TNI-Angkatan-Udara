@@ -274,6 +274,11 @@ function initRunningText() {
     const track = el.runningTextTrack;
     if (!wrap || !track) return;
 
+    // Bersihkan elemen ekstra agar selalu hanya 1 tulisan berjalan
+    while (wrap.children.length > 1) {
+        wrap.removeChild(wrap.lastElementChild);
+    }
+
     track.textContent = RUNNING_TEXT_SLOGAN;
     track.style.display = "inline-block";
     track.style.whiteSpace = "nowrap";
@@ -302,8 +307,11 @@ function initRunningText() {
         lastTime = now;
 
         if (!paused) {
+            if (track.textContent !== RUNNING_TEXT_SLOGAN) {
+                track.textContent = RUNNING_TEXT_SLOGAN;
+            }
             const containerW = wrap.clientWidth || window.innerWidth || 800;
-            const textW = track.getBoundingClientRect().width || track.scrollWidth || 400;
+            const textW = track.getBoundingClientRect().width || track.scrollWidth || 300;
             x -= speedPxPerSec * dt;
             if (x < -textW) {
                 x = containerW;
