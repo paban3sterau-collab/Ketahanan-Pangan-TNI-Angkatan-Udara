@@ -175,6 +175,7 @@ const SEKTOR_BER_EKOR = new Set(["Peternakan", "Perikanan"]);
 const SEKTOR_TANPA_EKOR = new Set(["Pertanian", "Perkebunan"]);
 
 const el = {
+    runningTextWrap: document.getElementById("running-text-wrap"),
     runningTextTrack: document.getElementById("running-text-track"),
     jamWib: document.getElementById("jam-wib"),
     jamWita: document.getElementById("jam-wita"),
@@ -271,10 +272,55 @@ function escapeHtml(str) {
 }
 
 function initRunningText() {
-    if (!el.runningTextTrack) return;
+    const wrap = el.runningTextWrap;
+    const track = el.runningTextTrack;
+    if (!wrap || !track) return;
+
     const safeText = escapeHtml(RUNNING_TEXT_SLOGAN);
-    const sep = `<span class="ticker-sep" aria-hidden="true">&#9670;</span>`;
-    el.runningTextTrack.innerHTML = Array.from({ length: 4 }, () => `<span>${safeText}</span>`).join(sep);
+    const sep = `<span class="ticker-sep" aria-hidden="true" style="color:#e5b94c;font-size:14px;">&bull;</span>`;
+    const unitHtml = `<span data-ticker-unit style="display:inline-flex;align-items:center;gap:36px;white-space:nowrap;"><span>${safeText}</span>${sep}</span>`;
+
+    track.style.animation = "none";
+    track.style.display = "inline-flex";
+    track.style.alignItems = "center";
+    track.style.whiteSpace = "nowrap";
+    track.style.willChange = "transform";
+    track.innerHTML = unitHtml + unitHtml + unitHtml + unitHtml;
+
+    let offset = 0;
+    let paused = false;
+    let lastTime = performance.now();
+    const speedPxPerSec = 65;
+
+    wrap.addEventListener("mouseenter", () => { paused = true; });
+    wrap.addEventListener("mouseleave", () => {
+        paused = false;
+        lastTime = performance.now();
+    });
+
+    function getCycleWidth() {
+        const firstUnit = track.querySelector("[data-ticker-unit]");
+        const w = firstUnit ? firstUnit.getBoundingClientRect().width : 0;
+        return w > 0 ? w : Math.max(track.scrollWidth / 4, 200);
+    }
+
+    function step(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.1);
+        lastTime = now;
+
+        if (!paused) {
+            const cycleW = getCycleWidth();
+            offset += speedPxPerSec * dt;
+            if (offset >= cycleW) {
+                offset -= cycleW;
+            }
+            track.style.transform = `translate3d(${-offset}px, 0, 0)`;
+        }
+
+        requestAnimationFrame(step);
+    }
+
+    requestAnimationFrame(step);
 }
 
 function formatClockForTimeZone(dateObj, timeZone) {
