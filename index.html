@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Dashboard Ketahanan Pangan TNI AU — Markas Besar TNI Angkatan Udara</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=20261214">
 </head>
 <body class="tniau-dashboard">
     <!-- TOP BAR PROTOKOL & ZONA WAKTU WILAYAH -->
@@ -151,13 +151,29 @@
     </nav>
 
     <!-- BILAH TULISAN BERJALAN (RUNNING TEXT) -->
-    <div class="au-ticker-bar" role="region" aria-label="Informasi Utama Ketahanan Pangan TNI AU">
-        <div class="wrapper ticker-inner">
-            <span class="ticker-badge">INFO HANPANGAN</span>
-            <div class="ticker-marquee-wrap">
-                <div class="ticker-track" id="running-text-track">
+    <div
+        class="au-ticker-bar"
+        role="region"
+        aria-label="Informasi Utama Ketahanan Pangan TNI AU"
+        style="background:#061629;border-bottom:2px solid #e5b94c;padding:9px 0;overflow:hidden;"
+    >
+        <div class="wrapper ticker-inner" style="display:flex;align-items:center;gap:14px;">
+            <span
+                class="ticker-badge"
+                style="background:#e5b94c;color:#030b14;font-size:10.5px;font-weight:800;letter-spacing:0.9px;padding:4px 10px;border-radius:6px;white-space:nowrap;flex-shrink:0;"
+            >INFO HANPANGAN</span>
+            <div
+                class="ticker-marquee-wrap"
+                id="running-text-wrap"
+                style="flex:1;overflow:hidden;position:relative;white-space:nowrap;"
+            >
+                <div
+                    class="ticker-track"
+                    id="running-text-track"
+                    style="display:inline-flex;align-items:center;gap:36px;white-space:nowrap;font-size:13px;font-weight:700;color:#fde68a;transform:translateX(0px);"
+                >
                     <span>Wujud Nyata Bakti TNI Angkatan Udara dalam Mendukung Swasembada Pangan Nasional dan Pengendalian Inflasi Daerah</span>
-                    <span class="ticker-sep" aria-hidden="true">&bull;</span>
+                    <span class="ticker-sep" aria-hidden="true" style="color:#e5b94c;">&bull;</span>
                     <span>Wujud Nyata Bakti TNI Angkatan Udara dalam Mendukung Swasembada Pangan Nasional dan Pengendalian Inflasi Daerah</span>
                 </div>
             </div>
@@ -375,6 +391,6 @@
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-    <script src="script.js"></script>
+    <script src="script.js?v=20261214"></script>
 </body>
 </html>
