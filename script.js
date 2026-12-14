@@ -180,6 +180,10 @@ const PHRASES_TO_REMOVE = [
     "Setiap Lanud memegang 1 nomor urut utama dengan cabang komoditas yang mengiringi di sisinya agar nomor tidak mencar"
 ];
 
+const WORDS_TO_STRIP = [
+    "KETAHANAN PANGAN"
+];
+
 const el = {
     runningTextWrap: document.getElementById("running-text-wrap"),
     runningTextTrack: document.getElementById("running-text-track"),
@@ -271,7 +275,6 @@ function processLogoForUniformBackground(img) {
         const imgData = ctx.getImageData(0, 0, targetSize, targetSize);
         const data = imgData.data;
 
-        // Bersihkan latar belakang putih/abu terang agar menyatu rata dengan --logo-bg (#ffffff)
         for (let i = 0; i < data.length; i += 4) {
             const r = data[i];
             const g = data[i + 1];
@@ -291,7 +294,6 @@ function processLogoForUniformBackground(img) {
             const isNearWhite = minC >= 232 && maxC - minC <= 22;
 
             if (isNearWhite) {
-                // Transisi halus anti-aliasing menuju putih bersih
                 const t = Math.min(1, Math.max(0, (255 - minC) / 23));
                 data[i] = Math.round(255 * (1 - t) + r * t);
                 data[i + 1] = Math.round(255 * (1 - t) + g * t);
@@ -314,7 +316,6 @@ function processLogoForUniformBackground(img) {
         img.src = cleanDataUrl;
         img.classList.add("is-loaded");
     } catch (_) {
-        // Jika CORS membatasi baca pixel canvas, tetap tampilkan gambar dengan object-fit: contain & latar seragam
         processedLogoUrls.set(src, null);
         img.classList.add("is-loaded");
     }
@@ -344,45 +345,25 @@ function initUniformLogos() {
     });
 }
 
-function isSektorEkor(sektor) {
-    return SEKTOR_BER_EKOR.has(String(sektor || "").trim());
-}
-
-function isSektorTanpaEkor(sektor) {
-    return SEKTOR_TANPA_EKOR.has(String(sektor || "").trim());
-}
-
-function parseNumber(val) {
-    const num = parseFloat(String(val ?? "").replace(",", "."));
-    return Number.isFinite(num) && num >= 0 ? num : 0;
-}
-
-function sanitizeEkorBySektor(sektor, ekorVal) {
-    if (isSektorTanpaEkor(sektor)) return 0;
-    return Math.round(parseNumber(ekorVal));
-}
-
-function sanitizeRecordsList(records) {
-    if (!Array.isArray(records)) return [];
-    return records.map((rec) => {
-        const sektor = String(rec.sektor || "Pertanian").trim();
-        return {
-            ...rec,
-            sektor,
-            luas: parseNumber(rec.luas),
-            hasil: parseNumber(rec.hasil),
-            ekor: sanitizeEkorBySektor(sektor, rec.ekor)
-        };
+function stripKetahananPanganText(input) {
+    let out = String(input ?? "");
+    if (out.includes(LEGACY_SLOGAN_TEXT)) {
+        out = out.split(LEGACY_SLOGAN_TEXT).join(RUNNING_TEXT_SLOGAN);
+    }
+    PHRASES_TO_REMOVE.forEach((phrase) => {
+        if (out.includes(phrase)) {
+            out = out.split(phrase).join("");
+        }
     });
-}
-
-function escapeHtml(str) {
-    return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+    WORDS_TO_STRIP.forEach((word) => {
+        const re = new RegExp(`\\b${word.replace(/\s+/g, "\\s+")}\\b`, "gi");
+        out = out.replace(re, "");
+    });
+    return out
+        .replace(/\s*[•·|]\s*(?=[•·|]|$)/g, " ")
+        .replace(/^\s*[•·|]\s*/g, "")
+        .replace(/\s{2,}/g, " ")
+        .trim();
 }
 
 function cleanDomTextsOnce() {
@@ -394,17 +375,14 @@ function cleanDomTextsOnce() {
     }
 
     textNodes.forEach((node) => {
-        let val = node.nodeValue;
-        if (!val) return;
-        if (val.includes(LEGACY_SLOGAN_TEXT)) {
-            val = val.split(LEGACY_SLOGAN_TEXT).join(RUNNING_TEXT_SLOGAN);
+        const parentTag = node.parentElement ? node.parentElement.tagName : "";
+        if (parentTag === "SCRIPT" || parentTag === "STYLE") return;
+        const orig = node.nodeValue;
+        if (!orig || !orig.trim()) return;
+        const cleaned = stripKetahananPanganText(orig);
+        if (cleaned !== orig.trim()) {
+            node.nodeValue = cleaned;
         }
-        PHRASES_TO_REMOVE.forEach((phrase) => {
-            if (val.includes(phrase)) {
-                val = val.split(phrase).join("");
-            }
-        });
-        node.nodeValue = val.replace(/\s{2,}/g, " ");
     });
 }
 
@@ -600,7 +578,7 @@ function buildInitialRecords() {
                     ekor: sanitizeEkorBySektor(sektor, item.ekor),
                     kondisi: item.kondisi || "Sesuai",
                     keterangan: item.keterangan || "",
-                    pelapor: "Tim Satgas Hanpangan Satuan",
+                    pelapor: "Tim Satgas Satuan",
                     updateTerakhir: getInitialStampWIB(),
                     isUpdated: false,
                     updatedAtMs: 0
@@ -1090,7 +1068,7 @@ function renderKpiAndActivity(filteredRecords, groupedLanuds) {
 
     if (el.aktivitasTerbaru && !el.aktivitasTerbaru.dataset.customNotice) {
         el.aktivitasTerbaru.textContent =
-            "Rekapitulasi data komoditas ketahanan pangan per satuan / Lanud.";
+            "Rekapitulasi data komoditas per satuan / Lanud.";
     }
 }
 
@@ -1379,8 +1357,8 @@ function handleDownloadExcel() {
 
     const ws = XLSX.utils.json_to_sheet(exportRows);
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Rekap Ketahanan Pangan");
-    XLSX.writeFile(wb, `Ketahanan_Pangan_TNI_AU_${getTodayDateWIB()}.xlsx`);
+    XLSX.utils.book_append_sheet(wb, ws, "Rekap Komoditas");
+    XLSX.writeFile(wb, `Rekap_Komoditas_TNI_AU_${getTodayDateWIB()}.xlsx`);
 }
 
 function bindEvents() {
