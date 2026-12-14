@@ -1,6 +1,6 @@
 /* ============================================================================
 - DASHBOARD KETAHANAN PANGAN TNI AU — MARKAS BESAR TNI ANGKATAN UDARA
-- File: style.css (Versi Lengkap — 1 Nama Lanud = 1 Baris <tr>)
+- File: style.css (Versi Lengkap — 1 Nomor Lanud + Cabang Komoditas Mengiringi)
 - ============================================================================ */
 
 :root {
@@ -1035,7 +1035,7 @@ main.wrapper {
     text-decoration: underline;
 }
 
-/* OUTPUT & TABEL 1 NAMA LANUD = 1 BARIS */
+/* OUTPUT & STRUKTUR CABANG LANUD */
 .output-top {
     display: flex;
     align-items: center;
@@ -1150,16 +1150,14 @@ main.wrapper {
     border: 1px solid var(--border-light);
     border-radius: 12px;
     box-shadow: var(--shadow-sm);
+    background: #eef4f9;
 }
 
 .sheet-table {
     width: 100%;
-    border-collapse: separate;
-    border-spacing: 0 6px;
+    border-collapse: collapse;
     font-size: 12.5px;
     min-width: 1040px;
-    background: #eef4f9;
-    padding: 0 6px 6px;
 }
 
 .sheet-table thead th {
@@ -1174,81 +1172,114 @@ main.wrapper {
     letter-spacing: 0.25px;
 }
 
-.sheet-table tbody tr.commodity-row > td {
-    padding: 11px 10px;
-    border-top: 1px solid var(--border-subtle);
-    border-bottom: 1px solid var(--border-subtle);
+/* Blok grup 1 Lanud + cabang-cabang komoditas */
+.lanud-tree-group {
+    border-bottom: 8px solid #eef4f9;
+}
+
+.lanud-tree-group:last-child {
+    border-bottom: 0;
+}
+
+.sheet-table tbody.lanud-tree-group tr.lanud-branch-row > td {
+    padding: 9px 10px;
     background: #ffffff;
+    border-top: 1px dashed #cbd5e1;
+    border-bottom: 1px dashed #cbd5e1;
     vertical-align: middle;
-    cursor: default;
-    transition: filter 0.15s ease;
 }
 
-.sheet-table tbody tr.commodity-row > td:first-child {
-    border-left: 5px solid var(--agri-700);
-    border-top-left-radius: 10px;
-    border-bottom-left-radius: 10px;
+.sheet-table tbody.lanud-tree-group tr.lanud-branch-row.is-branch-first > td {
+    border-top: 1px solid var(--border-light);
 }
 
-.sheet-table tbody tr.commodity-row > td:last-child {
-    border-top-right-radius: 10px;
-    border-bottom-right-radius: 10px;
+.sheet-table tbody.lanud-tree-group tr.lanud-branch-row.is-branch-last > td {
+    border-bottom: 1px solid var(--border-light);
 }
 
-.sheet-table tbody tr.commodity-row.sektor-pertanian > td {
+.sheet-table tbody.lanud-tree-group tr.lanud-branch-row.is-branch-single > td {
+    border-top: 1px solid var(--border-light);
+    border-bottom: 1px solid var(--border-light);
+}
+
+/* Warna sektor per cabang */
+.sheet-table tbody.lanud-tree-group tr.lanud-branch-row.sektor-pertanian > td.branch-child-cell {
     background: var(--agri-row);
-    border-color: #cdeed7;
 }
-.sheet-table tbody tr.commodity-row.sektor-pertanian > td:first-child {
+
+.sheet-table tbody.lanud-tree-group tr.lanud-branch-row.sektor-perkebunan > td.branch-child-cell {
+    background: var(--agro-row);
+}
+
+.sheet-table tbody.lanud-tree-group tr.lanud-branch-row.sektor-peternakan > td.branch-child-cell {
+    background: var(--livestock-row);
+}
+
+.sheet-table tbody.lanud-tree-group tr.lanud-branch-row.sektor-perikanan > td.branch-child-cell {
+    background: var(--fish-row);
+}
+
+.sheet-table tbody.lanud-tree-group tr.lanud-branch-row.is-alert-row > td.branch-child-cell {
+    background: var(--danger-row);
+}
+
+/* Sel induk Lanud yang di-span */
+.sheet-table tbody.lanud-tree-group tr.lanud-branch-row > td.lanud-anchor-cell {
+    background: #f8fbfe;
+    border-top: 1px solid var(--border-light);
+    border-bottom: 1px solid var(--border-light);
+    border-right: 2px solid #cbd5e1;
+}
+
+.sheet-table tbody.lanud-tree-group tr.lanud-branch-row > td.col-no.lanud-anchor-cell {
+    border-left: 5px solid var(--navy-800);
+}
+
+.sheet-table tbody.lanud-tree-group.sektor-pertanian tr.lanud-branch-row > td.col-no.lanud-anchor-cell {
     border-left-color: var(--agri-700);
 }
 
-.sheet-table tbody tr.commodity-row.sektor-perkebunan > td {
-    background: var(--agro-row);
-    border-color: #f6e79c;
-}
-.sheet-table tbody tr.commodity-row.sektor-perkebunan > td:first-child {
+.sheet-table tbody.lanud-tree-group.sektor-perkebunan tr.lanud-branch-row > td.col-no.lanud-anchor-cell {
     border-left-color: var(--agro-700);
 }
 
-.sheet-table tbody tr.commodity-row.sektor-peternakan > td {
-    background: var(--livestock-row);
-    border-color: #fed7aa;
-}
-.sheet-table tbody tr.commodity-row.sektor-peternakan > td:first-child {
+.sheet-table tbody.lanud-tree-group.sektor-peternakan tr.lanud-branch-row > td.col-no.lanud-anchor-cell {
     border-left-color: var(--livestock-700);
 }
 
-.sheet-table tbody tr.commodity-row.sektor-perikanan > td {
-    background: var(--fish-row);
-    border-color: #bae6fd;
-}
-.sheet-table tbody tr.commodity-row.sektor-perikanan > td:first-child {
+.sheet-table tbody.lanud-tree-group.sektor-perikanan tr.lanud-branch-row > td.col-no.lanud-anchor-cell {
     border-left-color: var(--fish-700);
 }
 
-.sheet-table tbody tr.commodity-row.is-alert-row > td {
-    background: var(--danger-row);
-    border-color: var(--danger-border);
-}
-.sheet-table tbody tr.commodity-row.is-alert-row > td:first-child {
+.sheet-table tbody.lanud-tree-group.has-alert-group tr.lanud-branch-row > td.col-no.lanud-anchor-cell {
     border-left-color: var(--danger-700);
 }
 
-.sheet-table tbody tr.commodity-row:hover > td {
-    filter: brightness(0.98);
+.sheet-table tbody.lanud-tree-group tr.row-recent > td {
+    box-shadow: inset 0 1px 0 #4ade80, inset 0 -1px 0 #4ade80;
 }
 
-.sheet-table tbody tr.row-recent > td {
-    box-shadow: inset 0 0 0 1px #4ade80;
-}
-
-.sheet-table tbody tr.row-editing > td {
-    box-shadow: inset 0 0 0 1px var(--gold-500);
+.sheet-table tbody.lanud-tree-group tr.row-editing > td {
+    box-shadow: inset 0 1px 0 var(--gold-500), inset 0 -1px 0 var(--gold-500);
 }
 
 .sheet-table tbody td:not(.col-aksi) {
     user-select: text;
+}
+
+.lanud-main-no {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 7px;
+    border-radius: 8px;
+    background: var(--navy-900);
+    color: var(--gold-300);
+    font-weight: 800;
+    font-size: 12.5px;
+    font-family: "JetBrains Mono", monospace;
 }
 
 .kodau-pill {
@@ -1270,16 +1301,32 @@ main.wrapper {
     font-size: 12.5px;
 }
 
-.lanud-sub-count {
+.lanud-branch-badge {
     display: inline-block;
-    margin-top: 3px;
+    margin-top: 4px;
     font-size: 10.5px;
     font-weight: 700;
     color: var(--sky-700);
     background: #ffffff;
     border: 1px solid #bae6fd;
-    padding: 1px 7px;
+    padding: 1px 8px;
     border-radius: 999px;
+    white-space: nowrap;
+}
+
+.branch-connector-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.branch-tree-glyph {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-muted);
+    letter-spacing: -1px;
+    flex-shrink: 0;
 }
 
 .sektor-badge-row {
@@ -1315,64 +1362,19 @@ main.wrapper {
     border: 1px solid var(--fish-border);
 }
 
-/* Gabungan seluruh komoditas dalam 1 baris Lanud */
-.lanud-merged-komoditas-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.lanud-merged-item {
-    background: rgba(255, 255, 255, 0.92);
+.branch-komoditas-card {
+    background: rgba(255, 255, 255, 0.94);
     border: 1px solid var(--border-light);
-    border-left: 4px solid var(--agri-700);
     border-radius: 8px;
-    padding: 8px 10px;
+    padding: 7px 10px;
     display: flex;
     flex-direction: column;
     gap: 5px;
 }
 
-.lanud-merged-item.sektor-pertanian {
-    border-left-color: var(--agri-700);
-}
-
-.lanud-merged-item.sektor-perkebunan {
-    border-left-color: var(--agro-700);
-}
-
-.lanud-merged-item.sektor-peternakan {
-    border-left-color: var(--livestock-700);
-}
-
-.lanud-merged-item.sektor-perikanan {
-    border-left-color: var(--fish-700);
-}
-
-.lanud-merged-item.is-alert-item {
-    background: var(--danger-row);
+.branch-komoditas-card.is-alert-card {
+    background: #ffffff;
     border-color: var(--danger-border);
-    border-left-color: var(--danger-700);
-}
-
-.merged-sektor-stack,
-.merged-date-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.merged-date-line {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.merged-idx {
-    font-size: 11px;
-    font-weight: 800;
-    color: var(--text-muted);
-    min-width: 16px;
 }
 
 .komoditas-head-row {
@@ -1393,8 +1395,8 @@ main.wrapper {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 21px;
-    height: 21px;
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
     background: var(--navy-900);
     color: var(--gold-300);
@@ -1413,7 +1415,7 @@ main.wrapper {
     font-size: 10.5px;
     font-weight: 700;
     color: var(--text-muted);
-    background: #ffffff;
+    background: var(--bg-soft);
     border: 1px solid var(--border-light);
     padding: 1px 8px;
     border-radius: 999px;
