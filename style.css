@@ -1,7 +1,7 @@
 /* ============================================================================
- * DASHBOARD KETAHANAN PANGAN TNI ANGKATAN UDARA — MARKAS BESAR TNI ANGKATAN UDARA
- * File: style.css (Logo Seragam, Anti-Pecah, & 1 Nomor Lanud + Cabang Komoditas)
- * ============================================================================ */
+- DASHBOARD KETAHANAN PANGAN TNI ANGKATAN UDARA — MARKAS BESAR TNI ANGKATAN UDARA
+- File: style.css (Logo Seragam, Anti-Pecah, & 1 Nomor Lanud + Cabang Komoditas)
+- ============================================================================ */
 
 :root {
     --bg-canvas: #e9eef5;
@@ -89,8 +89,8 @@ select:focus-visible {
 }
 
 /* ============================================================================
- * SERAGAM WADAH & GAMBAR LOGO (ANTI-PECAH & TEPI HALUS)
- * ============================================================================ */
+- SERAGAM WADAH & GAMBAR LOGO (ANTI-PECAH & TEPI HALUS)
+- ============================================================================ */
 .topbar-logo-frame,
 .emblem-frame,
 .emblem-frame-sterau,
@@ -277,7 +277,6 @@ select:focus-visible {
     height: 100%;
     padding: 7px;
     border-radius: 50%;
-    background-color: var(--logo-bg);
     position: relative;
 }
 
@@ -380,7 +379,6 @@ select:focus-visible {
     height: 30px;
     padding: 3px;
     border-radius: 50%;
-    background-color: var(--logo-bg);
     border: 1.5px solid var(--logo-border);
 }
 
@@ -443,18 +441,11 @@ select:focus-visible {
 .ticker-inner {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 0;
 }
 
 .ticker-badge {
-    flex-shrink: 0;
-    background: var(--gold-400);
-    color: var(--navy-950);
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0.65px;
-    padding: 3px 9px;
-    border-radius: 5px;
+    display: none !important;
 }
 
 .ticker-marquee-wrap {
@@ -550,7 +541,6 @@ main.wrapper {
     height: 72px;
     padding: 7px;
     border-radius: 12px;
-    background-color: var(--logo-bg);
     border: 1.5px solid var(--logo-border);
 }
 
@@ -1063,7 +1053,8 @@ main.wrapper {
 
 .table-wrap {
     width: 100%;
-    overflow-x: auto;
+    max-height: 72vh;
+    overflow: auto;
     -webkit-overflow-scrolling: touch;
     border: 1px solid var(--border-light);
     border-radius: 10px;
@@ -1079,6 +1070,9 @@ main.wrapper {
 }
 
 .sheet-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
     background: var(--navy-900);
     color: #f8fafc;
     font-weight: 700;
@@ -1380,7 +1374,6 @@ main.wrapper {
     height: 34px;
     padding: 3px;
     border-radius: 50%;
-    background-color: var(--logo-bg);
     border: 1.5px solid var(--logo-border);
 }
 
@@ -1399,11 +1392,16 @@ main.wrapper {
     }
 }
 
+@media (max-width: 860px) {
+    .filter-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 @media (max-width: 720px) {
     .emblem-strip,
     .kpi-strip,
     .field-row,
-    .filter-row,
     .bulk-item-grid {
         grid-template-columns: minmax(0, 1fr);
     }
