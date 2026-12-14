@@ -801,7 +801,7 @@ main.wrapper {
     font-size: 12.5px;
 }
 
-/* OUTPUT & TABEL (READ-ONLY / TIDAK BISA DIEDIT DI TEMPAT) */
+/* OUTPUT & TABEL (KUNCI TOTAL EDIT DI TEMPAT) */
 .output-top {
     display: flex;
     align-items: center;
@@ -887,6 +887,13 @@ main.wrapper {
     padding: 10px 10px;
     border-bottom: 2px solid var(--gold-500);
     white-space: nowrap;
+}
+
+.sheet-table tbody,
+.sheet-table tbody td,
+.sheet-table tbody span,
+.sheet-table tbody div {
+    -webkit-user-modify: read-only !important;
 }
 
 .sheet-table tbody td {
@@ -996,9 +1003,10 @@ main.wrapper {
 }
 
 .metric-chip,
-.readonly-pelapor {
-    cursor: default;
-    pointer-events: none;
+.pelapor-teks-saja {
+    cursor: default !important;
+    outline: none !important;
+    border-style: solid !important;
 }
 
 .metric-chip {
@@ -1009,10 +1017,13 @@ main.wrapper {
     padding: 1px 6px;
 }
 
-.readonly-pelapor {
-    display: block;
+.pelapor-teks-saja {
+    display: inline-block;
     font-size: 12.5px;
     color: var(--text-main);
+    background: transparent;
+    border: none !important;
+    padding: 0;
 }
 
 .date-pill-val {
