@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261214b">
+    <link rel="stylesheet" href="style.css?v=20261214c">
 </head>
 <body class="tniau-dashboard">
     <!-- TOP BAR PROTOKOL & ZONA WAKTU WILAYAH -->
@@ -116,7 +116,7 @@
                 <div class="header-kiri">
                     <div class="header-badges-row">
                         <span class="tag-mabes">MARKAS BESAR TNI ANGKATAN UDARA</span>
-                        <span class="tag-sterau-pill">SWA BHUWANA PAKSA</span>
+                        <span class="tag-sterau-pill">KETAHANAN PANGAN &bull; SWA BHUWANA PAKSA</span>
                     </div>
                     <h1>DASHBOARD KETAHANAN PANGAN TNI AU</h1>
                     <p>Sistem Pelaporan Berjenjang: Satuan / Lanud &rarr; KODAU I, II, III &rarr; Markas Besar TNI Angkatan Udara</p>
@@ -214,7 +214,7 @@
                 <strong id="kpi-jumlah" class="kpi-value">0 Data</strong>
                 <span class="kpi-sub">Sesuai filter aktif</span>
             </div>
-            <div class="kpi-card kpi-sky">
+            <div class="kpi-card kpi-emerald">
                 <span class="kpi-label">Total Luas Lahan</span>
                 <strong id="total-luas" class="kpi-value">0 M</strong>
                 <span class="kpi-sub">Satuan Meter (M)</span>
@@ -224,7 +224,7 @@
                 <strong id="total-hasil" class="kpi-value">0 Ton</strong>
                 <span class="kpi-sub">Satuan Ton</span>
             </div>
-            <div class="kpi-card kpi-emerald">
+            <div class="kpi-card kpi-sky">
                 <span class="kpi-label">Total Populasi Ternak/Ikan</span>
                 <strong id="total-ekor" class="kpi-value">0 Ekor</strong>
                 <span class="kpi-sub">Peternakan &amp; Perikanan</span>
@@ -305,7 +305,7 @@
                 <div class="output-top">
                     <div class="panel-head output-title">
                         <h2>Output Data Laporan</h2>
-                        <span class="panel-tag tag-navy">TABEL KOMODITAS</span>
+                        <span class="panel-tag tag-navy">TABEL ANALISIS KOMODITAS</span>
                     </div>
                     <div class="output-actions">
                         <button type="button" id="btn-toggle-lebar" class="btn-lebar" aria-pressed="false">Perlebar Tabel</button>
@@ -332,8 +332,16 @@
                         placeholder="Cari Lanud / Komoditas (mis. Halim padi, gurame)..."
                     >
                 </div>
+                <div class="legend-strip" aria-label="Keterangan Warna Sektor dan Kondisi">
+                    <span class="legend-item"><i class="dot dot-pertanian"></i>Pertanian</span>
+                    <span class="legend-item"><i class="dot dot-perkebunan"></i>Perkebunan</span>
+                    <span class="legend-item"><i class="dot dot-peternakan"></i>Peternakan</span>
+                    <span class="legend-item"><i class="dot dot-perikanan"></i>Perikanan</span>
+                    <span class="legend-item"><i class="dot dot-sesuai"></i>Kondisi Sesuai</span>
+                    <span class="legend-item"><i class="dot dot-tidak-sesuai"></i>Perlu Perhatian (Tidak Sesuai)</span>
+                </div>
                 <p class="hint-text">
-                    Semua kolom pada tabel bersifat <strong>baca-saja (tidak bisa diedit langsung di tempat)</strong>. Perubahan data hanya dapat dilakukan melalui tombol <strong>Update Lanud</strong>.
+                    Semua kolom pada tabel bersifat <strong>baca-saja (tidak bisa diedit langsung di tempat)</strong> dan sejajar per item komoditas. Perubahan data hanya dapat dilakukan melalui tombol <strong>Update Lanud</strong>.
                 </p>
                 <div class="table-wrap">
                     <table class="sheet-table">
@@ -385,6 +393,6 @@
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-    <script src="script.js?v=20261214b"></script>
+    <script src="script.js?v=20261214c"></script>
 </body>
 </html>
