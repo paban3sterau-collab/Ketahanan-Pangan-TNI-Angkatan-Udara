@@ -214,6 +214,7 @@ let dbRef = null;
 let stateRecords = [];
 let editingLanudKey = null;
 let recentHighlightKey = null;
+let isSaving = false;
 
 function isSektorEkor(sektor) {
     return SEKTOR_BER_EKOR.has(String(sektor || "").trim());
@@ -315,6 +316,12 @@ function initRunningText() {
         lastTime = performance.now();
     });
 
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) {
+            lastTime = performance.now();
+        }
+    });
+
     window.addEventListener("resize", () => {
         const containerW = wrap.clientWidth || window.innerWidth || 800;
         if (x > containerW) {
@@ -323,6 +330,12 @@ function initRunningText() {
     });
 
     function step(now) {
+        if (document.hidden) {
+            lastTime = now;
+            requestAnimationFrame(step);
+            return;
+        }
+
         const dt = Math.min((now - lastTime) / 1000, 0.1);
         lastTime = now;
 
@@ -489,16 +502,17 @@ function initFirebaseIfConfigured() {
         if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
         dbRef = firebase.database().ref(FIREBASE_DB_PATH);
         dbRef.on("value", (snap) => {
+            if (isSaving) return;
             const val = snap.val();
             if (val) {
                 const rawList = Array.isArray(val) ? val : Object.values(val);
-                stateRecords = sanitizeRecordsList(rawList);
-                saveLocal();
-            } else {
-                stateRecords = sanitizeRecordsList(loadLocal() || buildInitialRecords());
-                dbRef.set(stateRecords);
+                const sanitized = sanitizeRecordsList(rawList);
+                if (sanitized.length) {
+                    stateRecords = sanitized;
+                    saveLocal();
+                    renderAll();
+                }
             }
-            renderAll();
         });
         return true;
     } catch (_) {
@@ -514,30 +528,38 @@ async function initStorage() {
     if (initFirebaseIfConfigured()) return;
     if (!WORKER_API_URL) return;
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
+
     try {
-        const res = await fetch(WORKER_API_URL, { method: "GET" });
+        const res = await fetch(WORKER_API_URL, {
+            method: "GET",
+            signal: controller.signal
+        });
+        clearTimeout(timeoutId);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         const remoteRecords = Array.isArray(data) ? data : data?.records;
-        if (Array.isArray(remoteRecords) && remoteRecords.length > 0) {
+        if (Array.isArray(remoteRecords) && remoteRecords.length > 0 && !isSaving) {
             stateRecords = sanitizeRecordsList(remoteRecords);
             saveLocal();
             renderAll();
-        } else if (Array.isArray(remoteRecords) && remoteRecords.length === 0) {
-            await fetch(WORKER_API_URL, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ records: stateRecords })
-            });
         }
-    } catch (_) {}
+    } catch (_) {
+        clearTimeout(timeoutId);
+    }
 }
 
 async function persistRecords(patchPayload = null) {
     stateRecords = sanitizeRecordsList(stateRecords);
     saveLocal();
-    if (dbRef) dbRef.set(stateRecords).catch(() => {});
+    if (dbRef) {
+        dbRef.set(stateRecords).catch(() => {});
+    }
     if (!WORKER_API_URL) return;
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 6000);
 
     try {
         const method = patchPayload ? "PATCH" : "POST";
@@ -545,9 +567,13 @@ async function persistRecords(patchPayload = null) {
         await fetch(WORKER_API_URL, {
             method,
             headers: { "Content-Type": "application/json" },
-            body
+            body,
+            signal: controller.signal
         });
-    } catch (_) {}
+    } catch (_) {
+    } finally {
+        clearTimeout(timeoutId);
+    }
 }
 
 function populateLanudSelect(kodauValue, selectedLanud = "") {
@@ -1079,7 +1105,7 @@ function bindEvents() {
     }
 
     if (el.form) {
-        el.form.addEventListener("submit", async (e) => {
+        el.form.addEventListener("submit", (e) => {
             e.preventDefault();
             const kodau = el.kodau.value.trim();
             const lanud = el.lanud.value.trim();
@@ -1140,17 +1166,24 @@ function bindEvents() {
                 });
             }
 
+            isSaving = true;
             stateRecords = stateRecords.filter((r) => !(r.kodau === kodau && r.lanud === lanud));
             stateRecords.push(...newLanudItems);
             recentHighlightKey = makeLanudKey(kodau, lanud);
 
-            await persistRecords({
+            saveLocal();
+            renderAll();
+            resetForm();
+
+            persistRecords({
                 kodau,
                 lanud,
                 records: newLanudItems
+            }).finally(() => {
+                setTimeout(() => {
+                    isSaving = false;
+                }, 400);
             });
-
-            resetForm();
         });
     }
 
