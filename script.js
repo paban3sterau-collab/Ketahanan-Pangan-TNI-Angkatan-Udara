@@ -19,6 +19,8 @@ const LOCAL_STORAGE_KEY = "ketahanan_pangan_tniau_data_v2";
 
 const INSTANSI_UTAMA = "Markas Besar TNI Angkatan Udara";
 const RUNNING_TEXT_SLOGAN = "STAF TERITORIAL TNI ANGKATAN UDARA";
+const LEGACY_SLOGAN_TEXT =
+    "Wujud Nyata Bakti TNI Angkatan Udara dalam Mendukung Swasembada Pangan Nasional dan Pengendalian Inflasi Daerah";
 
 const DATA_WILAYAH_LANUD = {
     "KODAU I": {
@@ -253,12 +255,23 @@ function sanitizeRecordsList(records) {
     });
 }
 
+function replaceLegacySloganInDom() {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+        if (node.nodeValue && node.nodeValue.includes(LEGACY_SLOGAN_TEXT)) {
+            node.nodeValue = node.nodeValue.split(LEGACY_SLOGAN_TEXT).join(RUNNING_TEXT_SLOGAN);
+        }
+    }
+}
+
 function removeHiddenBadges() {
     document
         .querySelectorAll(
             "#kv-status-badge, .kv-badge, .badge-kv-worker, [data-kv-worker], [id*='kv-worker'], [class*='kv-worker'], .badge-sterau-highlight, .ticker-badge"
         )
         .forEach((node) => node.remove());
+    replaceLegacySloganInDom();
 }
 
 function escapeHtml(str) {
@@ -274,7 +287,6 @@ function initRunningText() {
     const track = el.runningTextTrack;
     if (!wrap || !track) return;
 
-    // Bersihkan elemen ekstra agar selalu hanya 1 tulisan berjalan
     while (wrap.children.length > 1) {
         wrap.removeChild(wrap.lastElementChild);
     }
