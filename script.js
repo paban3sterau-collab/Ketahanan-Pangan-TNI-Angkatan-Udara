@@ -1,6 +1,6 @@
 /* ============================================================================
 - DASHBOARD KETAHANAN PANGAN TNI AU — MARKAS BESAR TNI ANGKATAN UDARA
-- File: script.js (1 nama Lanud = 1 baris <tr> saja, seluruh komoditas digabung)
+- File: script.js (Seluruh macam komoditas digabung dalam 1 nama Lanud = 1 baris <tr>)
 - ============================================================================ */
 
 const WORKER_API_URL = "https://ketahananpangantniangkatanudara.paban3sterau.workers.dev";
@@ -437,7 +437,6 @@ function normalizeLanudName(lanud) {
     return String(lanud || "").trim().toLowerCase().replace(/\s+/g, " ");
 }
 
-// Kunci unik per nama Lanud agar satu nama Lanud tidak pernah terpecah menjadi dua baris
 function makeLanudKey(_kodau, lanud) {
     return normalizeLanudName(lanud);
 }
@@ -869,7 +868,7 @@ function startEditLanud(kodau, lanud, scrollToForm = true) {
 }
 
 /* ============================================================================
- * PENGGABUNGAN KETAT: 1 NAMA LANUD = 1 BARIS <tr> SAJA
+ * PENGGABUNGAN SELURUH KOMODITAS KE 1 NAMA LANUD SAJA (1 BARIS <tr> PER LANUD)
  * ============================================================================ */
 function groupRecordsBySingleLanud(records) {
     const groupsMap = new Map();
@@ -961,7 +960,7 @@ function renderKpiAndActivity(filteredRecords, groupedLanuds) {
 
     if (el.aktivitasTerbaru && !el.aktivitasTerbaru.dataset.customNotice) {
         el.aktivitasTerbaru.textContent =
-            "Setiap nama Lanud hanya ditampilkan 1 baris saja dengan seluruh komoditas digabung di dalamnya. Klik Update Lanud untuk mengubah seluruh komoditas sekaligus.";
+            "Macam-macam komoditas digabung menjadi 1 nama Lanud saja (1 baris per Lanud) agar nomor urut tabel lebih ringkas.";
     }
 }
 
@@ -1102,7 +1101,7 @@ function renderAll() {
 }
 
 /* ============================================================================
- * SUBMIT FORM MASSAL PER LANUD (MENIMPA SELURUH RECORD NAMA LANUD TERSEBUT)
+ * SUBMIT FORM MASSAL PER LANUD
  * ============================================================================ */
 async function handleFormSubmit(ev) {
     ev.preventDefault();
