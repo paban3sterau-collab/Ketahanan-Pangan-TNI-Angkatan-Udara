@@ -1,5 +1,5 @@
 /* ============================================================================
- * DASHBOARD TNI AU — MARKAS BESAR TNI ANGKATAN UDARA
+ * DASHBOARD KETAHANAN PANGAN TNI AU — MARKAS BESAR TNI ANGKATAN UDARA
  * File: script.js (Logo Seragam, Anti-Pecah, & 1 Nomor Lanud + Cabang Komoditas)
  * ============================================================================ */
 
