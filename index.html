@@ -98,7 +98,6 @@
                             </svg>
                         </div>
                     </div>
-
                     <div class="emblem-ring emblem-ring-sterau" title="Lambang Markas Besar TNI Angkatan Udara">
                         <div class="emblem-frame emblem-frame-sterau">
                             <img
@@ -112,7 +111,6 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="header-kiri">
                     <div class="header-badges-row">
                         <span class="tag-mabes">MARKAS BESAR TNI ANGKATAN UDARA</span>
@@ -122,7 +120,6 @@
                     <p>Sistem Pelaporan Berjenjang: Satuan / Lanud &rarr; KODAU I, II, III &rarr; Markas Besar TNI Angkatan Udara</p>
                 </div>
             </div>
-
             <div class="header-kanan">
                 <span class="badge-kodau-top">
                     <img src="Lambang_Koopsau_I.png.PNG" alt="Lambang KODAU I">
@@ -152,6 +149,20 @@
             </ul>
         </div>
     </nav>
+
+    <!-- BILAH TULISAN BERJALAN (RUNNING TEXT) -->
+    <div class="au-ticker-bar" aria-label="Informasi Utama Ketahanan Pangan TNI AU">
+        <div class="wrapper ticker-inner">
+            <span class="ticker-badge">INFO HANPANGAN</span>
+            <div class="ticker-marquee-wrap">
+                <div class="ticker-track">
+                    <span>Wujud Nyata Bakti TNI Angkatan Udara dalam Mendukung Swasembada Pangan Nasional dan Pengendalian Inflasi Daerah</span>
+                    <span class="ticker-sep">&bull;</span>
+                    <span>Wujud Nyata Bakti TNI Angkatan Udara dalam Mendukung Swasembada Pangan Nasional dan Pengendalian Inflasi Daerah</span>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- KONTEN UTAMA -->
     <main class="wrapper">
@@ -229,7 +240,6 @@
                                     <option value="KODAU III">KODAU III</option>
                                 </select>
                             </div>
-
                             <div class="field">
                                 <label for="lanud">Satuan / Lanud *</label>
                                 <select id="lanud" required disabled>
@@ -237,19 +247,16 @@
                                 </select>
                             </div>
                         </div>
-
                         <div class="field-row">
                             <div class="field">
                                 <label for="tanggal">Tanggal Update *</label>
                                 <input type="date" id="tanggal" required>
                             </div>
-
                             <div class="field">
                                 <label for="pelapor">Perwira / Petugas Pelapor *</label>
                                 <input type="text" id="pelapor" placeholder="Pangkat, Nama, NRP" required>
                             </div>
                         </div>
-
                         <div class="bulk-komoditas-box">
                             <div class="bulk-komoditas-header">
                                 <div>
@@ -258,12 +265,10 @@
                                 </div>
                                 <button type="button" id="btn-tambah-komoditas-row" class="btn-sync-top">+ Komoditas</button>
                             </div>
-
                             <div id="bulk-komoditas-list" class="bulk-komoditas-list">
                                 <p class="bulk-empty">Silakan pilih <strong>KODAU</strong> dan <strong>Satuan / Lanud</strong> terlebih dahulu.</p>
                             </div>
                         </div>
-
                         <div class="form-actions">
                             <button type="submit" id="btn-simpan-form" class="btn-submit">Simpan Semua Komoditas Lanud</button>
                             <button type="button" id="btn-batal-edit" class="btn-batal" hidden>Reset</button>
@@ -298,11 +303,9 @@
                         <button type="button" id="btn-download-excel" class="btn-excel">Download Excel</button>
                     </div>
                 </div>
-
                 <div id="aktivitas-terbaru" class="aktivitas-bar" aria-live="polite">
                     Menampilkan seluruh komoditas per KODAU &amp; Lanud secara terkelompok dan lurus per komoditas untuk pelaporan ke Markas Besar TNI Angkatan Udara.
                 </div>
-
                 <div class="filter-row">
                     <select id="filter-kodau" aria-label="Filter KODAU">
                         <option value="ALL">Semua KODAU</option>
@@ -310,11 +313,9 @@
                         <option value="KODAU II">KODAU II</option>
                         <option value="KODAU III">KODAU III</option>
                     </select>
-
                     <select id="filter-lanud" aria-label="Filter Satuan atau Lanud">
                         <option value="ALL">Semua Lanud</option>
                     </select>
-
                     <input
                         type="text"
                         id="filter-cari"
@@ -322,11 +323,9 @@
                         placeholder="Cari Lanud / Komoditas (mis. Halim padi, gurame)..."
                     >
                 </div>
-
                 <p class="hint-text">
                     Setiap komoditas pada satu Lanud disusun dalam <strong>baris sejajar</strong> antara <strong>Sektor</strong>, <strong>Komoditas</strong>, <strong>Masa Tanam</strong>, dan <strong>Masa Panen</strong> sesuai data update terbaru. Sektor <strong>Pertanian</strong> &amp; <strong>Perkebunan</strong> menampilkan <strong>Luas</strong> dan <strong>Hasil</strong>; <strong>Peternakan</strong> &amp; <strong>Perikanan</strong> menambahkan <strong>Ekor</strong>.
                 </p>
-
                 <div class="table-wrap">
                     <table class="sheet-table">
                         <thead>
@@ -347,7 +346,6 @@
                         <tbody id="output-tbody"></tbody>
                     </table>
                 </div>
-
                 <article id="tatacara-pengisian" class="tatacara-box">
                     <h3>Tata Cara Pengisian &amp; Update Data</h3>
                     <ol class="tatacara-list">
