@@ -1,3 +1,8 @@
+/* ============================================================================
+- DASHBOARD KETAHANAN PANGAN TNI AU — MARKAS BESAR TNI ANGKATAN UDARA
+- File: style.css (Versi Lengkap — 1 Baris per Lanud & Responsif)
+- ============================================================================ */
+
 :root {
     --bg-canvas: #e6eef5;
     --bg-panel: #ffffff;
@@ -71,6 +76,26 @@ body.tniau-dashboard {
     line-height: 1.5;
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid var(--sky-600);
+    outline-offset: 2px;
 }
 
 .wrapper {
@@ -249,7 +274,6 @@ body.tniau-dashboard {
     position: relative;
 }
 
-/* Bingkai terang + multiply agar latar putih pada logo lambang emas hilang menyatu */
 .emblem-frame-sterau {
     background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f1f5f9 100%);
 }
@@ -559,13 +583,17 @@ main.wrapper {
     min-width: 0;
 }
 
-.emblem-info strong {
+.emblem-info strong,
+.emblem-info h3 {
+    margin: 0;
     color: var(--navy-950);
     font-size: 13px;
     font-weight: 800;
 }
 
-.emblem-info span {
+.emblem-info span,
+.emblem-info p {
+    margin: 0;
     color: var(--text-muted);
     font-size: 11.5px;
     line-height: 1.4;
@@ -787,6 +815,10 @@ main.wrapper {
     flex-wrap: wrap;
 }
 
+.bulk-komoditas-hint {
+    margin: 2px 0 0;
+}
+
 .bulk-komoditas-list {
     display: flex;
     flex-direction: column;
@@ -1003,7 +1035,7 @@ main.wrapper {
     text-decoration: underline;
 }
 
-/* OUTPUT & TABEL KOMODITAS TERPISAH BERWARNA */
+/* OUTPUT & TABEL 1 BARIS PER LANUD */
 .output-top {
     display: flex;
     align-items: center;
@@ -1142,14 +1174,6 @@ main.wrapper {
     letter-spacing: 0.25px;
 }
 
-.sheet-table tbody,
-.sheet-table tbody td,
-.sheet-table tbody span,
-.sheet-table tbody div {
-    -webkit-user-modify: read-only !important;
-}
-
-/* Setiap komoditas berada di baris <tr> terpisah dengan warna sesuai sektor */
 .sheet-table tbody tr.commodity-row > td {
     padding: 11px 10px;
     border-top: 1px solid var(--border-subtle);
@@ -1157,7 +1181,6 @@ main.wrapper {
     background: #ffffff;
     vertical-align: middle;
     cursor: default;
-    -webkit-user-modify: read-only;
     transition: filter 0.15s ease;
 }
 
@@ -1292,10 +1315,64 @@ main.wrapper {
     border: 1px solid var(--fish-border);
 }
 
-.komoditas-card-inline {
+/* Gabungan seluruh komoditas dalam 1 baris Lanud */
+.lanud-merged-komoditas-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.lanud-merged-item {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--border-light);
+    border-left: 4px solid var(--agri-700);
+    border-radius: 8px;
+    padding: 8px 10px;
     display: flex;
     flex-direction: column;
     gap: 5px;
+}
+
+.lanud-merged-item.sektor-pertanian {
+    border-left-color: var(--agri-700);
+}
+
+.lanud-merged-item.sektor-perkebunan {
+    border-left-color: var(--agro-700);
+}
+
+.lanud-merged-item.sektor-peternakan {
+    border-left-color: var(--livestock-700);
+}
+
+.lanud-merged-item.sektor-perikanan {
+    border-left-color: var(--fish-700);
+}
+
+.lanud-merged-item.is-alert-item {
+    background: var(--danger-row);
+    border-color: var(--danger-border);
+    border-left-color: var(--danger-700);
+}
+
+.merged-sektor-stack,
+.merged-date-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.merged-date-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.merged-idx {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text-muted);
+    min-width: 16px;
 }
 
 .komoditas-head-row {
@@ -1351,9 +1428,7 @@ main.wrapper {
 
 .metric-chip,
 .pelapor-teks-saja {
-    cursor: default !important;
-    outline: none !important;
-    border-style: solid !important;
+    cursor: default;
 }
 
 .metric-chip {
@@ -1386,7 +1461,7 @@ main.wrapper {
     font-size: 12px;
     color: var(--text-main);
     background: transparent;
-    border: none !important;
+    border: 0;
     padding: 0;
 }
 
@@ -1491,6 +1566,7 @@ main.wrapper {
     image-rendering: -webkit-optimize-contrast;
 }
 
+/* RESPONSIVE */
 @media (max-width: 1080px) {
     .grid-layout {
         grid-template-columns: minmax(0, 1fr);
@@ -1529,5 +1605,27 @@ main.wrapper {
     .visual-showcase {
         padding: 14px;
         border-radius: 12px;
+    }
+
+    .topbar-inner {
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+
+    .sheet-table {
+        min-width: 880px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
     }
 }
