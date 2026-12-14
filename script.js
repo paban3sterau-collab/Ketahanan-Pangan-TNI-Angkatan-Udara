@@ -18,8 +18,7 @@ const FIREBASE_DB_PATH = "ketahanan_pangan_tniau_v2";
 const LOCAL_STORAGE_KEY = "ketahanan_pangan_tniau_data_v2";
 
 const INSTANSI_UTAMA = "Markas Besar TNI Angkatan Udara";
-const RUNNING_TEXT_SLOGAN =
-    "Wujud Nyata Bakti TNI Angkatan Udara dalam Mendukung Swasembada Pangan Nasional dan Pengendalian Inflasi Daerah";
+const RUNNING_TEXT_SLOGAN = "STAF TERITORIAL TNI ANGKATAN UDARA";
 
 const DATA_WILAYAH_LANUD = {
     "KODAU I": {
