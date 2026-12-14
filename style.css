@@ -554,8 +554,8 @@ body.tniau-dashboard {
     font-weight: 600;
     letter-spacing: 0.35px;
     color: var(--sp-gold-bright);
-    padding-left: 100%;
-    animation: tniau-ticker-scroll 24s linear infinite;
+    will-change: transform;
+    animation: tniau-ticker-scroll 26s linear infinite;
 }
 
 .ticker-track:hover {
@@ -572,7 +572,15 @@ body.tniau-dashboard {
         transform: translateX(0);
     }
     100% {
-        transform: translateX(-100%);
+        transform: translateX(-50%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ticker-track {
+        animation: none;
+        transform: none;
+        white-space: normal;
     }
 }
 
