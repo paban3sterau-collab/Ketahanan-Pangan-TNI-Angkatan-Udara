@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261214d">
+    <link rel="stylesheet" href="style.css?v=20261214f">
 </head>
 <body class="tniau-dashboard">
     <!-- TOP BAR PROTOKOL & ZONA WAKTU WILAYAH -->
@@ -116,7 +116,7 @@
                 <div class="header-kiri">
                     <div class="header-badges-row">
                         <span class="tag-mabes">MARKAS BESAR TNI ANGKATAN UDARA</span>
-                        <span class="tag-sterau-pill">KETAHANAN PANGAN &bull; SWA BHUWANA PAKSA</span>
+                        <span class="tag-sterau-pill">SWA BHUWANA PAKSA</span>
                     </div>
                     <h1>DASHBOARD KETAHANAN PANGAN TNI AU</h1>
                     <p>Sistem Pelaporan Berjenjang: Satuan / Lanud &rarr; KODAU I, II, III &rarr; Markas Besar TNI Angkatan Udara</p>
@@ -158,7 +158,7 @@
         </div>
     </nav>
 
-    <!-- BILAH TULISAN BERJALAN (1 TEKS SAJA) -->
+    <!-- BILAH TULISAN BERJALAN -->
     <div class="au-ticker-bar" role="region" aria-label="Informasi Utama Ketahanan Pangan TNI AU">
         <div class="wrapper ticker-inner">
             <div class="ticker-marquee-wrap" id="running-text-wrap">
@@ -305,7 +305,7 @@
                 <div class="output-top">
                     <div class="panel-head output-title">
                         <h2>Output Data Laporan</h2>
-                        <span class="panel-tag tag-navy">TABEL KOMODITAS TERPISAH</span>
+                        <span class="panel-tag tag-navy">1 LANUD = 1 BARIS</span>
                     </div>
                     <div class="output-actions">
                         <button type="button" id="btn-toggle-lebar" class="btn-lebar" aria-pressed="false">Perlebar Tabel</button>
@@ -313,7 +313,7 @@
                     </div>
                 </div>
                 <div id="aktivitas-terbaru" class="aktivitas-bar" aria-live="polite">
-                    Setiap komoditas ditampilkan pada baris terpisah dan sejajar horizontal (Sektor, Komoditas, Masa Tanam, Masa Panen) untuk memudahkan analisis data.
+                    Setiap Lanud digabung rapi dalam 1 baris dengan daftar komoditas terurut dan kolom Masa Tanam serta Masa Panen sejajar per item.
                 </div>
                 <div class="filter-row">
                     <select id="filter-kodau" aria-label="Filter KODAU">
@@ -329,19 +329,19 @@
                         type="text"
                         id="filter-cari"
                         aria-label="Cari Lanud atau Komoditas"
-                        placeholder="Cari Lanud / Komoditas (mis. Halim padi, gurame)..."
+                        placeholder="Cari Lanud / Komoditas (mis. Halim kuda, lele)..."
                     >
                 </div>
                 <div class="legend-strip" aria-label="Keterangan Warna Sektor dan Kondisi">
-                    <span class="legend-item"><i class="dot dot-pertanian"></i>Pertanian (Hijau)</span>
-                    <span class="legend-item"><i class="dot dot-perkebunan"></i>Perkebunan (Emas)</span>
-                    <span class="legend-item"><i class="dot dot-peternakan"></i>Peternakan (Amber)</span>
-                    <span class="legend-item"><i class="dot dot-perikanan"></i>Perikanan (Biru)</span>
+                    <span class="legend-item"><i class="dot dot-pertanian"></i>Pertanian</span>
+                    <span class="legend-item"><i class="dot dot-perkebunan"></i>Perkebunan</span>
+                    <span class="legend-item"><i class="dot dot-peternakan"></i>Peternakan</span>
+                    <span class="legend-item"><i class="dot dot-perikanan"></i>Perikanan</span>
                     <span class="legend-item"><i class="dot dot-sesuai"></i>Kondisi Sesuai</span>
                     <span class="legend-item"><i class="dot dot-tidak-sesuai"></i>Tidak Sesuai</span>
                 </div>
                 <p class="hint-text">
-                    Setiap komoditas dipisah ke baris tersendiri agar mudah dibaca &amp; dianalisis. Seluruh kolom bersifat <strong>baca-saja</strong>; perubahan dilakukan lewat tombol <strong>Update Lanud</strong>.
+                    Komoditas pada satu Lanud disatukan dalam satu baris agar tabel ringkas. Seluruh kolom bersifat <strong>baca-saja</strong>; perubahan dilakukan lewat tombol <strong>Update Lanud</strong>.
                 </p>
                 <div class="table-wrap">
                     <table class="sheet-table">
@@ -351,7 +351,6 @@
                                 <th class="col-tgl-update">Tanggal</th>
                                 <th class="col-kodau">KODAU</th>
                                 <th class="col-lanud">Lanud</th>
-                                <th class="col-sektor">Sektor</th>
                                 <th class="col-komoditas">Komoditas</th>
                                 <th class="col-tanggal-item">Masa Tanam</th>
                                 <th class="col-tanggal-item">Masa Panen</th>
@@ -369,7 +368,7 @@
                         <li><strong>Klik Update Lanud:</strong> Seluruh kolom di tabel dikunci agar tidak dapat diubah langsung di tempat. Klik tombol <strong>Update Lanud</strong> untuk memuat seluruh komoditas Lanud ke form.</li>
                         <li><strong>Tambah Komoditas Bila Perlu:</strong> Klik tombol <strong>+ Komoditas</strong> jika ada komoditas tambahan di Lanud tersebut.</li>
                         <li><strong>Isi Tanggal, Pelapor, Luas (M) &amp; Hasil Panen (Ton):</strong> Masukkan tanggal update, identitas pelapor, tanggal masa tanam/panen, luas lahan (<strong>M</strong>), dan hasil panen (<strong>Ton</strong>) pada masing-masing komoditas. Kolom <strong>Ekor</strong> hanya digunakan untuk <strong>Peternakan</strong> &amp; <strong>Perikanan</strong>.</li>
-                        <li><strong>Simpan Sekaligus:</strong> Klik <strong>Simpan Semua Komoditas Lanud</strong> agar seluruh komoditas Lanud ter-update bersamaan dan otomatis terhitung pada KPI &amp; rekap Markas Besar TNI Angkatan Udara.</li>
+                        <li><strong>Simpan Sekaligus:</strong> Klik <strong>Simpan Semua Komoditas Lanud</strong> agar seluruh komoditas Lanud ter-update bersamaan dalam satu baris Lanud dan otomatis terhitung pada KPI &amp; rekap Markas Besar TNI Angkatan Udara.</li>
                         <li><strong>Filter &amp; Download Excel:</strong> Saring berdasarkan KODAU, Lanud, atau komoditas, lalu klik <strong>Download Excel</strong> untuk mengunduh rekap data.</li>
                     </ol>
                 </article>
@@ -393,6 +392,6 @@
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-    <script src="script.js?v=20261214d"></script>
+    <script src="script.js?v=20261214f"></script>
 </body>
 </html>
