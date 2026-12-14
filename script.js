@@ -214,7 +214,6 @@ let dbRef = null;
 let stateRecords = [];
 let editingLanudKey = null;
 let recentHighlightKey = null;
-let tableLockObserver = null;
 
 function isSektorEkor(sektor) {
     return SEKTOR_BER_EKOR.has(String(sektor || "").trim());
@@ -256,7 +255,7 @@ function sanitizeRecordsList(records) {
     });
 }
 
-function replaceLegacySloganInDom() {
+function replaceLegacySloganOnce() {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     let node;
     while ((node = walker.nextNode())) {
@@ -271,31 +270,16 @@ function lockTableInlineEditing() {
     el.outputTbody.setAttribute("contenteditable", "false");
     el.outputTbody.querySelectorAll("[contenteditable]").forEach((node) => {
         node.removeAttribute("contenteditable");
-        node.setAttribute("contenteditable", "false");
     });
 }
 
-function initTableLockObserver() {
-    if (!el.outputTbody || typeof MutationObserver === "undefined" || tableLockObserver) return;
-    tableLockObserver = new MutationObserver(() => {
-        lockTableInlineEditing();
-    });
-    tableLockObserver.observe(el.outputTbody, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ["contenteditable"]
-    });
-}
-
-function removeHiddenBadges() {
+function removeHiddenBadgesOnce() {
     document
         .querySelectorAll(
             "#kv-status-badge, .kv-badge, .badge-kv-worker, [data-kv-worker], [id*='kv-worker'], [class*='kv-worker'], .badge-sterau-highlight, .ticker-badge"
         )
         .forEach((node) => node.remove());
-    replaceLegacySloganInDom();
-    lockTableInlineEditing();
+    replaceLegacySloganOnce();
 }
 
 function escapeHtml(str) {
@@ -343,11 +327,8 @@ function initRunningText() {
         lastTime = now;
 
         if (!paused) {
-            if (track.textContent !== RUNNING_TEXT_SLOGAN) {
-                track.textContent = RUNNING_TEXT_SLOGAN;
-            }
             const containerW = wrap.clientWidth || window.innerWidth || 800;
-            const textW = track.getBoundingClientRect().width || track.scrollWidth || 300;
+            const textW = track.scrollWidth || 300;
             x -= speedPxPerSec * dt;
             if (x < -textW) {
                 x = containerW;
@@ -1036,7 +1017,6 @@ function renderTable(filteredRecords) {
 }
 
 function renderAll() {
-    removeHiddenBadges();
     const filtered = getFilteredRecords();
     updateKPI(filtered);
     updateActivityBar(filtered);
@@ -1275,8 +1255,8 @@ function bindEvents() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-    initTableLockObserver();
-    removeHiddenBadges();
+    removeHiddenBadgesOnce();
+    lockTableInlineEditing();
     initRunningText();
     updateClocks();
     setInterval(updateClocks, 1000);
