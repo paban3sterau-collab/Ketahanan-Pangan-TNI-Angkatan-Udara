@@ -1,6 +1,6 @@
 /* ============================================================================
  * DASHBOARD KETAHANAN PANGAN TNI AU — MARKAS BESAR TNI ANGKATAN UDARA
- * File: script.js (1 Lanud = 1 Baris Tabel dengan Komoditas Terurut)
+ * File: script.js (1 Lanud = 1 Baris Tabel, Kolom Sejajar, Tidak Mencencar)
  * ============================================================================ */
 
 const WORKER_API_URL = "https://ketahananpangantniangkatanudara.paban3sterau.workers.dev";
@@ -922,7 +922,7 @@ function renderTable(filteredRecords) {
     if (!grouped.length) {
         el.outputTbody.innerHTML = `
             <tr>
-                <td colspan="10" style="text-align:center; padding:24px; color:#52647c; background:#ffffff; border-radius:10px;">
+                <td colspan="9" style="text-align:center; padding:24px; color:#52647c; background:#ffffff; border-radius:10px;">
                     Tidak ada data Lanud atau komoditas yang sesuai dengan filter atau kata kunci pencarian.
                 </td>
             </tr>
@@ -994,7 +994,7 @@ function renderTable(filteredRecords) {
 
             return `
                 <tr class="${rowClasses}">
-                    <td class="col-no"><strong>${idx + 1}</strong></td>
+                    <td><strong>${idx + 1}</strong></td>
                     <td>${escapeHtml(formatDateDMY(first.tanggal || getTodayDateWIB()))}</td>
                     <td><span class="kodau-pill">${escapeHtml(grp.kodau)}</span></td>
                     <td>
@@ -1010,8 +1010,12 @@ function renderTable(filteredRecords) {
                     <td>
                         <div class="tanggal-col-stack">${masaPanenHtml}</div>
                     </td>
-                    <td><span class="pelapor-teks-saja">${escapeHtml(first.pelapor || "Tim Satgas Hanpangan Satuan")}</span></td>
-                    <td>${escapeHtml(latestStamp)}</td>
+                    <td>
+                        <div class="pelapor-meta-box">
+                            <span class="pelapor-teks-saja">${escapeHtml(first.pelapor || "Tim Satgas Hanpangan Satuan")}</span>
+                            <span class="update-stamp-sub">${escapeHtml(latestStamp)}</span>
+                        </div>
+                    </td>
                     <td class="col-aksi">
                         <button type="button" class="btn-edit-lanud" data-kodau="${escapeHtml(grp.kodau)}" data-lanud="${escapeHtml(grp.lanud)}">Update Lanud</button>
                     </td>
