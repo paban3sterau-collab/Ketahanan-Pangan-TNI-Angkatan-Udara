@@ -507,6 +507,76 @@ body.tniau-dashboard {
 }
 
 /* ============================================================================
+   RUNNING TEXT / TICKER KETAHANAN PANGAN
+   ============================================================================ */
+.au-ticker-bar {
+    background: linear-gradient(90deg, var(--sp-obsidian) 0%, var(--sp-navy-900) 50%, var(--sp-obsidian) 100%);
+    border-bottom: 1.5px solid rgba(229, 185, 76, 0.45);
+    color: #f8fafc;
+    padding: 9px 0;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(3, 11, 20, 0.14);
+}
+
+.ticker-inner {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.ticker-badge {
+    background: linear-gradient(135deg, var(--sp-gold-bright) 0%, var(--sp-gold-champagne) 100%);
+    color: var(--sp-obsidian);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.9px;
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.ticker-marquee-wrap {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+    mask-image: linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent);
+}
+
+.ticker-track {
+    display: inline-flex;
+    align-items: center;
+    gap: 36px;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.35px;
+    color: var(--sp-gold-bright);
+    padding-left: 100%;
+    animation: tniau-ticker-scroll 24s linear infinite;
+}
+
+.ticker-track:hover {
+    animation-play-state: paused;
+}
+
+.ticker-sep {
+    color: var(--sp-gold-champagne);
+    font-size: 14px;
+}
+
+@keyframes tniau-ticker-scroll {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(-100%);
+    }
+}
+
+/* ============================================================================
    MAIN & KOMANDO WILAYAH
    ============================================================================ */
 main.wrapper {
@@ -1684,11 +1754,22 @@ main.wrapper {
         width: 72px;
         height: 72px;
     }
+
+    .ticker-badge {
+        font-size: 9.5px;
+        padding: 3px 8px;
+    }
+
+    .ticker-track {
+        font-size: 12px;
+        animation-duration: 18s;
+    }
 }
 
 @media print {
     .au-topbar,
     .au-nav,
+    .au-ticker-bar,
     .kolom-kiri,
     .output-actions,
     .filter-row {
