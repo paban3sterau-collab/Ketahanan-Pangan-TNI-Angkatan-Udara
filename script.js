@@ -1,6 +1,6 @@
 /* ============================================================================
 - DASHBOARD KETAHANAN PANGAN TNI AU — MARKAS BESAR TNI ANGKATAN UDARA
-- File: script.js (Estetik Tenang, Logo Berseragam, 1 Nomor Lanud + Cabang Komoditas)
+- File: script.js (Logo Seragam, Anti-Pecah, & 1 Nomor Lanud + Cabang Komoditas)
 - ============================================================================ */
 
 const WORKER_API_URL = "https://ketahananpangantniangkatanudara.paban3sterau.workers.dev";
@@ -221,6 +221,128 @@ let editingLanudKey = null;
 let recentHighlightKey = null;
 let isSaving = false;
 let isRunningTextInitialized = false;
+const processedLogoUrls = new Map();
+
+/* ============================================================================
+ * PENYERAGAMAN BACKGROUND LOGO & ANTI-PECAH (CANVAS FEATHERED WHITE MATTE)
+ * ============================================================================ */
+function processLogoForUniformBackground(img) {
+    if (!img || img.dataset.logoProcessed === "1") return;
+    if (!img.complete || img.naturalWidth === 0 || img.naturalHeight === 0) return;
+
+    const src = img.currentSrc || img.getAttribute("src") || "";
+    if (!src) return;
+
+    if (processedLogoUrls.has(src)) {
+        const cached = processedLogoUrls.get(src);
+        if (cached) {
+            img.dataset.logoProcessed = "1";
+            img.src = cached;
+        }
+        img.classList.add("is-loaded");
+        return;
+    }
+
+    try {
+        const w = img.naturalWidth;
+        const h = img.naturalHeight;
+        const targetSize = Math.max(256, Math.min(1024, Math.max(w, h)));
+
+        const canvas = document.createElement("canvas");
+        canvas.width = targetSize;
+        canvas.height = targetSize;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        if (!ctx) {
+            img.classList.add("is-loaded");
+            return;
+        }
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+
+        const scale = Math.min(targetSize / w, targetSize / h);
+        const drawW = Math.round(w * scale);
+        const drawH = Math.round(h * scale);
+        const offsetX = Math.round((targetSize - drawW) / 2);
+        const offsetY = Math.round((targetSize - drawH) / 2);
+
+        ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+
+        const imgData = ctx.getImageData(0, 0, targetSize, targetSize);
+        const data = imgData.data;
+
+        // Bersihkan latar belakang putih/abu terang agar menyatu rata dengan --logo-bg (#ffffff)
+        for (let i = 0; i < data.length; i += 4) {
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
+            const a = data[i + 3];
+
+            if (a === 0) {
+                data[i] = 255;
+                data[i + 1] = 255;
+                data[i + 2] = 255;
+                data[i + 3] = 255;
+                continue;
+            }
+
+            const minC = Math.min(r, g, b);
+            const maxC = Math.max(r, g, b);
+            const isNearWhite = minC >= 232 && maxC - minC <= 22;
+
+            if (isNearWhite) {
+                // Transisi halus anti-aliasing menuju putih bersih
+                const t = Math.min(1, Math.max(0, (255 - minC) / 23));
+                data[i] = Math.round(255 * (1 - t) + r * t);
+                data[i + 1] = Math.round(255 * (1 - t) + g * t);
+                data[i + 2] = Math.round(255 * (1 - t) + b * t);
+                data[i + 3] = 255;
+            } else if (a < 255) {
+                const alphaNorm = a / 255;
+                data[i] = Math.round(r * alphaNorm + 255 * (1 - alphaNorm));
+                data[i + 1] = Math.round(g * alphaNorm + 255 * (1 - alphaNorm));
+                data[i + 2] = Math.round(b * alphaNorm + 255 * (1 - alphaNorm));
+                data[i + 3] = 255;
+            }
+        }
+
+        ctx.putImageData(imgData, 0, 0);
+
+        const cleanDataUrl = canvas.toDataURL("image/png");
+        processedLogoUrls.set(src, cleanDataUrl);
+        img.dataset.logoProcessed = "1";
+        img.src = cleanDataUrl;
+        img.classList.add("is-loaded");
+    } catch (_) {
+        // Jika CORS membatasi baca pixel canvas, tetap tampilkan gambar dengan object-fit: contain & latar seragam
+        processedLogoUrls.set(src, null);
+        img.classList.add("is-loaded");
+    }
+}
+
+function initUniformLogos() {
+    const logoImgs = Array.from(
+        document.querySelectorAll(
+            ".topbar-tniau-icon, .emblem-img, .mini-emblem-box img, .emblem-card-media img, .footer-sterau-logo"
+        )
+    );
+
+    logoImgs.forEach((img) => {
+        if (!img.getAttribute("decoding")) {
+            img.setAttribute("decoding", "async");
+        }
+        img.removeAttribute("loading");
+
+        if (img.complete && img.naturalWidth > 0) {
+            processLogoForUniformBackground(img);
+        } else {
+            img.addEventListener("load", () => processLogoForUniformBackground(img), { once: true });
+            img.addEventListener("error", () => {
+                img.classList.remove("is-loaded");
+            }, { once: true });
+        }
+    });
+}
 
 function isSektorEkor(sektor) {
     return SEKTOR_BER_EKOR.has(String(sektor || "").trim());
@@ -228,14 +350,6 @@ function isSektorEkor(sektor) {
 
 function isSektorTanpaEkor(sektor) {
     return SEKTOR_TANPA_EKOR.has(String(sektor || "").trim());
-}
-
-function getSektorSlug(sektor) {
-    const clean = String(sektor || "Pertanian").trim().toLowerCase();
-    if (["pertanian", "perkebunan", "peternakan", "perikanan"].includes(clean)) {
-        return `sektor-${clean}`;
-    }
-    return "sektor-pertanian";
 }
 
 function parseNumber(val) {
@@ -1136,9 +1250,6 @@ function renderAll() {
     renderTable();
 }
 
-/* ============================================================================
- * SUBMIT FORM MASSAL PER LANUD
- * ============================================================================ */
 async function handleFormSubmit(ev) {
     ev.preventDefault();
     if (isSaving) return;
@@ -1226,9 +1337,6 @@ async function handleFormSubmit(ev) {
     }
 }
 
-/* ============================================================================
- * EKSPOR EXCEL (.xlsx)
- * ============================================================================ */
 function handleDownloadExcel() {
     if (typeof XLSX === "undefined") {
         alert("Library Excel (SheetJS) belum termuat. Periksa koneksi internet.");
@@ -1376,6 +1484,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (el.tanggal && !el.tanggal.value) {
         el.tanggal.value = getTodayDateWIB();
     }
+    initUniformLogos();
     populateFilterLanudSelect("ALL");
     bindEvents();
     updateClocks();
