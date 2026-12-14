@@ -1,1254 +1,1796 @@
 /* ============================================================================
- * DASHBOARD KETAHANAN PANGAN TNI AU — MARKAS BESAR TNI ANGKATAN UDARA
- * File: script.js
- * ============================================================================ */
+   DASHBOARD KETAHANAN PANGAN TNI AU — MARKAS BESAR TNI ANGKATAN UDARA
+   Executive Command Briefing Edition (style.css)
+   ============================================================================ */
 
-const WORKER_API_URL = "https://ketahananpangantniangkatanudara.paban3sterau.workers.dev";
+:root {
+    --sp-obsidian: #030b14;
+    --sp-navy-950: #061629;
+    --sp-navy-900: #0b2545;
+    --sp-navy-800: #133863;
+    --sp-slate-blue: #1d4e89;
+    --sp-air-sky: #0284c7;
 
-const FIREBASE_CONFIG = {
-    // apiKey: "YOUR_API_KEY",
-    // authDomain: "YOUR_PROJECT.firebaseapp.com",
-    // databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
-    // projectId: "YOUR_PROJECT_ID",
-    // storageBucket: "YOUR_PROJECT.appspot.com",
-    // messagingSenderId: "YOUR_SENDER_ID",
-    // appId: "YOUR_APP_ID"
-};
-const FIREBASE_DB_PATH = "ketahanan_pangan_tniau_v2";
-const LOCAL_STORAGE_KEY = "ketahanan_pangan_tniau_data_v2";
+    --sp-gold-bright: #fde68a;
+    --sp-gold-champagne: #e5b94c;
+    --sp-gold-muted: #9e7622;
+    --sp-gold-tint: #fffbeb;
 
-const INSTANSI_UTAMA = "Markas Besar TNI Angkatan Udara";
-const RUNNING_TEXT_SLOGAN =
-    "Wujud Nyata Bakti TNI Angkatan Udara dalam Mendukung Swasembada Pangan Nasional dan Pengendalian Inflasi Daerah";
+    --sp-emerald: #0f766e;
+    --sp-emerald-tint: #f0fdfa;
+    --sp-crimson: #991b1b;
+    --sp-crimson-tint: #fef2f2;
+    --sp-crimson-border: #fecaca;
 
-const DATA_WILAYAH_LANUD = {
-    "KODAU I": {
-        "Lanud Halim Perdanakusuma (Jakarta)": [
-            { sektor: "Pertanian", komoditas: "Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" },
-            { sektor: "Pertanian", komoditas: "Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Atang Sendjaja (Bogor)": [
-            { sektor: "Pertanian", komoditas: "Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" },
-            { sektor: "Perikanan", komoditas: "Ikan Nila", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Husein Sastranegara (Bandung)": [
-            { sektor: "Pertanian", komoditas: "Sayuran & Hortikultura", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Roesmin Nurjadin (Pekanbaru)": [
-            { sektor: "Pertanian", komoditas: "Jagung Hibrida", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Supadio (Pontianak)": [
-            { sektor: "Pertanian", komoditas: "Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Suryadarma (Kalijati)": [
-            { sektor: "Pertanian", komoditas: "Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Soewondo (Medan)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Sayuran", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Raden Sadjad (Ranai)": [
-            { sektor: "Pertanian", komoditas: "Hortikultura & Umbi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Sulaiman (Bandung)": [
-            { sektor: "Pertanian", komoditas: "Sayuran Hidroponik", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Sultan Iskandar Muda (Aceh)": [
-            { sektor: "Pertanian", komoditas: "Padi & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Sri Mulyono Herlambang (Palembang)": [
-            { sektor: "Pertanian", komoditas: "Padi & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Sutan Sjahrir (Padang)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Cabai", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Raja Haji Fisabilillah (Tanjung Pinang)": [
-            { sektor: "Pertanian", komoditas: "Sayuran & Cabai", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Wiriadinata (Tasikmalaya)": [
-            { sektor: "Pertanian", komoditas: "Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Maimun Saleh (Sabang)": [
-            { sektor: "Pertanian", komoditas: "Hortikultura", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud H.A.S. Hanandjoeddin (Tanjung Pandan)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Sayuran", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Hang Nadim (Batam)": [
-            { sektor: "Pertanian", komoditas: "Sayuran Hidroponik", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Pangeran M. Bun Yamin (Lampung)": [
-            { sektor: "Pertanian", komoditas: "Singkong & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Harry Hadisoemantri (Singkawang)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Sugiri Sukani (Majalengka)": [
-            { sektor: "Pertanian", komoditas: "Padi & Tebu", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Iskandar (Pangkalan Bun)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Sayuran", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Sultan Ageng Tirtayasa (Serang)": [
-            { sektor: "Pertanian", komoditas: "Padi & Palawija", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Saleh Basarah (Rumpin Bogor)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Singkong", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ]
-    },
-    "KODAU II": {
-        "Lanud Iswahjudi (Madiun)": [
-            { sektor: "Pertanian", komoditas: "Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Abdulrachman Saleh (Malang)": [
-            { sektor: "Pertanian", komoditas: "Padi & Tebu", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Sultan Hasanuddin (Makassar)": [
-            { sektor: "Pertanian", komoditas: "Padi & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Sam Ratulangi (Manado)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Hortikultura", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud El Tari (Kupang)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Kacang Tanah", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Adisutjipto (Yogyakarta)": [
-            { sektor: "Pertanian", komoditas: "Padi & Sayuran", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Adi Soemarmo (Surakarta)": [
-            { sektor: "Pertanian", komoditas: "Padi & Palawija", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Anang Busra (Tarakan)": [
-            { sektor: "Pertanian", komoditas: "Sayuran & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Muljono (Surabaya)": [
-            { sektor: "Perikanan", komoditas: "Ikan Nila", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Dhomber (Balikpapan)": [
-            { sektor: "Pertanian", komoditas: "Sayuran & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud I Gusti Ngurah Rai (Bali)": [
-            { sektor: "Pertanian", komoditas: "Hortikultura", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud TGKH. M. Zainuddin Abdul Madjid (Mataram)": [
-            { sektor: "Pertanian", komoditas: "Padi & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Sjamsudin Noor (Banjarmasin)": [
-            { sektor: "Pertanian", komoditas: "Padi & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Haluoleo (Kendari)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Jenderal Besar Soedirman (Purbalingga)": [
-            { sektor: "Pertanian", komoditas: "Padi & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ]
-    },
-    "KODAU III": {
-        "Lanud Manuhua (Biak)": [
-            { sektor: "Pertanian", komoditas: "Sayuran & Umbi-umbian", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Silas Papare (Jayapura)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Sayuran", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Pattimura (Ambon)": [
-            { sektor: "Pertanian", komoditas: "Hortikultura & Umbi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Johannes Abraham Dimara (Merauke)": [
-            { sektor: "Pertanian", komoditas: "Padi & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Leo Wattimena (Morotai)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Kelapa", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Yohanis Kapiyau (Timika)": [
-            { sektor: "Pertanian", komoditas: "Sayuran & Perikanan", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Dumatubun (Langgur)": [
-            { sektor: "Pertanian", komoditas: "Umbi-umbian & Sayuran", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud IG. Dewanto (Saumlaki)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Hortikultura", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, ekor: 0, kondisi: "Sesuai", keterangan: "" }
-        ]
+    --sp-canvas: #e6eef7;
+    --sp-paper: #ffffff;
+    --sp-paper-subtle: #f6f9fd;
+    --sp-line: #cfdde9;
+    --sp-line-light: #e3ecf5;
+
+    --sp-ink-primary: #091526;
+    --sp-ink-secondary: #2c3e55;
+    --sp-ink-muted: #5b6d82;
+
+    --sp-locked-bg: #eef2f6;
+    --sp-locked-border: #cbd5e1;
+    --sp-locked-ink: #64748b;
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+
+    --shadow-subtle: 0 2px 8px rgba(3, 11, 20, 0.05);
+    --shadow-card: 0 14px 32px -10px rgba(6, 22, 41, 0.11), 0 2px 6px -1px rgba(6, 22, 41, 0.04);
+    --shadow-header: 0 18px 40px -10px rgba(3, 11, 20, 0.48);
+    --ease-state: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#kv-status-badge,
+.kv-badge,
+.badge-kv-worker,
+[data-kv-worker],
+[id*="kv-worker"],
+[class*="kv-worker"],
+.badge-sterau-highlight {
+    display: none !important;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body.tniau-dashboard {
+    margin: 0;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--sp-canvas);
+    background-image:
+        radial-gradient(circle at 50% 0%, rgba(2, 132, 199, 0.09), transparent 45%),
+        linear-gradient(180deg, #d8e4f0 0%, var(--sp-canvas) 260px);
+    color: var(--sp-ink-primary);
+    line-height: 1.55;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+:focus-visible {
+    outline: 2px solid var(--sp-gold-champagne);
+    outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--sp-paper-subtle);
+}
+
+::-webkit-scrollbar-thumb {
+    background: #b5c5d8;
+    border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--sp-navy-800);
+}
+
+.wrapper {
+    width: 100%;
+    max-width: 1760px;
+    margin: 0 auto;
+    padding: 0 28px;
+}
+
+/* ============================================================================
+   TOP BAR
+   ============================================================================ */
+.au-topbar {
+    background: var(--sp-obsidian);
+    color: #e2e8f0;
+    border-bottom: 1px solid rgba(229, 185, 76, 0.35);
+    font-size: 11.5px;
+}
+
+.topbar-inner {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+
+.topbar-unit {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--sp-gold-bright);
+    text-transform: uppercase;
+    font-size: 11.5px;
+}
+
+.topbar-logo-frame {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 1.5px solid var(--sp-gold-champagne);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.topbar-tniau-icon {
+    display: none;
+    width: 82%;
+    height: 82%;
+    object-fit: contain;
+}
+
+.topbar-tniau-icon.is-loaded {
+    display: block;
+}
+
+.topbar-fallback-svg {
+    display: block;
+}
+
+.topbar-tniau-icon.is-loaded + .topbar-fallback-svg {
+    display: none;
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.waktu-wilayah-strip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.jam-chip {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(229, 185, 76, 0.25);
+    border-radius: var(--radius-sm);
+    padding: 4px 10px;
+    font-size: 11.5px;
+    color: #f8fafc;
+    font-variant-numeric: tabular-nums;
+}
+
+.jam-chip strong {
+    color: var(--sp-gold-bright);
+    font-weight: 700;
+}
+
+.status-badge {
+    background: rgba(229, 185, 76, 0.14);
+    color: var(--sp-gold-bright);
+    border: 1px solid rgba(229, 185, 76, 0.45);
+    border-radius: var(--radius-sm);
+    padding: 4px 10px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+}
+
+.status-badge.online {
+    background: rgba(15, 118, 110, 0.24);
+    color: #99f6e4;
+    border-color: rgba(45, 212, 191, 0.45);
+}
+
+.btn-sync-top {
+    background: var(--sp-navy-800);
+    color: #ffffff;
+    border: 1px solid rgba(229, 185, 76, 0.35);
+    border-radius: var(--radius-sm);
+    padding: 5px 12px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s var(--ease-state), border-color 0.2s var(--ease-state);
+}
+
+.btn-sync-top:hover {
+    background: var(--sp-slate-blue);
+    border-color: var(--sp-gold-champagne);
+}
+
+/* ============================================================================
+   HEADER UTAMA AIR FORCE COMMAND
+   ============================================================================ */
+.au-header {
+    position: relative;
+    background:
+        radial-gradient(circle at 86% 16%, rgba(229, 185, 76, 0.18), transparent 36%),
+        radial-gradient(circle at 15% 88%, rgba(2, 132, 199, 0.25), transparent 44%),
+        linear-gradient(135deg, var(--sp-obsidian) 0%, var(--sp-navy-950) 48%, var(--sp-navy-900) 100%);
+    color: #ffffff;
+    padding: 28px 0;
+    border-bottom: 3px solid var(--sp-gold-champagne);
+    box-shadow: var(--shadow-header);
+}
+
+.au-header::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(253, 230, 138, 0.6), transparent);
+    pointer-events: none;
+}
+
+.header-flex {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.header-brand {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+.emblem-cluster {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+}
+
+.emblem-ring {
+    width: 90px;
+    height: 90px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    padding: 3.5px;
+    background: linear-gradient(145deg, var(--sp-gold-bright), var(--sp-gold-champagne), var(--sp-gold-muted));
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.28s var(--ease-state), box-shadow 0.28s var(--ease-state);
+}
+
+.emblem-ring:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.52), 0 0 0 2px rgba(253, 230, 138, 0.25);
+}
+
+.emblem-ring-sterau {
+    width: 90px;
+    height: 90px;
+    padding: 3.5px;
+    background: linear-gradient(145deg, var(--sp-gold-bright), var(--sp-gold-champagne), var(--sp-gold-muted));
+}
+
+.emblem-frame {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 35%, #ffffff 70%, #f1f5f9 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+    box-shadow: inset 0 0 0 1px rgba(6, 22, 41, 0.14);
+}
+
+.emblem-frame-sterau {
+    padding: 3px;
+}
+
+.emblem-img {
+    display: none;
+    width: 80%;
+    height: 80%;
+    object-fit: contain;
+}
+
+.emblem-img.is-loaded {
+    display: block;
+}
+
+.sterau-logo-img {
+    width: 94%;
+    height: 94%;
+    object-fit: contain;
+}
+
+.sbp-fallback-svg {
+    display: block;
+}
+
+.emblem-img.is-loaded + .sbp-fallback-svg {
+    display: none;
+}
+
+.sterau-fallback-badge {
+    display: none;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: var(--sp-navy-950);
+    text-align: center;
+    padding: 4px;
+}
+
+.sterau-fallback-badge.is-visible {
+    display: inline-block;
+}
+
+.emblem-img.is-loaded + .sterau-fallback-badge {
+    display: none;
+}
+
+.header-badges-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+
+.tag-mabes {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: var(--sp-gold-bright);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(229, 185, 76, 0.48);
+    padding: 4px 12px;
+    border-radius: var(--radius-sm);
+}
+
+.tag-sterau-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+    color: #f8fafc;
+    background: linear-gradient(90deg, rgba(2, 132, 199, 0.28), rgba(19, 56, 99, 0.45));
+    border: 1px solid rgba(253, 230, 138, 0.45);
+    padding: 4px 11px;
+    border-radius: var(--radius-sm);
+}
+
+.header-kiri h1 {
+    margin: 0;
+    font-size: clamp(22px, 2.5vw, 30px);
+    font-weight: 800;
+    letter-spacing: 0.9px;
+    line-height: 1.22;
+    color: #ffffff;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+.header-kiri p {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: #cbd5e1;
+    font-weight: 400;
+    letter-spacing: 0.25px;
+}
+
+.header-kanan {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.badge-kodau-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 13px;
+    border-radius: var(--radius-sm);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: #f8fafc;
+    border: 1px solid rgba(229, 185, 76, 0.34);
+    background: rgba(255, 255, 255, 0.06);
+    transition: border-color 0.2s var(--ease-state), background-color 0.2s var(--ease-state), transform 0.2s var(--ease-state);
+}
+
+.badge-kodau-top:hover {
+    border-color: var(--sp-gold-champagne);
+    background: rgba(255, 255, 255, 0.11);
+    transform: translateY(-1px);
+}
+
+.badge-kodau-top img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    border-radius: 50%;
+    background: #ffffff;
+    padding: 1.5px;
+}
+
+/* ============================================================================
+   NAVIGASI
+   ============================================================================ */
+.au-nav {
+    background: var(--sp-navy-950);
+    border-bottom: 1px solid rgba(229, 185, 76, 0.24);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    box-shadow: 0 4px 14px rgba(3, 11, 20, 0.18);
+}
+
+.nav-inner {
+    overflow-x: auto;
+}
+
+.nav-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.nav-list a {
+    display: block;
+    padding: 12px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    color: #cbd5e1;
+    text-decoration: none;
+    white-space: nowrap;
+    border-bottom: 2.5px solid transparent;
+    transition: color 0.18s var(--ease-state), border-color 0.18s var(--ease-state);
+}
+
+.nav-list a:hover,
+.nav-list a:focus-visible {
+    color: var(--sp-gold-bright);
+    border-bottom-color: var(--sp-gold-champagne);
+}
+
+/* ============================================================================
+   RUNNING TEXT / TICKER KETAHANAN PANGAN
+   ============================================================================ */
+.au-ticker-bar {
+    background: linear-gradient(90deg, var(--sp-obsidian) 0%, var(--sp-navy-900) 50%, var(--sp-obsidian) 100%);
+    border-bottom: 1.5px solid rgba(229, 185, 76, 0.45);
+    color: #f8fafc;
+    padding: 9px 0;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(3, 11, 20, 0.14);
+}
+
+.ticker-inner {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.ticker-badge {
+    background: linear-gradient(135deg, var(--sp-gold-bright) 0%, var(--sp-gold-champagne) 100%);
+    color: var(--sp-obsidian);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.9px;
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.ticker-marquee-wrap {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+    mask-image: linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent);
+}
+
+.ticker-track {
+    display: inline-flex;
+    align-items: center;
+    gap: 36px;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.35px;
+    color: var(--sp-gold-bright);
+    will-change: transform;
+    animation: tniau-ticker-scroll 26s linear infinite;
+}
+
+.ticker-track:hover {
+    animation-play-state: paused;
+}
+
+.ticker-sep {
+    color: var(--sp-gold-champagne);
+    font-size: 14px;
+}
+
+@keyframes tniau-ticker-scroll {
+    0% {
+        transform: translateX(0);
     }
-};
-
-const OPSI_SEKTOR = ["Pertanian", "Perkebunan", "Peternakan", "Perikanan"];
-const SEKTOR_BER_EKOR = new Set(["Peternakan", "Perikanan"]);
-const SEKTOR_TANPA_EKOR = new Set(["Pertanian", "Perkebunan"]);
-
-const el = {
-    runningTextTrack: document.getElementById("running-text-track"),
-    jamWib: document.getElementById("jam-wib"),
-    jamWita: document.getElementById("jam-wita"),
-    jamWit: document.getElementById("jam-wit"),
-    cardJamWib: document.getElementById("card-jam-wib"),
-    cardJamWita: document.getElementById("card-jam-wita"),
-    cardJamWit: document.getElementById("card-jam-wit"),
-    tanggalOperasiHeader: document.getElementById("tanggal-operasi-header"),
-    statusSinkron: document.getElementById("status-sinkron"),
-    btnUpdateWaktu: document.getElementById("btn-update-waktu"),
-    layoutUtama: document.getElementById("layout-utama"),
-    btnToggleLebar: document.getElementById("btn-toggle-lebar"),
-    judulForm: document.getElementById("judul-form"),
-    form: document.getElementById("form-pangan"),
-    kodau: document.getElementById("kodau"),
-    lanud: document.getElementById("lanud"),
-    tanggal: document.getElementById("tanggal"),
-    pelapor: document.getElementById("pelapor"),
-    btnTambahKomoditasRow: document.getElementById("btn-tambah-komoditas-row"),
-    bulkList: document.getElementById("bulk-komoditas-list"),
-    btnSimpanForm: document.getElementById("btn-simpan-form"),
-    btnBatalEdit: document.getElementById("btn-batal-edit"),
-    aktivitasTerbaru: document.getElementById("aktivitas-terbaru"),
-    filterKodau: document.getElementById("filter-kodau"),
-    filterLanud: document.getElementById("filter-lanud"),
-    filterCari: document.getElementById("filter-cari"),
-    kpiJumlah: document.getElementById("kpi-jumlah"),
-    totalLuas: document.getElementById("total-luas"),
-    totalHasil: document.getElementById("total-hasil"),
-    totalEkor: document.getElementById("total-ekor"),
-    outputTbody: document.getElementById("output-tbody"),
-    btnDownloadExcel: document.getElementById("btn-download-excel")
-};
-
-let dbRef = null;
-let stateRecords = [];
-let editingLanudKey = null;
-let recentHighlightKey = null;
-
-function isSektorEkor(sektor) {
-    return SEKTOR_BER_EKOR.has(String(sektor || "").trim());
-}
-
-function isSektorTanpaEkor(sektor) {
-    return SEKTOR_TANPA_EKOR.has(String(sektor || "").trim());
-}
-
-function getSektorSlug(sektor) {
-    const clean = String(sektor || "Pertanian").trim().toLowerCase();
-    if (["pertanian", "perkebunan", "peternakan", "perikanan"].includes(clean)) {
-        return `sektor-${clean}`;
-    }
-    return "sektor-pertanian";
-}
-
-function parseNumber(val) {
-    const num = parseFloat(String(val ?? "").replace(",", "."));
-    return Number.isFinite(num) && num >= 0 ? num : 0;
-}
-
-function sanitizeEkorBySektor(sektor, ekorVal) {
-    if (isSektorTanpaEkor(sektor)) return 0;
-    return Math.round(parseNumber(ekorVal));
-}
-
-function sanitizeRecordsList(records) {
-    if (!Array.isArray(records)) return [];
-    return records.map((rec) => {
-        const sektor = String(rec.sektor || "Pertanian").trim();
-        return {
-            ...rec,
-            sektor,
-            luas: parseNumber(rec.luas),
-            hasil: parseNumber(rec.hasil),
-            ekor: sanitizeEkorBySektor(sektor, rec.ekor)
-        };
-    });
-}
-
-function removeHiddenBadges() {
-    document
-        .querySelectorAll(
-            "#kv-status-badge, .kv-badge, .badge-kv-worker, [data-kv-worker], [id*='kv-worker'], [class*='kv-worker'], .badge-sterau-highlight"
-        )
-        .forEach((node) => node.remove());
-}
-
-function escapeHtml(str) {
-    return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-}
-
-function initRunningText() {
-    if (!el.runningTextTrack) return;
-    const safeText = escapeHtml(RUNNING_TEXT_SLOGAN);
-    const sep = `<span class="ticker-sep" aria-hidden="true">&#9670;</span>`;
-    el.runningTextTrack.innerHTML = Array.from({ length: 4 }, () => `<span>${safeText}</span>`).join(sep);
-}
-
-function formatClockForTimeZone(dateObj, timeZone) {
-    return new Intl.DateTimeFormat("id-ID", {
-        timeZone,
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: false
-    })
-        .format(dateObj)
-        .replace(/\./g, ":");
-}
-
-function getTodayDateWIB() {
-    const parts = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Asia/Jakarta",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit"
-    }).formatToParts(new Date());
-    const map = {};
-    parts.forEach((p) => { map[p.type] = p.value; });
-    return `${map.year}-${map.month}-${map.day}`;
-}
-
-function getInitialStampWIB() {
-    return `Data awal (${getTodayDateWIB()})`;
-}
-
-function getUpdateStampWIB() {
-    return `${getTodayDateWIB()} ${formatClockForTimeZone(new Date(), "Asia/Jakarta")} WIB`;
-}
-
-function normalizeDateInput(val) {
-    const raw = String(val ?? "").trim();
-    if (!raw || raw === "-") return "";
-    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
-    const dmy = raw.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-    if (dmy) return `${dmy[3]}-${dmy[2]}-${dmy[1]}`;
-    return "";
-}
-
-function formatDateDMY(val) {
-    const raw = String(val ?? "").trim();
-    if (!raw) return "-";
-    const iso = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    if (iso) return `${iso[3]}/${iso[2]}/${iso[1]}`;
-    return raw;
-}
-
-function updateClocks() {
-    const now = new Date();
-    const wib = formatClockForTimeZone(now, "Asia/Jakarta");
-    const wita = formatClockForTimeZone(now, "Asia/Makassar");
-    const wit = formatClockForTimeZone(now, "Asia/Jayapura");
-
-    if (el.jamWib) el.jamWib.textContent = wib;
-    if (el.jamWita) el.jamWita.textContent = wita;
-    if (el.jamWit) el.jamWit.textContent = wit;
-
-    if (el.cardJamWib) el.cardJamWib.textContent = `${wib} WIB`;
-    if (el.cardJamWita) el.cardJamWita.textContent = `${wita} WITA`;
-    if (el.cardJamWit) el.cardJamWit.textContent = `${wit} WIT`;
-
-    if (el.tanggalOperasiHeader) {
-        el.tanggalOperasiHeader.textContent = new Intl.DateTimeFormat("id-ID", {
-            timeZone: "Asia/Jakarta",
-            weekday: "long",
-            day: "2-digit",
-            month: "long",
-            year: "numeric"
-        })
-            .format(now)
-            .toUpperCase();
-    }
-}
-
-function makeLanudKey(kodau, lanud) {
-    return `${kodau || ""}__${lanud || ""}`;
-}
-
-function formatNumber(val) {
-    const num = parseNumber(val);
-    return Number.isInteger(num) ? String(num) : num.toLocaleString("id-ID", { maximumFractionDigits: 2 });
-}
-
-function buildInitialRecords() {
-    const today = getTodayDateWIB();
-    const records = [];
-    Object.entries(DATA_WILAYAH_LANUD).forEach(([kodau, lanudMap]) => {
-        Object.entries(lanudMap).forEach(([lanud, komoditasArr]) => {
-            komoditasArr.forEach((item, idx) => {
-                const sektor = item.sektor || "Pertanian";
-                records.push({
-                    id: `${kodau}__${lanud}__${idx}`,
-                    tanggal: today,
-                    kodau,
-                    lanud,
-                    sektor,
-                    komoditas: item.komoditas || "",
-                    masaTanam: normalizeDateInput(item.masaTanam),
-                    masaPanen: normalizeDateInput(item.masaPanen),
-                    luas: parseNumber(item.luas),
-                    hasil: parseNumber(item.hasil),
-                    ekor: sanitizeEkorBySektor(sektor, item.ekor),
-                    kondisi: item.kondisi || "Sesuai",
-                    keterangan: item.keterangan || "",
-                    pelapor: "Tim Satgas Hanpangan Satuan",
-                    updateTerakhir: getInitialStampWIB(),
-                    isUpdated: false,
-                    updatedAtMs: 0
-                });
-            });
-        });
-    });
-    return records;
-}
-
-function saveLocal() {
-    try {
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(sanitizeRecordsList(stateRecords)));
-    } catch (_) {}
-}
-
-function loadLocal() {
-    try {
-        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) && parsed.length ? sanitizeRecordsList(parsed) : null;
-    } catch (_) {
-        return null;
-    }
-}
-
-function setStatusBadge(label, isOnline = false) {
-    if (!el.statusSinkron) return;
-    el.statusSinkron.textContent = label || "Mode Lokal";
-    el.statusSinkron.className = isOnline ? "status-badge online" : "status-badge";
-    removeHiddenBadges();
-}
-
-function initFirebaseIfConfigured() {
-    const hasFirebase =
-        typeof firebase !== "undefined" &&
-        FIREBASE_CONFIG &&
-        FIREBASE_CONFIG.apiKey &&
-        FIREBASE_CONFIG.databaseURL;
-
-    if (!hasFirebase) return false;
-
-    try {
-        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
-        dbRef = firebase.database().ref(FIREBASE_DB_PATH);
-        setStatusBadge("Terhubung Cloud", true);
-        dbRef.on("value", (snap) => {
-            const val = snap.val();
-            if (val) {
-                const rawList = Array.isArray(val) ? val : Object.values(val);
-                stateRecords = sanitizeRecordsList(rawList);
-                saveLocal();
-            } else {
-                stateRecords = sanitizeRecordsList(loadLocal() || buildInitialRecords());
-                dbRef.set(stateRecords);
-            }
-            renderAll();
-        });
-        return true;
-    } catch (_) {
-        return false;
-    }
-}
-
-async function initStorage() {
-    stateRecords = loadLocal() || buildInitialRecords();
-    saveLocal();
-    setStatusBadge("Mode Lokal", false);
-    renderAll();
-
-    if (initFirebaseIfConfigured()) return;
-    if (!WORKER_API_URL) return;
-
-    try {
-        const res = await fetch(WORKER_API_URL, { method: "GET" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        const remoteRecords = Array.isArray(data) ? data : data?.records;
-        if (Array.isArray(remoteRecords) && remoteRecords.length > 0) {
-            stateRecords = sanitizeRecordsList(remoteRecords);
-            saveLocal();
-            renderAll();
-        } else if (Array.isArray(remoteRecords) && remoteRecords.length === 0) {
-            await fetch(WORKER_API_URL, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ records: stateRecords })
-            });
-        }
-        setStatusBadge("Sinkron KV", true);
-    } catch (_) {
-        setStatusBadge("Mode Lokal", false);
-    }
-}
-
-async function persistRecords(patchPayload = null) {
-    stateRecords = sanitizeRecordsList(stateRecords);
-    saveLocal();
-    if (dbRef) dbRef.set(stateRecords).catch(() => {});
-    if (!WORKER_API_URL) return;
-
-    try {
-        const method = patchPayload ? "PATCH" : "POST";
-        const body = patchPayload ? JSON.stringify(patchPayload) : JSON.stringify({ records: stateRecords });
-        const res = await fetch(WORKER_API_URL, {
-            method,
-            headers: { "Content-Type": "application/json" },
-            body
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        setStatusBadge("Sinkron KV", true);
-    } catch (_) {
-        setStatusBadge("Mode Lokal", false);
-    }
-}
-
-function populateLanudSelect(kodauValue, selectedLanud = "") {
-    el.lanud.innerHTML = "";
-    if (!kodauValue || !DATA_WILAYAH_LANUD[kodauValue]) {
-        el.lanud.disabled = true;
-        el.lanud.innerHTML = `<option value="">-- Pilih KODAU Terlebih Dahulu --</option>`;
-        return;
-    }
-    el.lanud.disabled = false;
-    el.lanud.innerHTML = `<option value="">-- Pilih Satuan / Lanud --</option>`;
-    Object.keys(DATA_WILAYAH_LANUD[kodauValue]).forEach((lanudName) => {
-        const opt = document.createElement("option");
-        opt.value = lanudName;
-        opt.textContent = lanudName;
-        if (lanudName === selectedLanud) opt.selected = true;
-        el.lanud.appendChild(opt);
-    });
-}
-
-function populateFilterLanudSelect(kodauValue = "ALL") {
-    if (!el.filterLanud) return;
-    const prev = el.filterLanud.value;
-    el.filterLanud.innerHTML = `<option value="ALL">Semua Lanud</option>`;
-
-    const lanudSet = new Set();
-    if (kodauValue && kodauValue !== "ALL" && DATA_WILAYAH_LANUD[kodauValue]) {
-        Object.keys(DATA_WILAYAH_LANUD[kodauValue]).forEach((l) => lanudSet.add(l));
-    } else {
-        Object.values(DATA_WILAYAH_LANUD).forEach((lanudMap) => {
-            Object.keys(lanudMap).forEach((l) => lanudSet.add(l));
-        });
-    }
-
-    Array.from(lanudSet).forEach((lanudName) => {
-        const opt = document.createElement("option");
-        opt.value = lanudName;
-        opt.textContent = lanudName;
-        el.filterLanud.appendChild(opt);
-    });
-
-    if (prev && Array.from(el.filterLanud.options).some((o) => o.value === prev)) {
-        el.filterLanud.value = prev;
-    } else {
-        el.filterLanud.value = "ALL";
-    }
-}
-
-function syncCardSektorUI(card) {
-    if (!card) return;
-    const sektorSelect = card.querySelector(".bulk-sektor");
-    const sektorVal = sektorSelect ? sektorSelect.value : "Pertanian";
-    const isEkor = isSektorEkor(sektorVal);
-    const isLocked = isSektorTanpaEkor(sektorVal);
-
-    const ekorWrap = card.querySelector(".bulk-ekor-wrap");
-    const ekorInput = card.querySelector(".bulk-ekor");
-    const ekorHint = card.querySelector(".bulk-ekor-hint");
-    const hasilLabel = card.querySelector(".bulk-hasil-label");
-
-    card.classList.toggle("is-ekor-locked", isLocked);
-
-    if (ekorWrap) {
-        ekorWrap.classList.toggle("is-highlighted", isEkor);
-        ekorWrap.classList.toggle("is-ekor-disabled", isLocked);
-    }
-
-    if (ekorInput) {
-        ekorInput.dataset.activeSektor = isEkor ? sektorVal : "";
-        if (isLocked) {
-            ekorInput.value = "0";
-            ekorInput.disabled = true;
-            ekorInput.readOnly = true;
-            ekorInput.setAttribute("disabled", "disabled");
-            ekorInput.setAttribute("aria-disabled", "true");
-        } else {
-            ekorInput.disabled = false;
-            ekorInput.readOnly = false;
-            ekorInput.removeAttribute("disabled");
-            ekorInput.removeAttribute("aria-disabled");
-        }
-    }
-
-    if (ekorHint) {
-        ekorHint.textContent = isEkor ? `Satuan populasi aktif untuk ${sektorVal}` : "";
-    }
-
-    if (hasilLabel) {
-        hasilLabel.textContent = isEkor
-            ? `Hasil Panen / Produksi (Ton) • ${sektorVal}`
-            : "Hasil Panen (Ton)";
+    100% {
+        transform: translateX(-50%);
     }
 }
 
-function createBulkCard(item = {}) {
-    const card = document.createElement("div");
-    const isTidakSesuai = item.kondisi === "Tidak Sesuai";
-    const sektorAwal = item.sektor || "Pertanian";
-    const isLockedAwal = isSektorTanpaEkor(sektorAwal);
-    const ekorAwal = sanitizeEkorBySektor(sektorAwal, item.ekor);
-
-    card.className = `bulk-item-card${isTidakSesuai ? " is-tidak-sesuai" : ""}${isLockedAwal ? " is-ekor-locked" : ""}`;
-
-    const sektorOptions = OPSI_SEKTOR.map(
-        (s) => `<option value="${s}" ${sektorAwal === s ? "selected" : ""}>${s}</option>`
-    ).join("");
-
-    card.innerHTML = `
-        <div class="bulk-item-top">
-            <input type="text" class="bulk-komoditas-nama" placeholder="Nama Komoditas (mis. Sapi, Nila, Padi)" value="${escapeHtml(item.komoditas || "")}" required>
-            <select class="bulk-sektor" aria-label="Sektor">${sektorOptions}</select>
-            <button type="button" class="btn-hapus-baris-bulk" title="Hapus komoditas">&times;</button>
-        </div>
-        <div class="bulk-kondisi-row">
-            <select class="bulk-kondisi-lapangan" aria-label="Kondisi Lapangan">
-                <option value="Sesuai" ${!isTidakSesuai ? "selected" : ""}>Sesuai</option>
-                <option value="Tidak Sesuai" ${isTidakSesuai ? "selected" : ""}>Tidak Sesuai</option>
-            </select>
-            <input type="text" class="bulk-keterangan-lapangan" placeholder="Keterangan (opsional)" value="${escapeHtml(item.keterangan || "")}">
-        </div>
-        <div class="bulk-item-grid">
-            <div class="bulk-mini-field">
-                <label>Masa Tanam</label>
-                <input type="date" class="bulk-masa-tanam" value="${escapeHtml(normalizeDateInput(item.masaTanam))}">
-            </div>
-            <div class="bulk-mini-field">
-                <label>Masa Panen</label>
-                <input type="date" class="bulk-masa-panen" value="${escapeHtml(normalizeDateInput(item.masaPanen))}">
-            </div>
-            <div class="bulk-mini-field">
-                <label>Luas Lahan / Kolam (M)</label>
-                <input type="number" step="any" min="0" class="bulk-luas" value="${parseNumber(item.luas)}">
-            </div>
-            <div class="bulk-mini-field">
-                <label class="bulk-hasil-label">Hasil Panen (Ton)</label>
-                <input type="number" step="any" min="0" class="bulk-hasil" value="${parseNumber(item.hasil)}">
-            </div>
-            <div class="bulk-mini-field bulk-ekor-wrap">
-                <label>Jumlah Populasi (Ekor)</label>
-                <input type="number" step="1" min="0" class="bulk-ekor" placeholder="0 Ekor" value="${ekorAwal}">
-                <small class="bulk-ekor-hint"></small>
-            </div>
-        </div>
-    `;
-
-    const sektorSelect = card.querySelector(".bulk-sektor");
-    const ekorInput = card.querySelector(".bulk-ekor");
-
-    sektorSelect.addEventListener("change", () => {
-        syncCardSektorUI(card);
-        refreshBulkTotalsBar();
-    });
-
-    if (ekorInput) {
-        ekorInput.addEventListener("input", () => {
-            if (isSektorTanpaEkor(sektorSelect.value)) {
-                ekorInput.value = "0";
-            }
-            refreshBulkTotalsBar();
-        });
-    }
-
-    card.querySelector(".bulk-kondisi-lapangan").addEventListener("change", (ev) => {
-        card.classList.toggle("is-tidak-sesuai", ev.target.value === "Tidak Sesuai");
-    });
-
-    card.querySelector(".btn-hapus-baris-bulk").addEventListener("click", () => {
-        card.remove();
-        refreshBulkTotalsBar();
-    });
-
-    card.querySelectorAll(".bulk-luas, .bulk-hasil").forEach((inp) => {
-        inp.addEventListener("input", refreshBulkTotalsBar);
-    });
-
-    syncCardSektorUI(card);
-    return card;
-}
-
-function refreshBulkTotalsBar() {
-    const cards = Array.from(el.bulkList.querySelectorAll(".bulk-item-card"));
-    const totalsBar = el.bulkList.querySelector(".bulk-totals-bar");
-    if (!cards.length) {
-        if (totalsBar) totalsBar.remove();
-        if (!el.bulkList.querySelector(".bulk-empty")) {
-            el.bulkList.innerHTML = `<p class="bulk-empty">Belum ada komoditas. Klik <strong>+ Komoditas</strong>.</p>`;
-        }
-        return;
-    }
-
-    let sumLuas = 0;
-    let sumHasil = 0;
-    let sumEkor = 0;
-    cards.forEach((c) => {
-        syncCardSektorUI(c);
-        const sektor = c.querySelector(".bulk-sektor")?.value || "Pertanian";
-        sumLuas += parseNumber(c.querySelector(".bulk-luas")?.value);
-        sumHasil += parseNumber(c.querySelector(".bulk-hasil")?.value);
-        sumEkor += sanitizeEkorBySektor(sektor, c.querySelector(".bulk-ekor")?.value);
-    });
-
-    const bar = totalsBar || document.createElement("div");
-    bar.className = "bulk-totals-bar";
-    bar.innerHTML = `
-        <span>Item: <strong>${cards.length}</strong></span>
-        <span>Luas: <strong>${formatNumber(sumLuas)} M</strong></span>
-        <span>Hasil: <strong>${formatNumber(sumHasil)} Ton</strong></span>
-        <span>Ekor: <strong>${formatNumber(sumEkor)} Ekor</strong></span>
-    `;
-    if (!totalsBar) el.bulkList.prepend(bar);
-}
-
-function loadBulkKomoditasForLanud(kodau, lanud) {
-    el.bulkList.innerHTML = "";
-    if (!kodau || !lanud) {
-        el.bulkList.innerHTML = `<p class="bulk-empty">Silakan pilih <strong>KODAU</strong> dan <strong>Satuan / Lanud</strong> terlebih dahulu.</p>`;
-        return;
-    }
-
-    const existing = stateRecords.filter((r) => r.kodau === kodau && r.lanud === lanud);
-    const sourceItems = existing.length ? existing : (DATA_WILAYAH_LANUD[kodau]?.[lanud] || []);
-
-    if (existing.length) {
-        if (existing[0].tanggal) el.tanggal.value = normalizeDateInput(existing[0].tanggal) || getTodayDateWIB();
-        if (existing[0].pelapor && existing[0].pelapor !== "Tim Satgas Hanpangan Satuan") {
-            el.pelapor.value = existing[0].pelapor;
-        }
-    }
-
-    sourceItems.forEach((item) => el.bulkList.appendChild(createBulkCard(item)));
-    refreshBulkTotalsBar();
-}
-
-function resetForm() {
-    editingLanudKey = null;
-    if (el.judulForm) el.judulForm.textContent = "Update Semua Komoditas Lanud";
-    if (el.btnSimpanForm) el.btnSimpanForm.textContent = "Simpan Semua Komoditas Lanud";
-    if (el.btnBatalEdit) el.btnBatalEdit.hidden = true;
-    el.kodau.value = "";
-    populateLanudSelect("");
-    el.tanggal.value = getTodayDateWIB();
-    el.pelapor.value = "";
-    el.bulkList.innerHTML = `<p class="bulk-empty">Silakan pilih <strong>KODAU</strong> dan <strong>Satuan / Lanud</strong> terlebih dahulu.</p>`;
-    renderAll();
-}
-
-function startEditLanud(kodau, lanud) {
-    editingLanudKey = makeLanudKey(kodau, lanud);
-    if (el.judulForm) el.judulForm.textContent = `Edit Komoditas — ${lanud}`;
-    if (el.btnSimpanForm) el.btnSimpanForm.textContent = "Simpan Perubahan Lanud";
-    if (el.btnBatalEdit) el.btnBatalEdit.hidden = false;
-
-    if (el.layoutUtama) {
-        el.layoutUtama.classList.remove("is-expanded", "table-expanded");
-    }
-    if (el.btnToggleLebar) {
-        el.btnToggleLebar.textContent = "Perlebar Tabel";
-    }
-
-    el.kodau.value = kodau;
-    populateLanudSelect(kodau, lanud);
-    loadBulkKomoditasForLanud(kodau, lanud);
-    renderAll();
-    el.form?.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-function groupRecordsByLanud(records) {
-    const map = new Map();
-    records.forEach((rec) => {
-        const key = makeLanudKey(rec.kodau, rec.lanud);
-        if (!map.has(key)) {
-            map.set(key, {
-                key,
-                kodau: rec.kodau,
-                lanud: rec.lanud,
-                tanggal: rec.tanggal || getTodayDateWIB(),
-                pelapor: rec.pelapor || "Tim Satgas Hanpangan Satuan",
-                updateTerakhir: rec.updateTerakhir || getInitialStampWIB(),
-                isUpdated: Boolean(rec.isUpdated),
-                updatedAtMs: parseNumber(rec.updatedAtMs),
-                items: []
-            });
-        }
-        const grp = map.get(key);
-        grp.items.push(rec);
-        if (parseNumber(rec.updatedAtMs) > grp.updatedAtMs) {
-            grp.updatedAtMs = parseNumber(rec.updatedAtMs);
-            grp.updateTerakhir = rec.updateTerakhir || grp.updateTerakhir;
-            grp.isUpdated = Boolean(rec.isUpdated) || grp.isUpdated;
-            if (rec.tanggal) grp.tanggal = rec.tanggal;
-            if (rec.pelapor) grp.pelapor = rec.pelapor;
-        }
-    });
-    return Array.from(map.values());
-}
-
-function getFilteredRecords() {
-    const fKodau = el.filterKodau ? el.filterKodau.value : "ALL";
-    const fLanud = el.filterLanud ? el.filterLanud.value : "ALL";
-    const q = (el.filterCari ? el.filterCari.value : "").trim().toLowerCase();
-
-    return stateRecords.filter((rec) => {
-        if (fKodau && fKodau !== "ALL" && rec.kodau !== fKodau) return false;
-        if (fLanud && fLanud !== "ALL" && rec.lanud !== fLanud) return false;
-        if (!q) return true;
-        const hay = [
-            rec.kodau,
-            rec.lanud,
-            rec.sektor,
-            rec.komoditas,
-            rec.kondisi,
-            rec.keterangan,
-            rec.pelapor,
-            formatDateDMY(rec.masaTanam),
-            formatDateDMY(rec.masaPanen)
-        ]
-            .join(" ")
-            .toLowerCase();
-        return hay.includes(q);
-    });
-}
-
-function updateKPI(filteredRecords) {
-    const groups = groupRecordsByLanud(filteredRecords);
-    let sumLuas = 0;
-    let sumHasil = 0;
-    let sumEkor = 0;
-
-    filteredRecords.forEach((rec) => {
-        sumLuas += parseNumber(rec.luas);
-        sumHasil += parseNumber(rec.hasil);
-        sumEkor += sanitizeEkorBySektor(rec.sektor, rec.ekor);
-    });
-
-    if (el.kpiJumlah) el.kpiJumlah.textContent = `${groups.length} Lanud`;
-    if (el.totalLuas) el.totalLuas.textContent = `${formatNumber(sumLuas)} M`;
-    if (el.totalHasil) el.totalHasil.textContent = `${formatNumber(sumHasil)} Ton`;
-    if (el.totalEkor) el.totalEkor.textContent = `${formatNumber(sumEkor)} Ekor`;
-}
-
-function updateActivityBar(filteredRecords) {
-    if (!el.aktivitasTerbaru) return;
-    const updatedOnly = stateRecords.filter((r) => r.isUpdated && parseNumber(r.updatedAtMs) > 0);
-    if (!updatedOnly.length) {
-        el.aktivitasTerbaru.innerHTML = `<strong>Aktivitas Terbaru:</strong> Belum ada pembaruan data lapangan terbaru hari ini. Menampilkan ${filteredRecords.length} item komoditas.`;
-        return;
-    }
-    updatedOnly.sort((a, b) => parseNumber(b.updatedAtMs) - parseNumber(a.updatedAtMs));
-    const latest = updatedOnly[0];
-    el.aktivitasTerbaru.innerHTML = `<strong>Aktivitas Terbaru:</strong> <strong>${escapeHtml(latest.lanud)}</strong> (${escapeHtml(latest.kodau)}) — <em>${escapeHtml(latest.komoditas)}</em> oleh <strong>${escapeHtml(latest.pelapor || "Satgas")}</strong> (${escapeHtml(latest.updateTerakhir || "")}).`;
-}
-
-function renderTable(filteredRecords) {
-    if (!el.outputTbody) return;
-    const groups = groupRecordsByLanud(filteredRecords);
-
-    if (!groups.length) {
-        el.outputTbody.innerHTML = `
-            <tr>
-                <td colspan="10" style="text-align:center; padding:24px; color:#5b6d82;">
-                    Tidak ada data komoditas yang sesuai dengan filter atau kata kunci pencarian.
-                </td>
-            </tr>
-        `;
-        return;
-    }
-
-    el.outputTbody.innerHTML = groups
-        .map((grp, idx) => {
-            const isRecent = recentHighlightKey && grp.key === recentHighlightKey;
-            const isEditing = editingLanudKey && grp.key === editingLanudKey;
-            const rowClass = isEditing ? "row-editing" : isRecent ? "row-recent" : "";
-
-            const sektorHtml = grp.items
-                .map((item) => {
-                    const slug = getSektorSlug(item.sektor);
-                    return `
-                        <div class="aligned-row-slot sektor-slot">
-                            <span class="sektor-badge-row ${slug}">${escapeHtml(item.sektor || "Pertanian")}</span>
-                        </div>
-                    `;
-                })
-                .join("");
-
-            const komoditasHtml = grp.items
-                .map((item, iIdx) => {
-                    const slug = getSektorSlug(item.sektor);
-                    const ekorClean = sanitizeEkorBySektor(item.sektor, item.ekor);
-                    const showEkorChip = isSektorEkor(item.sektor) || ekorClean > 0;
-                    const kondisiText = item.kondisi || "Sesuai";
-                    const ketText = item.keterangan ? ` • ${escapeHtml(item.keterangan)}` : "";
-
-                    return `
-                        <div class="aligned-row-slot komoditas-slot ${slug}">
-                            <div class="komoditas-head-row">
-                                <div class="komoditas-name-wrap">
-                                    <span class="komoditas-num">${iIdx + 1}</span>
-                                    <span class="komoditas-name">${escapeHtml(item.komoditas || "-")}</span>
-                                </div>
-                                <span class="komoditas-sektor-pill">${escapeHtml(item.sektor || "Pertanian")}</span>
-                            </div>
-                            <div class="komoditas-metrics-row">
-                                <span class="metric-chip editable-cell" contenteditable="true" data-id="${escapeHtml(item.id)}" data-field="luas" title="Klik untuk edit Luas (M)">Luas: ${formatNumber(item.luas)} M</span>
-                                <span class="metric-chip editable-cell" contenteditable="true" data-id="${escapeHtml(item.id)}" data-field="hasil" title="Klik untuk edit Hasil (Ton)">Hasil: ${formatNumber(item.hasil)} Ton</span>
-                                ${
-                                    showEkorChip
-                                        ? `<span class="metric-chip editable-cell" contenteditable="true" data-id="${escapeHtml(item.id)}" data-field="ekor" title="Klik untuk edit Populasi (Ekor)">Populasi: ${formatNumber(ekorClean)} Ekor</span>`
-                                        : ""
-                                }
-                                <span class="metric-chip" title="Kondisi Lapangan">${escapeHtml(kondisiText)}${ketText}</span>
-                            </div>
-                        </div>
-                    `;
-                })
-                .join("");
-
-            const tanggalItemHtml = grp.items
-                .map((item) => {
-                    const tanam = formatDateDMY(item.masaTanam);
-                    const panen = formatDateDMY(item.masaPanen);
-                    const labelTgl = tanam !== "-" || panen !== "-" ? `${tanam} → ${panen}` : formatDateDMY(grp.tanggal);
-                    return `
-                        <div class="aligned-row-slot date-slot">
-                            <span class="date-pill-val">${escapeHtml(labelTgl)}</span>
-                        </div>
-                    `;
-                })
-                .join("");
-
-            return `
-                <tr class="${rowClass}">
-                    <td class="col-no">${idx + 1}</td>
-                    <td>${escapeHtml(formatDateDMY(grp.tanggal))}</td>
-                    <td><span class="kodau-pill">${escapeHtml(grp.kodau)}</span></td>
-                    <td>
-                        <span class="lanud-title">${escapeHtml(grp.lanud)}</span>
-                        <span class="lanud-sub-count">${grp.items.length} Komoditas</span>
-                    </td>
-                    <td class="td-aligned-stack"><div class="aligned-stack">${sektorHtml}</div></td>
-                    <td class="td-aligned-stack"><div class="aligned-stack">${komoditasHtml}</div></td>
-                    <td class="td-aligned-stack"><div class="aligned-stack">${tanggalItemHtml}</div></td>
-                    <td>
-                        <div class="editable-pelapor" contenteditable="true" data-key="${escapeHtml(grp.key)}" title="Klik untuk edit Pelapor">${escapeHtml(grp.pelapor)}</div>
-                    </td>
-                    <td>${escapeHtml(grp.updateTerakhir)}</td>
-                    <td class="col-aksi">
-                        <button type="button" class="btn-edit-lanud" data-kodau="${escapeHtml(grp.kodau)}" data-lanud="${escapeHtml(grp.lanud)}">Edit Lanud</button>
-                    </td>
-                </tr>
-            `;
-        })
-        .join("");
-}
-
-function renderAll() {
-    removeHiddenBadges();
-    const filtered = getFilteredRecords();
-    updateKPI(filtered);
-    updateActivityBar(filtered);
-    renderTable(filtered);
-}
-
-function bindEvents() {
-    if (el.btnUpdateWaktu) {
-        el.btnUpdateWaktu.addEventListener("click", () => {
-            updateClocks();
-            renderAll();
-        });
-    }
-
-    if (el.btnToggleLebar && el.layoutUtama) {
-        el.btnToggleLebar.addEventListener("click", () => {
-            const expanded = el.layoutUtama.classList.toggle("is-expanded");
-            el.layoutUtama.classList.toggle("table-expanded", expanded);
-            el.btnToggleLebar.textContent = expanded ? "Tampilkan Form" : "Perlebar Tabel";
-        });
-    }
-
-    if (el.kodau) {
-        el.kodau.addEventListener("change", () => {
-            populateLanudSelect(el.kodau.value, "");
-            loadBulkKomoditasForLanud(el.kodau.value, "");
-        });
-    }
-
-    if (el.lanud) {
-        el.lanud.addEventListener("change", () => {
-            loadBulkKomoditasForLanud(el.kodau.value, el.lanud.value);
-        });
-    }
-
-    if (el.btnTambahKomoditasRow && el.bulkList) {
-        el.btnTambahKomoditasRow.addEventListener("click", () => {
-            const emptyMsg = el.bulkList.querySelector(".bulk-empty");
-            if (emptyMsg) emptyMsg.remove();
-            const newCard = createBulkCard({
-                sektor: "Pertanian",
-                komoditas: "",
-                kondisi: "Sesuai",
-                keterangan: "",
-                masaTanam: "",
-                masaPanen: "",
-                luas: 0,
-                hasil: 0,
-                ekor: 0
-            });
-            el.bulkList.appendChild(newCard);
-            refreshBulkTotalsBar();
-            newCard.querySelector(".bulk-komoditas-nama")?.focus();
-        });
-    }
-
-    if (el.btnBatalEdit) {
-        el.btnBatalEdit.addEventListener("click", resetForm);
-    }
-
-    if (el.form) {
-        el.form.addEventListener("submit", async (e) => {
-            e.preventDefault();
-            const kodau = el.kodau.value.trim();
-            const lanud = el.lanud.value.trim();
-            const tanggal = normalizeDateInput(el.tanggal.value) || getTodayDateWIB();
-            const pelapor = (el.pelapor.value || "").trim() || "Tim Satgas Hanpangan Satuan";
-
-            if (!kodau || !lanud) {
-                alert("Silakan pilih KODAU dan Satuan / Lanud terlebih dahulu.");
-                return;
-            }
-
-            const cards = Array.from(el.bulkList.querySelectorAll(".bulk-item-card"));
-            if (!cards.length) {
-                alert("Tambahkan minimal satu komoditas sebelum menyimpan.");
-                return;
-            }
-
-            const nowMs = Date.now();
-            const stamp = getUpdateStampWIB();
-            const newLanudItems = [];
-
-            for (let i = 0; i < cards.length; i += 1) {
-                const c = cards[i];
-                const komoditas = (c.querySelector(".bulk-komoditas-nama")?.value || "").trim();
-                const sektor = c.querySelector(".bulk-sektor")?.value || "Pertanian";
-                const kondisi = c.querySelector(".bulk-kondisi-lapangan")?.value || "Sesuai";
-                const keterangan = (c.querySelector(".bulk-keterangan-lapangan")?.value || "").trim();
-                const masaTanam = normalizeDateInput(c.querySelector(".bulk-masa-tanam")?.value);
-                const masaPanen = normalizeDateInput(c.querySelector(".bulk-masa-panen")?.value);
-                const luas = parseNumber(c.querySelector(".bulk-luas")?.value);
-                const hasil = parseNumber(c.querySelector(".bulk-hasil")?.value);
-                const ekor = sanitizeEkorBySektor(sektor, c.querySelector(".bulk-ekor")?.value);
-
-                if (!komoditas) {
-                    alert(`Nama komoditas pada baris ke-${i + 1} wajib diisi.`);
-                    c.querySelector(".bulk-komoditas-nama")?.focus();
-                    return;
-                }
-
-                newLanudItems.push({
-                    id: `${kodau}__${lanud}__${i}__${nowMs}`,
-                    tanggal,
-                    kodau,
-                    lanud,
-                    sektor,
-                    komoditas,
-                    masaTanam,
-                    masaPanen,
-                    luas,
-                    hasil,
-                    ekor,
-                    kondisi,
-                    keterangan,
-                    pelapor,
-                    updateTerakhir: stamp,
-                    isUpdated: true,
-                    updatedAtMs: nowMs
-                });
-            }
-
-            stateRecords = stateRecords.filter((r) => !(r.kodau === kodau && r.lanud === lanud));
-            stateRecords.push(...newLanudItems);
-            recentHighlightKey = makeLanudKey(kodau, lanud);
-
-            await persistRecords({
-                kodau,
-                lanud,
-                records: newLanudItems
-            });
-
-            resetForm();
-        });
-    }
-
-    if (el.filterKodau) {
-        el.filterKodau.addEventListener("change", () => {
-            populateFilterLanudSelect(el.filterKodau.value);
-            renderAll();
-        });
-    }
-
-    if (el.filterLanud) {
-        el.filterLanud.addEventListener("change", renderAll);
-    }
-
-    if (el.filterCari) {
-        el.filterCari.addEventListener("input", renderAll);
-    }
-
-    if (el.outputTbody) {
-        el.outputTbody.addEventListener("click", (e) => {
-            const btn = e.target.closest(".btn-edit-lanud");
-            if (!btn) return;
-            startEditLanud(btn.dataset.kodau, btn.dataset.lanud);
-        });
-
-        el.outputTbody.addEventListener(
-            "blur",
-            async (e) => {
-                const cell = e.target.closest(".editable-cell");
-                if (cell) {
-                    const id = cell.dataset.id;
-                    const field = cell.dataset.field;
-                    const rec = stateRecords.find((r) => String(r.id) === String(id));
-                    if (!rec || !field) return;
-
-                    const rawText = (cell.textContent || "").replace(/[^0-9.,-]/g, "");
-                    const parsedNum = parseNumber(rawText);
-                    const nowMs = Date.now();
-                    const stamp = getUpdateStampWIB();
-
-                    if (field === "luas") rec.luas = parsedNum;
-                    if (field === "hasil") rec.hasil = parsedNum;
-                    if (field === "ekor") rec.ekor = sanitizeEkorBySektor(rec.sektor, parsedNum);
-
-                    rec.updateTerakhir = stamp;
-                    rec.isUpdated = true;
-                    rec.updatedAtMs = nowMs;
-                    recentHighlightKey = makeLanudKey(rec.kodau, rec.lanud);
-
-                    await persistRecords();
-                    renderAll();
-                    return;
-                }
-
-                const pelaporCell = e.target.closest(".editable-pelapor");
-                if (pelaporCell) {
-                    const key = pelaporCell.dataset.key;
-                    const newPelapor = (pelaporCell.textContent || "").trim() || "Tim Satgas Hanpangan Satuan";
-                    const nowMs = Date.now();
-                    const stamp = getUpdateStampWIB();
-                    let touched = false;
-
-                    stateRecords.forEach((r) => {
-                        if (makeLanudKey(r.kodau, r.lanud) === key) {
-                            r.pelapor = newPelapor;
-                            r.updateTerakhir = stamp;
-                            r.isUpdated = true;
-                            r.updatedAtMs = nowMs;
-                            touched = true;
-                        }
-                    });
-
-                    if (touched) {
-                        recentHighlightKey = key;
-                        await persistRecords();
-                        renderAll();
-                    }
-                }
-            },
-            true
-        );
-
-        el.outputTbody.addEventListener("keydown", (e) => {
-            if (e.key === "Enter" && (e.target.classList.contains("editable-cell") || e.target.classList.contains("editable-pelapor"))) {
-                e.preventDefault();
-                e.target.blur();
-            }
-        });
-    }
-
-    if (el.btnDownloadExcel) {
-        el.btnDownloadExcel.addEventListener("click", () => {
-            const rows = getFilteredRecords();
-            const headers = [
-                "No",
-                "Tanggal Update",
-                "KODAU",
-                "Satuan / Lanud",
-                "Sektor",
-                "Komoditas",
-                "Masa Tanam",
-                "Masa Panen",
-                "Luas (M)",
-                "Hasil (Ton)",
-                "Populasi (Ekor)",
-                "Kondisi",
-                "Keterangan",
-                "Pelapor",
-                "Update Terakhir"
-            ];
-
-            const csvLines = [
-                headers.map((h) => `"${h}"`).join(";"),
-                ...rows.map((r, idx) =>
-                    [
-                        idx + 1,
-                        formatDateDMY(r.tanggal),
-                        r.kodau,
-                        r.lanud,
-                        r.sektor,
-                        r.komoditas,
-                        formatDateDMY(r.masaTanam),
-                        formatDateDMY(r.masaPanen),
-                        formatNumber(r.luas),
-                        formatNumber(r.hasil),
-                        formatNumber(sanitizeEkorBySektor(r.sektor, r.ekor)),
-                        r.kondisi || "Sesuai",
-                        r.keterangan || "",
-                        r.pelapor || "",
-                        r.updateTerakhir || ""
-                    ]
-                        .map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`)
-                        .join(";")
-                )
-            ];
-
-            const blob = new Blob(["\uFEFF" + csvLines.join("\r\n")], {
-                type: "text/csv;charset=utf-8;"
-            });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = `Ketahanan_Pangan_TNI_AU_${getTodayDateWIB()}.csv`;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            URL.revokeObjectURL(url);
-        });
+@media (prefers-reduced-motion: reduce) {
+    .ticker-track {
+        animation: none;
+        transform: none;
+        white-space: normal;
     }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-    removeHiddenBadges();
-    initRunningText();
-    updateClocks();
-    setInterval(updateClocks, 1000);
-    if (el.tanggal && !el.tanggal.value) {
-        el.tanggal.value = getTodayDateWIB();
+/* ============================================================================
+   MAIN & KOMANDO WILAYAH
+   ============================================================================ */
+main.wrapper {
+    flex: 1;
+    padding-top: 26px;
+    padding-bottom: 44px;
+}
+
+.visual-showcase {
+    background: var(--sp-paper);
+    border: 1px solid var(--sp-line);
+    border-top: 3.5px solid var(--sp-navy-900);
+    border-radius: var(--radius-lg);
+    padding: 22px 24px;
+    box-shadow: var(--shadow-card);
+    margin-bottom: 22px;
+}
+
+.visual-showcase-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.visual-showcase-head h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    color: var(--sp-ink-primary);
+    border-left: 3.5px solid var(--sp-gold-champagne);
+    padding-left: 12px;
+    text-transform: uppercase;
+}
+
+.tag-gold-solid {
+    background: var(--sp-navy-950);
+    color: var(--sp-gold-bright);
+    border: 1px solid rgba(229, 185, 76, 0.48);
+    padding: 5px 13px;
+    border-radius: var(--radius-sm);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+}
+
+.emblem-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.emblem-box {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 16px 18px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(180deg, #ffffff 0%, var(--sp-paper-subtle) 100%);
+    border: 1px solid var(--sp-line);
+    border-left: 3.5px solid var(--sp-navy-800);
+    box-shadow: var(--shadow-subtle);
+    transition: transform 0.22s var(--ease-state), border-left-color 0.22s var(--ease-state), box-shadow 0.22s var(--ease-state);
+}
+
+.emblem-box:hover {
+    transform: translateY(-2px);
+    border-left-color: var(--sp-gold-champagne);
+    box-shadow: var(--shadow-card);
+}
+
+.emblem-box img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.emblem-info strong {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--sp-ink-primary);
+}
+
+.emblem-info span {
+    display: block;
+    font-size: 12px;
+    color: var(--sp-ink-muted);
+    margin-top: 2px;
+}
+
+.emblem-clock {
+    margin-top: 7px;
+    display: inline-block;
+    font-size: 11.5px;
+    color: var(--sp-navy-800);
+    background: #ffffff;
+    border: 1px solid var(--sp-line);
+    padding: 2px 9px;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================================
+   KPI STRIP
+   ============================================================================ */
+.kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.kpi-card {
+    background: linear-gradient(180deg, #ffffff 0%, var(--sp-paper-subtle) 100%);
+    border: 1px solid var(--sp-line);
+    border-top: 3.5px solid var(--sp-navy-900);
+    border-radius: var(--radius-md);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-card);
+    transition: transform 0.22s var(--ease-state), box-shadow 0.22s var(--ease-state);
+}
+
+.kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px -8px rgba(6, 22, 41, 0.14);
+}
+
+.kpi-card.kpi-sky { border-top-color: var(--sp-air-sky); }
+.kpi-card.kpi-gold { border-top-color: var(--sp-gold-champagne); }
+.kpi-card.kpi-emerald { border-top-color: var(--sp-emerald); }
+
+.kpi-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    color: var(--sp-ink-muted);
+}
+
+.kpi-value {
+    display: block;
+    font-size: 27px;
+    font-weight: 800;
+    color: var(--sp-ink-primary);
+    margin: 7px 0 4px;
+    letter-spacing: -0.3px;
+    font-variant-numeric: tabular-nums;
+}
+
+.kpi-sub {
+    display: inline-block;
+    font-size: 11.5px;
+    color: var(--sp-ink-secondary);
+}
+
+/* ============================================================================
+   GRID & PANEL
+   ============================================================================ */
+.grid-layout {
+    display: grid;
+    grid-template-columns: 390px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.grid-layout.is-expanded,
+.grid-layout.table-expanded {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.grid-layout.is-expanded .kolom-kiri,
+.grid-layout.table-expanded .kolom-kiri {
+    display: none;
+}
+
+.kolom-kiri {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.panel {
+    background: var(--sp-paper);
+    border: 1px solid var(--sp-line);
+    border-top: 3.5px solid var(--sp-navy-900);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    box-shadow: var(--shadow-card);
+}
+
+.panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.panel-head h2 {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--sp-ink-primary);
+    border-left: 3.5px solid var(--sp-gold-champagne);
+    padding-left: 11px;
+}
+
+.panel-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+}
+
+.tag-gold { background: var(--sp-gold-tint); color: #785206; border: 1px solid #f3d27a; }
+.tag-sky { background: #eff6ff; color: var(--sp-slate-blue); border: 1px solid #bfdbfe; }
+.tag-navy { background: var(--sp-navy-950); color: var(--sp-gold-bright); border: 1px solid rgba(229, 185, 76, 0.45); }
+
+/* ============================================================================
+   FORM & KOMODITAS BULK
+   ============================================================================ */
+.field-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--sp-ink-primary);
+}
+
+.field input,
+.field select,
+.filter-row select,
+.filter-row input {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--sp-line);
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    font-family: inherit;
+    background: #ffffff;
+    color: var(--sp-ink-primary);
+    transition: border-color 0.18s var(--ease-state), box-shadow 0.18s var(--ease-state);
+}
+
+.field input:focus,
+.field select:focus,
+.filter-row select:focus,
+.filter-row input:focus {
+    outline: none;
+    border-color: var(--sp-navy-800);
+    box-shadow: 0 0 0 3px rgba(19, 56, 99, 0.12);
+}
+
+.field select:disabled,
+.field input:disabled,
+.field input[readonly] {
+    background: var(--sp-locked-bg);
+    color: var(--sp-locked-ink);
+    border-color: var(--sp-locked-border);
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.bulk-komoditas-box {
+    border: 1px solid var(--sp-line);
+    background: var(--sp-paper-subtle);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    margin: 14px 0;
+}
+
+.bulk-komoditas-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.bulk-komoditas-header strong {
+    font-size: 13px;
+    color: var(--sp-ink-primary);
+}
+
+.bulk-komoditas-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 430px;
+    overflow-y: auto;
+    padding-right: 2px;
+}
+
+.bulk-empty {
+    margin: 12px 0;
+    font-size: 12.5px;
+    color: var(--sp-ink-muted);
+    text-align: center;
+}
+
+.bulk-item-card {
+    background: #ffffff;
+    border: 1px solid var(--sp-line);
+    border-left: 3.5px solid var(--sp-navy-800);
+    border-radius: var(--radius-sm);
+    padding: 11px;
+    box-shadow: var(--shadow-subtle);
+    transition: border-color 0.2s var(--ease-state), background-color 0.2s var(--ease-state);
+}
+
+.bulk-item-card.is-tidak-sesuai {
+    border-left-color: var(--sp-crimson);
+    background: #fffdfd;
+}
+
+.bulk-item-card.is-ekor-locked {
+    border-left-color: #15803d;
+}
+
+.bulk-item-top,
+.bulk-kondisi-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bulk-item-top .bulk-komoditas-nama {
+    flex: 1.25;
+}
+
+.bulk-item-top .bulk-sektor {
+    flex: 1;
+}
+
+.bulk-kondisi-row {
+    margin-top: 8px;
+}
+
+.bulk-kondisi-row .bulk-kondisi-lapangan {
+    flex: 0.9;
+}
+
+.bulk-kondisi-row .bulk-keterangan-lapangan {
+    flex: 1.3;
+}
+
+.bulk-item-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.bulk-mini-field {
+    display: flex;
+    flex-direction: column;
+}
+
+.bulk-mini-field label {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--sp-ink-muted);
+    margin-bottom: 3px;
+    line-height: 1.25;
+}
+
+.bulk-item-card input,
+.bulk-item-card select {
+    width: 100%;
+    padding: 6px 9px;
+    font-size: 12px;
+    font-family: inherit;
+    border: 1px solid var(--sp-line);
+    border-radius: var(--radius-sm);
+    background: #ffffff;
+    color: var(--sp-ink-primary);
+    transition: border-color 0.18s var(--ease-state), background-color 0.18s var(--ease-state), box-shadow 0.18s var(--ease-state);
+}
+
+.bulk-item-card input:focus,
+.bulk-item-card select:focus {
+    outline: none;
+    border-color: var(--sp-navy-800);
+    box-shadow: 0 0 0 2.5px rgba(19, 56, 99, 0.12);
+}
+
+.bulk-item-card input:disabled,
+.bulk-item-card input[readonly] {
+    background: var(--sp-locked-bg);
+    color: var(--sp-locked-ink);
+    border-color: var(--sp-locked-border);
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.bulk-ekor-wrap {
+    grid-column: 1 / -1;
+    padding: 7px 9px;
+    border-radius: var(--radius-sm);
+    background: var(--sp-paper-subtle);
+    border: 1px dashed var(--sp-line);
+    transition: background-color 0.2s var(--ease-state), border-color 0.2s var(--ease-state);
+}
+
+.bulk-ekor-wrap.is-ekor-disabled {
+    display: none;
+}
+
+.bulk-ekor-wrap.is-highlighted {
+    display: block;
+    background: var(--sp-gold-tint);
+    border: 1px solid var(--sp-gold-champagne);
+    border-left: 3.5px solid var(--sp-gold-champagne);
+    opacity: 1;
+}
+
+.bulk-ekor-wrap.is-highlighted label {
+    color: var(--sp-navy-900);
+    font-weight: 700;
+}
+
+.bulk-ekor-wrap.is-highlighted .bulk-ekor:not(:disabled) {
+    border-color: var(--sp-gold-champagne);
+    background: #ffffff;
+    font-weight: 700;
+    color: var(--sp-navy-950);
+}
+
+.bulk-ekor-hint {
+    display: block;
+    margin-top: 4px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #785206;
+}
+
+.bulk-totals-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    font-size: 11.5px;
+    background: #eff6ff;
+    color: var(--sp-ink-primary);
+    border: 1px solid #bfdbfe;
+    padding: 7px 11px;
+    border-radius: var(--radius-sm);
+    font-variant-numeric: tabular-nums;
+}
+
+.bulk-totals-bar strong {
+    color: var(--sp-navy-900);
+}
+
+.btn-hapus-baris-bulk {
+    flex-shrink: 0;
+    background: var(--sp-crimson-tint);
+    color: var(--sp-crimson);
+    border: 1px solid var(--sp-crimson-border);
+    border-radius: var(--radius-sm);
+    padding: 5px 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.16s var(--ease-state);
+}
+
+.btn-hapus-baris-bulk:hover {
+    background: #fee2e2;
+}
+
+.form-actions {
+    display: flex;
+    gap: 9px;
+    margin-top: 12px;
+}
+
+.btn-submit {
+    flex: 1;
+    background: linear-gradient(135deg, var(--sp-navy-950) 0%, var(--sp-navy-800) 100%);
+    color: #ffffff;
+    border: 1px solid rgba(229, 185, 76, 0.45);
+    border-radius: var(--radius-sm);
+    padding: 11px 16px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(6, 22, 41, 0.22);
+    transition: transform 0.18s var(--ease-state), filter 0.18s var(--ease-state);
+}
+
+.btn-submit:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.08);
+}
+
+.btn-batal {
+    background: var(--sp-paper-subtle);
+    color: var(--sp-ink-primary);
+    border: 1px solid var(--sp-line);
+    border-radius: var(--radius-sm);
+    padding: 11px 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.18s var(--ease-state);
+}
+
+.btn-batal:hover {
+    background: #e2e8f0;
+}
+
+/* ============================================================================
+   KONTAK / NARAHUBUNG
+   ============================================================================ */
+.kontak-item {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--sp-paper-subtle);
+    border: 1px solid var(--sp-line);
+    border-left: 3px solid var(--sp-gold-champagne);
+    margin-bottom: 10px;
+}
+
+.kontak-item:last-child {
+    margin-bottom: 0;
+}
+
+.kontak-item strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--sp-ink-primary);
+}
+
+.kontak-item a {
+    display: inline-block;
+    margin-top: 2px;
+    font-size: 12.5px;
+    color: var(--sp-slate-blue);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.kontak-item a:hover {
+    text-decoration: underline;
+}
+
+/* ============================================================================
+   OUTPUT & TABEL KOMODITAS ESTETIK & LURUS
+   ============================================================================ */
+.output-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.output-actions {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.btn-lebar,
+.btn-excel {
+    border-radius: var(--radius-sm);
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.18s var(--ease-state), transform 0.18s var(--ease-state), filter 0.18s var(--ease-state);
+}
+
+.btn-lebar {
+    background: var(--sp-paper-subtle);
+    color: var(--sp-ink-primary);
+    border: 1px solid var(--sp-line);
+}
+
+.btn-lebar:hover {
+    background: #e2e8f0;
+}
+
+.btn-excel {
+    background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 3px 10px rgba(15, 118, 110, 0.22);
+}
+
+.btn-excel:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+}
+
+.aktivitas-bar {
+    background: linear-gradient(90deg, #edf4ff 0%, var(--sp-paper-subtle) 100%);
+    border: 1px solid var(--sp-line);
+    border-left: 3.5px solid var(--sp-gold-champagne);
+    color: var(--sp-ink-primary);
+    border-radius: var(--radius-sm);
+    padding: 11px 15px;
+    font-size: 13px;
+    margin: 14px 0;
+}
+
+.filter-row {
+    display: grid;
+    grid-template-columns: 170px 250px minmax(0, 1fr);
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.hint-text {
+    font-size: 12.5px;
+    color: var(--sp-ink-muted);
+    margin: 6px 0 14px;
+}
+
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1.5px solid #b5c7dc;
+    border-radius: var(--radius-md);
+    background: #ffffff;
+    box-shadow: 0 10px 26px rgba(6, 22, 41, 0.08);
+}
+
+.sheet-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    min-width: 1320px;
+    font-variant-numeric: tabular-nums;
+}
+
+.sheet-table thead th {
+    background: linear-gradient(180deg, var(--sp-navy-800) 0%, var(--sp-navy-950) 100%);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.4px;
+    text-align: left;
+    padding: 13px 12px;
+    white-space: nowrap;
+    border-right: 1px solid rgba(255, 255, 255, 0.14);
+    border-bottom: 3px solid var(--sp-gold-champagne);
+}
+
+.sheet-table thead th.col-no { width: 48px; text-align: center !important; }
+.sheet-table thead th.col-tgl-update { width: 104px; }
+.sheet-table thead th.col-kodau { width: 96px; }
+.sheet-table thead th.col-lanud { width: 215px; }
+.sheet-table thead th.col-sektor { width: 130px; }
+.sheet-table thead th.col-komoditas { min-width: 340px; }
+.sheet-table thead th.col-tanggal-item { width: 118px; }
+.sheet-table thead th.col-pelapor { width: 165px; }
+.sheet-table thead th.col-update { width: 155px; }
+.sheet-table thead th.col-aksi { width: 118px; text-align: center; }
+
+.sheet-table thead th:last-child {
+    border-right: none;
+}
+
+.sheet-table tbody td {
+    padding: 12px;
+    border-bottom: 2px solid #c3d3e6;
+    border-right: 1px solid #e2ecf7;
+    vertical-align: top;
+    color: var(--sp-ink-primary);
+    line-height: 1.45;
+}
+
+.sheet-table tbody td.td-aligned-stack {
+    padding: 10px 10px;
+}
+
+.sheet-table tbody td:last-child {
+    border-right: none;
+}
+
+.sheet-table tbody tr:nth-child(even) {
+    background: #f9fbfe;
+}
+
+.sheet-table tbody tr:hover {
+    background: #eef5fc;
+}
+
+.row-recent td,
+.row-highlight td {
+    background: var(--sp-emerald-tint) !important;
+}
+
+.row-editing td {
+    background: var(--sp-gold-tint) !important;
+}
+
+.col-no {
+    text-align: center !important;
+    font-weight: 800;
+    color: var(--sp-navy-900);
+}
+
+.kodau-pill {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    background: #e9f1fb;
+    color: var(--sp-navy-950);
+    border: 1px solid #b9cde6;
+    white-space: nowrap;
+}
+
+.lanud-title {
+    display: block;
+    font-weight: 700;
+    color: var(--sp-navy-950);
+    font-size: 13px;
+    line-height: 1.38;
+}
+
+.lanud-sub-count {
+    display: inline-block;
+    margin-top: 5px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--sp-ink-muted);
+    background: #f1f5f9;
+    border: 1px solid #dce5f0;
+    border-radius: 999px;
+    padding: 1.5px 8px;
+}
+
+/* ============================================================================
+   STRUKTUR BARIS SEJAJAR PER KOMODITAS (LURUS, TERPISAH, MUDAH DIBACA)
+   ============================================================================ */
+.aligned-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.aligned-row-slot {
+    height: 70px;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    position: relative;
+}
+
+.aligned-row-slot + .aligned-row-slot::before {
+    content: "";
+    position: absolute;
+    top: -5.5px;
+    left: 0;
+    right: 0;
+    border-top: 1px dashed #b9c9dc;
+}
+
+.sektor-slot {
+    justify-content: flex-start;
+    padding: 0 4px;
+}
+
+.sektor-badge-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: #f1f5f9;
+    color: var(--sp-navy-950);
+    border: 1px solid #cbd5e1;
+    white-space: nowrap;
+}
+
+.sektor-badge-row::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--sp-navy-800);
+    flex-shrink: 0;
+}
+
+.sektor-badge-row.sektor-pertanian {
+    background: #f0fdf4;
+    color: #166534;
+    border-color: #bbf7d0;
+}
+.sektor-badge-row.sektor-pertanian::before { background: #15803d; }
+
+.sektor-badge-row.sektor-perkebunan {
+    background: #fffbeb;
+    color: #92400e;
+    border-color: #fde68a;
+}
+.sektor-badge-row.sektor-perkebunan::before { background: #b45309; }
+
+.sektor-badge-row.sektor-peternakan {
+    background: #eff6ff;
+    color: #1e40af;
+    border-color: #bfdbfe;
+}
+.sektor-badge-row.sektor-peternakan::before { background: #1d4ed8; }
+
+.sektor-badge-row.sektor-perikanan {
+    background: #f0f9ff;
+    color: #075985;
+    border-color: #bae6fd;
+}
+.sektor-badge-row.sektor-perikanan::before { background: #0284c7; }
+
+.date-slot {
+    justify-content: flex-start;
+    padding: 0 4px;
+}
+
+.date-pill-val {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--sp-ink-primary);
+    background: #f8fafc;
+    border: 1px solid #d7e3f0;
+    border-radius: 6px;
+    padding: 5px 9px;
+    white-space: nowrap;
+}
+
+.komoditas-slot {
+    width: 100%;
+    padding: 8px 11px;
+    border-radius: 8px;
+    border: 1px solid #cbd9e8;
+    border-left: 4px solid var(--sp-navy-800);
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: 0 1px 3px rgba(6, 22, 41, 0.04);
+}
+
+.komoditas-slot.sektor-pertanian {
+    border-left-color: #15803d;
+    background: #f8fdf9;
+    border-color: #ccead6;
+}
+
+.komoditas-slot.sektor-perkebunan {
+    border-left-color: #b45309;
+    background: #fffef8;
+    border-color: #f3e1a9;
+}
+
+.komoditas-slot.sektor-peternakan {
+    border-left-color: #1d4ed8;
+    background: #f8fbff;
+    border-color: #c9dcf8;
+}
+
+.komoditas-slot.sektor-perikanan {
+    border-left-color: #0284c7;
+    background: #f7fcff;
+    border-color: #c5e5f8;
+}
+
+.komoditas-head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+}
+
+.komoditas-name-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+
+.komoditas-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 4px;
+    background: var(--sp-navy-950);
+    color: var(--sp-gold-bright);
+    font-size: 10.5px;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+.komoditas-name {
+    font-weight: 800;
+    font-size: 12.5px;
+    color: var(--sp-navy-950);
+    white-space: nowrap;
+}
+
+.komoditas-sektor-pill {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #1e293b;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.komoditas-slot.sektor-pertanian .komoditas-sektor-pill {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.komoditas-slot.sektor-perkebunan .komoditas-sektor-pill {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.komoditas-slot.sektor-peternakan .komoditas-sektor-pill {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.komoditas-slot.sektor-perikanan .komoditas-sektor-pill {
+    background: #e0f2fe;
+    color: #075985;
+}
+
+.komoditas-metrics-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.metric-chip {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--sp-navy-900);
+    background: #ffffff;
+    border: 1px solid #c5d6ea;
+    border-radius: 5px;
+    padding: 2.5px 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.editable-cell,
+.editable-pelapor {
+    cursor: text;
+    border-radius: var(--radius-sm);
+    font-variant-numeric: tabular-nums;
+}
+
+.editable-cell:hover,
+.editable-pelapor:hover {
+    background: var(--sp-gold-tint);
+    outline: 1px dashed var(--sp-gold-muted);
+}
+
+.editable-cell:focus,
+.editable-pelapor:focus {
+    background: #ffffff;
+    outline: 2px solid var(--sp-navy-800);
+}
+
+.col-aksi {
+    text-align: center;
+}
+
+.btn-edit-lanud {
+    background: linear-gradient(135deg, var(--sp-navy-950) 0%, var(--sp-navy-800) 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(229, 185, 76, 0.45) !important;
+    padding: 7px 12px !important;
+    border-radius: var(--radius-sm) !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.btn-edit-lanud:hover {
+    border-color: var(--sp-gold-bright) !important;
+    filter: brightness(1.08);
+}
+
+/* ============================================================================
+   TATA CARA & FOOTER
+   ============================================================================ */
+.tatacara-box {
+    margin-top: 22px;
+    padding: 18px 20px;
+    background: var(--sp-paper-subtle);
+    border: 1px solid var(--sp-line);
+    border-left: 3.5px solid var(--sp-navy-900);
+    border-radius: var(--radius-md);
+}
+
+.tatacara-box h3 {
+    margin: 0 0 10px;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--sp-ink-primary);
+}
+
+.tatacara-list {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 12.5px;
+    color: var(--sp-ink-secondary);
+}
+
+.tatacara-list li {
+    margin-bottom: 6px;
+}
+
+.tatacara-list li:last-child {
+    margin-bottom: 0;
+}
+
+.au-footer {
+    background: var(--sp-obsidian);
+    color: #cbd5e1;
+    padding: 18px 0;
+    font-size: 12px;
+    border-top: 2px solid var(--sp-gold-champagne);
+    margin-top: auto;
+}
+
+.footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.footer-brand-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.footer-sterau-logo {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    background: #ffffff;
+    border-radius: 50%;
+    padding: 1.5px;
+}
+
+.footer-inner strong {
+    color: var(--sp-gold-bright);
+    letter-spacing: 0.7px;
+}
+
+/* ============================================================================
+   RESPONSIVE BREAKPOINTS & PRINT
+   ============================================================================ */
+@media (min-width: 1600px) {
+    .wrapper {
+        max-width: 1840px;
     }
-    populateLanudSelect("");
-    populateFilterLanudSelect("ALL");
-    bindEvents();
-    initStorage();
-});
+
+    .grid-layout {
+        grid-template-columns: 400px minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 1120px) {
+    .grid-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .emblem-strip {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .filter-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .bulk-item-top,
+    .bulk-kondisi-row {
+        flex-wrap: wrap;
+    }
+
+    .sheet-table {
+        min-width: 1180px;
+    }
+
+    .sheet-table thead th,
+    .sheet-table tbody td {
+        padding: 10px 8px;
+        font-size: 12px;
+    }
+
+    .komoditas-name {
+        font-size: 11.5px;
+    }
+
+    .metric-chip {
+        font-size: 10.5px;
+        padding: 2px 6px;
+    }
+}
+
+@media (max-width: 640px) {
+    .wrapper {
+        padding: 0 16px;
+    }
+
+    .field-row,
+    .bulk-item-grid,
+    .filter-row,
+    .kpi-strip {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .header-kiri h1 {
+        font-size: 19px;
+    }
+
+    .emblem-ring,
+    .emblem-ring-sterau {
+        width: 72px;
+        height: 72px;
+    }
+
+    .ticker-badge {
+        font-size: 9.5px;
+        padding: 3px 8px;
+    }
+
+    .ticker-track {
+        font-size: 12px;
+        animation-duration: 18s;
+    }
+}
+
+@media print {
+    .au-topbar,
+    .au-nav,
+    .au-ticker-bar,
+    .kolom-kiri,
+    .output-actions,
+    .filter-row {
+        display: none !important;
+    }
+
+    body.tniau-dashboard {
+        background: #ffffff;
+    }
+
+    .panel,
+    .visual-showcase,
+    .kpi-card {
+        box-shadow: none;
+    }
+}
