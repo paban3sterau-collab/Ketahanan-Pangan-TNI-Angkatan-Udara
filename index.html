@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261214g">
+    <link rel="stylesheet" href="style.css?v=20261214h">
 </head>
 <body class="tniau-dashboard">
     <!-- TOP BAR PROTOKOL & ZONA WAKTU WILAYAH -->
@@ -23,8 +23,6 @@
                         src="logo-sbp.png"
                         alt="Logo TNI AU"
                         class="topbar-tniau-icon"
-                        onload="this.classList.add('is-loaded')"
-                        onerror="this.style.display='none'; this.nextElementSibling.classList.add('is-visible');"
                     >
                     <svg class="topbar-fallback-svg" viewBox="0 0 100 100" width="16" height="16" role="img" aria-label="Logo TNI AU">
                         <defs>
@@ -75,8 +73,6 @@
                                 src="logo-sbp.png"
                                 alt="Lambang Swa Bhuwana Paksa"
                                 class="emblem-img"
-                                onload="this.classList.add('is-loaded')"
-                                onerror="this.style.display='none'; this.nextElementSibling.classList.add('is-visible');"
                             >
                             <svg class="sbp-fallback-svg" viewBox="0 0 100 100" width="66" height="66" role="img" aria-label="Logo Swa Bhuwana Paksa">
                                 <defs>
@@ -106,8 +102,6 @@
                                 src="LOGO STERAU.png.png"
                                 alt="Lambang Markas Besar TNI Angkatan Udara"
                                 class="emblem-img sterau-logo-img"
-                                onload="this.classList.add('is-loaded')"
-                                onerror="this.style.display='none'; this.nextElementSibling.classList.add('is-visible');"
                             >
                             <span class="sterau-fallback-badge" aria-hidden="true">MABES AU</span>
                         </div>
@@ -161,7 +155,7 @@
     <!-- BILAH TULISAN BERJALAN (1 TEKS SAJA) -->
     <div class="au-ticker-bar" role="region" aria-label="Informasi Utama TNI AU">
         <div class="wrapper ticker-inner">
-            <span class="ticker-badge"></span>
+            <span class="ticker-badge" hidden aria-hidden="true"></span>
             <div class="ticker-marquee-wrap" id="running-text-wrap">
                 <div class="ticker-track" id="running-text-track">STAF TERITORIAL TNI ANGKATAN UDARA</div>
             </div>
@@ -382,7 +376,7 @@
         <div class="wrapper footer-inner">
             <div class="footer-brand-left">
                 <span class="footer-logo-frame">
-                    <img src="LOGO STERAU.png.png" alt="Logo Markas Besar TNI Angkatan Udara" class="footer-sterau-logo" onerror="this.parentElement.style.display='none'">
+                    <img src="LOGO STERAU.png.png" alt="Logo Markas Besar TNI Angkatan Udara" class="footer-sterau-logo">
                 </span>
                 <strong>MARKAS BESAR TNI ANGKATAN UDARA &bull; SWA BHUWANA PAKSA</strong>
             </div>
@@ -393,6 +387,6 @@
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-    <script src="script.js?v=20261214g"></script>
+    <script src="script.js?v=20261214h"></script>
 </body>
 </html>
