@@ -718,14 +718,32 @@ async function persistRecords(patchPayload = null) {
     const timeoutId = setTimeout(() => controller.abort(), 6000);
 
     try {
-        const method = patchPayload ? "PATCH" : "POST";
-        const body = patchPayload ? JSON.stringify(patchPayload) : JSON.stringify({ records: stateRecords });
-        await fetch(WORKER_API_URL, {
+        const isLanudPatch =
+            patchPayload &&
+            patchPayload.kodau &&
+            patchPayload.lanud &&
+            Array.isArray(patchPayload.lanudRecords);
+
+        const method = isLanudPatch ? "PATCH" : "POST";
+        const body = isLanudPatch
+            ? JSON.stringify(patchPayload)
+            : JSON.stringify({ records: stateRecords });
+
+        const res = await fetch(WORKER_API_URL, {
             method,
             headers: { "Content-Type": "application/json" },
             body,
             signal: controller.signal
         });
+
+        if (res.ok && !isSaving) {
+            const data = await res.json().catch(() => null);
+            if (Array.isArray(data?.records) && data.records.length > 0) {
+                stateRecords = sanitizeRecordsList(data.records);
+                saveLocal();
+                renderAll();
+            }
+        }
     } catch (_) {
     } finally {
         clearTimeout(timeoutId);
