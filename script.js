@@ -1,7 +1,7 @@
 /* ============================================================================
-- DASHBOARD KETAHANAN PANGAN TNI AU — MARKAS BESAR TNI ANGKATAN UDARA
-- File: script.js (Logo Seragam, Anti-Pecah, & 1 Nomor Lanud + Cabang Komoditas)
-- ============================================================================ */
+ * DASHBOARD TNI AU — MARKAS BESAR TNI ANGKATAN UDARA
+ * File: script.js (Logo Seragam, Anti-Pecah, & 1 Nomor Lanud + Cabang Komoditas)
+ * ============================================================================ */
 
 const WORKER_API_URL = "https://ketahananpangantniangkatanudara.paban3sterau.workers.dev";
 
@@ -345,6 +345,47 @@ function initUniformLogos() {
     });
 }
 
+function isSektorEkor(sektor) {
+    return SEKTOR_BER_EKOR.has(String(sektor || "").trim());
+}
+
+function isSektorTanpaEkor(sektor) {
+    return SEKTOR_TANPA_EKOR.has(String(sektor || "").trim());
+}
+
+function parseNumber(val) {
+    const num = parseFloat(String(val ?? "").replace(",", "."));
+    return Number.isFinite(num) && num >= 0 ? num : 0;
+}
+
+function sanitizeEkorBySektor(sektor, ekorVal) {
+    if (isSektorTanpaEkor(sektor)) return 0;
+    return Math.round(parseNumber(ekorVal));
+}
+
+function sanitizeRecordsList(records) {
+    if (!Array.isArray(records)) return [];
+    return records.map((rec) => {
+        const sektor = String(rec.sektor || "Pertanian").trim();
+        return {
+            ...rec,
+            sektor,
+            luas: parseNumber(rec.luas),
+            hasil: parseNumber(rec.hasil),
+            ekor: sanitizeEkorBySektor(sektor, rec.ekor)
+        };
+    });
+}
+
+function escapeHtml(str) {
+    return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
 function stripKetahananPanganText(input) {
     let out = String(input ?? "");
     if (out.includes(LEGACY_SLOGAN_TEXT)) {
@@ -397,7 +438,7 @@ function lockTableInlineEditing() {
 function removeHiddenBadgesOnce() {
     document
         .querySelectorAll(
-            "#kv-status-badge, .kv-badge, .badge-kv-worker, [data-kv-worker], [id*='kv-worker'], [class*='kv-worker'], .badge-sterau-highlight, .ticker-badge"
+            "#kv-status-badge, .kv-badge, .badge-kv-worker, [data-kv-worker], [id*='kv-worker'], [class*='kv-worker'], .badge-sterau-highlight"
         )
         .forEach((node) => node.remove());
     cleanDomTextsOnce();
