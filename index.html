@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261214f">
+    <link rel="stylesheet" href="style.css?v=20261214g">
 </head>
 <body class="tniau-dashboard">
     <!-- TOP BAR PROTOKOL & ZONA WAKTU WILAYAH -->
@@ -313,7 +313,7 @@
                     </div>
                 </div>
                 <div id="aktivitas-terbaru" class="aktivitas-bar" aria-live="polite">
-                    Setiap Lanud digabung rapi dalam 1 baris dengan daftar komoditas terurut dan kolom Masa Tanam serta Masa Panen sejajar per item.
+                    Setiap Lanud digabung rapi dalam 1 baris dengan seluruh komoditas terurut dan kolom Masa Tanam serta Masa Panen sejajar persis per item.
                 </div>
                 <div class="filter-row">
                     <select id="filter-kodau" aria-label="Filter KODAU">
@@ -341,22 +341,32 @@
                     <span class="legend-item"><i class="dot dot-tidak-sesuai"></i>Tidak Sesuai</span>
                 </div>
                 <p class="hint-text">
-                    Komoditas pada satu Lanud disatukan dalam satu baris agar tabel ringkas. Seluruh kolom bersifat <strong>baca-saja</strong>; perubahan dilakukan lewat tombol <strong>Update Lanud</strong>.
+                    Seluruh komoditas yang telah di-update pada satu Lanud disatukan dalam satu baris agar tidak mencencar. Seluruh kolom bersifat <strong>baca-saja</strong>; perubahan dilakukan lewat tombol <strong>Update Lanud</strong>.
                 </p>
                 <div class="table-wrap">
                     <table class="sheet-table">
+                        <colgroup>
+                            <col class="col-w-no">
+                            <col class="col-w-tgl">
+                            <col class="col-w-kodau">
+                            <col class="col-w-lanud">
+                            <col class="col-w-komoditas">
+                            <col class="col-w-masa">
+                            <col class="col-w-masa">
+                            <col class="col-w-pelapor">
+                            <col class="col-w-aksi">
+                        </colgroup>
                         <thead>
                             <tr>
-                                <th class="col-no">No</th>
-                                <th class="col-tgl-update">Tanggal</th>
-                                <th class="col-kodau">KODAU</th>
-                                <th class="col-lanud">Lanud</th>
-                                <th class="col-komoditas">Komoditas</th>
-                                <th class="col-tanggal-item">Masa Tanam</th>
-                                <th class="col-tanggal-item">Masa Panen</th>
-                                <th class="col-pelapor">Pelapor</th>
-                                <th class="col-update">Update Terakhir</th>
-                                <th class="col-aksi">Aksi</th>
+                                <th>No</th>
+                                <th>Tanggal</th>
+                                <th>KODAU</th>
+                                <th>Lanud</th>
+                                <th>Komoditas &amp; Detail</th>
+                                <th>Masa Tanam</th>
+                                <th>Masa Panen</th>
+                                <th>Pelapor &amp; Update</th>
+                                <th>Aksi</th>
                             </tr>
                         </thead>
                         <tbody id="output-tbody" contenteditable="false"></tbody>
@@ -392,6 +402,6 @@
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-    <script src="script.js?v=20261214f"></script>
+    <script src="script.js?v=20261214g"></script>
 </body>
 </html>
