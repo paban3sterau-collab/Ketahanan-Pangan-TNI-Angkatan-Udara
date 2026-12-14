@@ -934,7 +934,7 @@ function renderTable(filteredRecords) {
     if (!groups.length) {
         el.outputTbody.innerHTML = `
             <tr>
-                <td colspan="11" style="text-align:center; padding:24px; color:#5b6d82;">
+                <td colspan="11" style="text-align:center; padding:24px; color:#52647c;">
                     Tidak ada data komoditas yang sesuai dengan filter atau kata kunci pencarian.
                 </td>
             </tr>
@@ -953,7 +953,7 @@ function renderTable(filteredRecords) {
                 .map((item) => {
                     const slug = getSektorSlug(item.sektor);
                     return `
-                        <div class="aligned-row-slot sektor-slot">
+                        <div class="aligned-row-slot sektor-slot ${slug}">
                             <span class="sektor-badge-row ${slug}">${escapeHtml(item.sektor || "Pertanian")}</span>
                         </div>
                     `;
@@ -965,11 +965,12 @@ function renderTable(filteredRecords) {
                     const slug = getSektorSlug(item.sektor);
                     const ekorClean = sanitizeEkorBySektor(item.sektor, item.ekor);
                     const showEkorChip = isSektorEkor(item.sektor) || ekorClean > 0;
+                    const isAlert = item.kondisi === "Tidak Sesuai";
                     const kondisiText = item.kondisi || "Sesuai";
                     const ketText = item.keterangan ? ` • ${escapeHtml(item.keterangan)}` : "";
 
                     return `
-                        <div class="aligned-row-slot komoditas-slot ${slug}">
+                        <div class="aligned-row-slot komoditas-slot ${slug}${isAlert ? " is-alert-item" : ""}">
                             <div class="komoditas-head-row">
                                 <div class="komoditas-name-wrap">
                                     <span class="komoditas-num">${iIdx + 1}</span>
@@ -985,7 +986,7 @@ function renderTable(filteredRecords) {
                                         ? `<span class="metric-chip">Populasi: ${formatNumber(ekorClean)} Ekor</span>`
                                         : ""
                                 }
-                                <span class="metric-chip">${escapeHtml(kondisiText)}${ketText}</span>
+                                <span class="metric-chip ${isAlert ? "chip-status-alert" : "chip-status-ok"}">${escapeHtml(kondisiText)}${ketText}</span>
                             </div>
                         </div>
                     `;
