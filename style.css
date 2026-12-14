@@ -1,25 +1,37 @@
 :root {
-    --bg-canvas: #e9eff6;
+    --bg-canvas: #e8eff5;
     --bg-surface: #f8fafc;
     --bg-panel: #ffffff;
-    --bg-soft: #f1f6fb;
+    --bg-soft: #f2f7fb;
     --navy-950: #030d1a;
     --navy-900: #06182e;
     --navy-800: #0c2b52;
-    --sky-700: #0f4c81;
-    --sky-600: #1668ae;
+    --sky-700: #0369a1;
+    --sky-600: #0284c7;
     --sky-100: #e0f2fe;
-    --gold-500: #e5b94c;
-    --gold-400: #f3c95b;
-    --gold-300: #fde68a;
+    --gold-500: #eab308;
+    --gold-400: #facc15;
+    --gold-300: #fde047;
     --gold-100: #fef9c3;
-    --emerald-700: #0f766e;
-    --emerald-100: #ccfbf1;
-    --danger-600: #b91c1c;
+    --agri-700: #15803d;
+    --agri-100: #dcfce7;
+    --agri-border: #86efac;
+    --agro-700: #a16207;
+    --agro-100: #fef9c3;
+    --agro-border: #fde047;
+    --livestock-700: #b45309;
+    --livestock-100: #ffedd5;
+    --livestock-border: #fdba74;
+    --fish-700: #0369a1;
+    --fish-100: #e0f2fe;
+    --fish-border: #7dd3fc;
+    --danger-700: #b91c1c;
+    --danger-100: #fee2e2;
+    --danger-border: #fca5a5;
     --text-main: #0f172a;
     --text-muted: #52647c;
-    --border-light: #d6e1ec;
-    --border-subtle: #e6eef6;
+    --border-light: #d5e0eb;
+    --border-subtle: #e5eef6;
     --shadow-sm: 0 2px 8px rgba(4, 18, 38, 0.04);
     --shadow-card: 0 10px 26px -6px rgba(4, 18, 38, 0.08), 0 2px 6px rgba(4, 18, 38, 0.04);
     --shadow-hover: 0 14px 30px -8px rgba(12, 43, 82, 0.14);
@@ -41,8 +53,8 @@ body.tniau-dashboard {
     min-height: 100dvh;
     font-family: "Plus Jakarta Sans", "Segoe UI", Roboto, Arial, sans-serif;
     background:
-        radial-gradient(circle at 12% 0%, rgba(22, 104, 174, 0.08) 0%, transparent 38%),
-        radial-gradient(circle at 88% 8%, rgba(229, 185, 76, 0.08) 0%, transparent 35%),
+        radial-gradient(circle at 10% 0%, rgba(21, 128, 61, 0.07) 0%, transparent 38%),
+        radial-gradient(circle at 90% 6%, rgba(234, 179, 8, 0.09) 0%, transparent 36%),
         var(--bg-canvas);
     color: var(--text-main);
     line-height: 1.55;
@@ -52,7 +64,7 @@ body.tniau-dashboard {
 
 .wrapper {
     width: 100%;
-    max-width: 1400px;
+    max-width: 1440px;
     margin: 0 auto;
     padding-left: max(16px, env(safe-area-inset-left));
     padding-right: max(16px, env(safe-area-inset-right));
@@ -62,7 +74,7 @@ body.tniau-dashboard {
 .au-topbar {
     background: linear-gradient(90deg, #020a14 0%, #061529 50%, #020a14 100%);
     color: #e2e8f0;
-    border-bottom: 1px solid rgba(229, 185, 76, 0.35);
+    border-bottom: 1px solid rgba(250, 204, 21, 0.35);
     font-size: 12px;
 }
 
@@ -94,7 +106,7 @@ body.tniau-dashboard {
     height: 24px;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(229, 185, 76, 0.45);
+    border: 1px solid rgba(250, 204, 21, 0.45);
     flex-shrink: 0;
 }
 
@@ -155,7 +167,7 @@ body.tniau-dashboard {
     font-size: 11.5px;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 2px 6px rgba(229, 185, 76, 0.28);
+    box-shadow: 0 2px 6px rgba(234, 179, 8, 0.28);
     transition: transform 0.15s ease, filter 0.15s ease;
     white-space: nowrap;
 }
@@ -168,8 +180,8 @@ body.tniau-dashboard {
 /* HEADER UTAMA */
 .au-header {
     background:
-        radial-gradient(circle at 82% 20%, rgba(229, 185, 76, 0.15) 0%, transparent 38%),
-        linear-gradient(130deg, var(--navy-950) 0%, var(--navy-800) 56%, var(--sky-700) 100%);
+        radial-gradient(circle at 82% 20%, rgba(250, 204, 21, 0.14) 0%, transparent 38%),
+        linear-gradient(125deg, var(--navy-950) 0%, var(--navy-800) 54%, #0a493c 100%);
     color: #ffffff;
     padding: 20px 0;
     border-bottom: 3px solid var(--gold-500);
@@ -208,7 +220,7 @@ body.tniau-dashboard {
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(253, 230, 138, 0.25);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(253, 224, 71, 0.25);
 }
 
 .emblem-frame {
@@ -260,9 +272,9 @@ body.tniau-dashboard {
 }
 
 .tag-mabes {
-    background: rgba(229, 185, 76, 0.16);
+    background: rgba(250, 204, 21, 0.16);
     color: var(--gold-300);
-    border: 1px solid rgba(253, 230, 138, 0.45);
+    border: 1px solid rgba(253, 224, 71, 0.45);
     padding: 3px 10px;
     border-radius: 999px;
     font-size: 10.5px;
@@ -297,7 +309,7 @@ body.tniau-dashboard {
 .header-kiri p {
     margin: 5px 0 0;
     font-size: 13px;
-    color: #dbeafe;
+    color: #dcfce7;
 }
 
 .header-kanan {
@@ -312,7 +324,7 @@ body.tniau-dashboard {
     align-items: center;
     gap: 8px;
     background: rgba(3, 14, 28, 0.65);
-    border: 1px solid rgba(253, 230, 138, 0.42);
+    border: 1px solid rgba(253, 224, 71, 0.42);
     color: var(--gold-300);
     padding: 5px 12px 5px 6px;
     border-radius: 999px;
@@ -386,7 +398,7 @@ body.tniau-dashboard {
 }
 
 .nav-list a:hover {
-    background: rgba(229, 185, 76, 0.16);
+    background: rgba(250, 204, 21, 0.16);
     color: var(--gold-300);
 }
 
@@ -462,7 +474,7 @@ main.wrapper {
     padding: 5px 12px;
     border-radius: 999px;
     letter-spacing: 0.35px;
-    box-shadow: 0 2px 8px rgba(229, 185, 76, 0.25);
+    box-shadow: 0 2px 8px rgba(234, 179, 8, 0.25);
 }
 
 .emblem-strip {
@@ -495,7 +507,7 @@ main.wrapper {
     height: 72px;
     border-radius: 14px;
     background: radial-gradient(circle at 30% 25%, #ffffff 0%, #edf3f9 100%);
-    border: 1.5px solid rgba(229, 185, 76, 0.55);
+    border: 1.5px solid rgba(234, 179, 8, 0.55);
     padding: 7px;
     display: flex;
     align-items: center;
@@ -571,16 +583,19 @@ main.wrapper {
     box-shadow: var(--shadow-hover);
 }
 
-.kpi-sky {
-    border-top-color: var(--sky-600);
+.kpi-emerald {
+    border-top-color: var(--agri-700);
+    background: linear-gradient(180deg, #f6fdf9 0%, #ffffff 42%);
 }
 
 .kpi-gold {
     border-top-color: var(--gold-500);
+    background: linear-gradient(180deg, #fffdf4 0%, #ffffff 42%);
 }
 
-.kpi-emerald {
-    border-top-color: var(--emerald-700);
+.kpi-sky {
+    border-top-color: var(--sky-600);
+    background: linear-gradient(180deg, #f5fbff 0%, #ffffff 42%);
 }
 
 .kpi-label {
@@ -608,7 +623,7 @@ main.wrapper {
 /* LAYOUT GRID */
 .grid-layout {
     display: grid;
-    grid-template-columns: minmax(340px, 425px) minmax(0, 1fr);
+    grid-template-columns: minmax(340px, 415px) minmax(0, 1fr);
     gap: 20px;
     align-items: start;
 }
@@ -723,7 +738,7 @@ main.wrapper {
 .filter-row select:focus,
 .filter-row input:focus {
     outline: none;
-    box-shadow: 0 0 0 3px rgba(22, 104, 174, 0.16);
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
     border-color: var(--sky-600);
 }
 
@@ -774,13 +789,13 @@ main.wrapper {
     padding: 9px 12px;
     border-radius: 8px;
     font-size: 11.5px;
-    border: 1px solid rgba(229, 185, 76, 0.3);
+    border: 1px solid rgba(250, 204, 21, 0.3);
 }
 
 .bulk-item-card {
     background: #ffffff;
     border: 1px solid var(--border-light);
-    border-left: 4px solid var(--sky-600);
+    border-left: 4px solid var(--agri-700);
     border-radius: 9px;
     padding: 11px;
     display: flex;
@@ -790,7 +805,7 @@ main.wrapper {
 }
 
 .bulk-item-card.is-tidak-sesuai {
-    border-left-color: var(--danger-600);
+    border-left-color: var(--danger-700);
     background: #fef2f2;
 }
 
@@ -834,7 +849,7 @@ main.wrapper {
 
 .btn-hapus-baris-bulk {
     background: #fee2e2;
-    color: var(--danger-600);
+    color: var(--danger-700);
     border: 1px solid #fecaca;
     border-radius: 6px;
     width: 34px;
@@ -887,7 +902,7 @@ main.wrapper {
 
 .bulk-ekor-hint {
     font-size: 10.5px;
-    color: var(--emerald-700);
+    color: var(--agri-700);
     font-weight: 600;
 }
 
@@ -900,7 +915,7 @@ main.wrapper {
 .btn-submit {
     flex: 1;
     min-height: 42px;
-    background: linear-gradient(135deg, var(--navy-800), var(--sky-700));
+    background: linear-gradient(135deg, var(--navy-800), #0f5c4c);
     color: #ffffff;
     border: none;
     border-radius: 8px;
@@ -960,7 +975,7 @@ main.wrapper {
     text-decoration: underline;
 }
 
-/* OUTPUT & TABEL (KUNCI TOTAL EDIT DI TEMPAT) */
+/* OUTPUT & TABEL ANALISIS BERWARNA */
 .output-top {
     display: flex;
     align-items: center;
@@ -999,7 +1014,7 @@ main.wrapper {
 
 .btn-excel {
     min-height: 38px;
-    background: linear-gradient(135deg, #0f766e, #0d9488);
+    background: linear-gradient(135deg, var(--agri-700), #0f766e);
     color: #ffffff;
     border: none;
     border-radius: 8px;
@@ -1007,25 +1022,60 @@ main.wrapper {
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 3px 10px rgba(15, 118, 110, 0.24);
+    box-shadow: 0 3px 10px rgba(21, 128, 61, 0.24);
 }
 
 .aktivitas-bar {
-    background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%);
-    border: 1px solid #bfdbfe;
-    border-left: 4px solid var(--sky-600);
+    background: linear-gradient(90deg, #f0fdf4 0%, #f8fafc 100%);
+    border: 1px solid #bbf7d0;
+    border-left: 4px solid var(--agri-700);
     padding: 10px 14px;
     border-radius: 8px;
     font-size: 12.5px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
 }
 
 .filter-row {
     display: grid;
-    grid-template-columns: 180px 230px minmax(0, 1fr);
+    grid-template-columns: 170px 230px minmax(0, 1fr);
     gap: 10px;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
 }
+
+.legend-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px 14px;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.dot-pertanian { background: var(--agri-700); }
+.dot-perkebunan { background: var(--agro-700); }
+.dot-peternakan { background: var(--livestock-700); }
+.dot-perikanan { background: var(--fish-700); }
+.dot-sesuai { background: #16a34a; }
+.dot-tidak-sesuai { background: var(--danger-700); }
 
 .hint-text {
     margin: 0 0 12px;
@@ -1038,7 +1088,7 @@ main.wrapper {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     border: 1px solid var(--border-light);
-    border-radius: 10px;
+    border-radius: 12px;
     box-shadow: var(--shadow-sm);
 }
 
@@ -1046,7 +1096,7 @@ main.wrapper {
     width: 100%;
     border-collapse: collapse;
     font-size: 12.5px;
-    min-width: 960px;
+    min-width: 1020px;
     background: #ffffff;
 }
 
@@ -1055,7 +1105,7 @@ main.wrapper {
     color: #ffffff;
     font-weight: 700;
     text-align: left;
-    padding: 11px 11px;
+    padding: 12px 11px;
     border-bottom: 2px solid var(--gold-500);
     white-space: nowrap;
     font-size: 12px;
@@ -1070,78 +1120,180 @@ main.wrapper {
 }
 
 .sheet-table tbody td {
-    padding: 10px 11px;
-    border-bottom: 1px solid var(--border-subtle);
+    padding: 10px;
+    border-bottom: 2px solid var(--border-light);
     vertical-align: top;
     cursor: default;
     -webkit-user-modify: read-only;
 }
 
-.sheet-table tbody tr:hover td {
-    background: #f8fbff;
+.sheet-table tbody tr:nth-child(even) > td {
+    background: #fafcff;
+}
+
+.sheet-table tbody tr:hover > td {
+    background: #f4f9ff;
 }
 
 .sheet-table tbody td:not(.col-aksi) {
     user-select: text;
 }
 
-.sheet-table tbody tr.row-recent td {
+.sheet-table tbody tr.row-recent > td {
     background: #f0fdf4;
 }
 
-.sheet-table tbody tr.row-editing td {
+.sheet-table tbody tr.row-editing > td {
     background: #fffbeb;
 }
 
 .kodau-pill {
     display: inline-block;
-    background: var(--sky-100);
-    color: var(--navy-900);
-    border: 1px solid #bae6fd;
+    background: var(--navy-900);
+    color: var(--gold-300);
+    border: 1px solid rgba(250, 204, 21, 0.45);
     font-weight: 800;
     font-size: 11px;
-    padding: 3px 8px;
+    padding: 3px 9px;
     border-radius: 999px;
     white-space: nowrap;
 }
 
 .lanud-title {
     display: block;
-    font-weight: 700;
+    font-weight: 800;
     color: var(--navy-950);
+    font-size: 13px;
 }
 
 .lanud-sub-count {
+    display: inline-block;
+    margin-top: 4px;
     font-size: 11px;
-    color: var(--text-muted);
+    font-weight: 700;
+    color: var(--sky-700);
+    background: var(--sky-100);
+    padding: 1px 8px;
+    border-radius: 999px;
 }
 
+/* KESEJAJARAN HORIZONTAL PER ITEM KOMODITAS */
 .aligned-stack {
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 8px;
 }
 
 .aligned-row-slot {
-    min-height: 56px;
+    height: 110px;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 6px 8px;
-    border-radius: 8px;
-    background: var(--bg-soft);
+    padding: 8px 10px;
+    border-radius: 9px;
     border: 1px solid var(--border-subtle);
+    background: var(--bg-soft);
+    overflow: hidden;
+}
+
+/* WARNA BERBEDA PER SEKTOR */
+.sektor-slot.sektor-pertanian {
+    background: linear-gradient(180deg, #f3fdf6 0%, #e9f9ef 100%);
+    border-color: var(--agri-border);
+}
+
+.sektor-slot.sektor-perkebunan {
+    background: linear-gradient(180deg, #fefce8 0%, #fef6c7 100%);
+    border-color: var(--agro-border);
+}
+
+.sektor-slot.sektor-peternakan {
+    background: linear-gradient(180deg, #fff8f1 0%, #ffedd5 100%);
+    border-color: var(--livestock-border);
+}
+
+.sektor-slot.sektor-perikanan {
+    background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);
+    border-color: var(--fish-border);
+}
+
+.komoditas-slot {
+    border-left-width: 4px;
+    justify-content: space-between;
+}
+
+.komoditas-slot.sektor-pertanian {
+    border-left-color: var(--agri-700);
+    background: #ffffff;
+    border-color: #bbf7d0;
+    border-left-width: 4px;
+}
+
+.komoditas-slot.sektor-perkebunan {
+    border-left-color: var(--agro-700);
+    background: #ffffff;
+    border-color: #fde68a;
+    border-left-width: 4px;
+}
+
+.komoditas-slot.sektor-peternakan {
+    border-left-color: var(--livestock-700);
+    background: #ffffff;
+    border-color: #fed7aa;
+    border-left-width: 4px;
+}
+
+.komoditas-slot.sektor-perikanan {
+    border-left-color: var(--fish-700);
+    background: #ffffff;
+    border-color: #bae6fd;
+    border-left-width: 4px;
+}
+
+.komoditas-slot.is-alert-item {
+    background: #fff8f8;
+    border-color: var(--danger-border);
+    border-left-color: var(--danger-700);
+}
+
+.date-slot {
+    align-items: center;
+    text-align: center;
+    background: #f8fafc;
+    border-color: var(--border-light);
 }
 
 .sektor-badge-row {
     display: inline-block;
     font-size: 11px;
-    font-weight: 700;
-    padding: 3px 8px;
+    font-weight: 800;
+    padding: 4px 9px;
     border-radius: 6px;
-    background: #dbeafe;
-    color: var(--sky-700);
     width: fit-content;
+}
+
+.sektor-badge-row.sektor-pertanian {
+    background: var(--agri-100);
+    color: var(--agri-700);
+    border: 1px solid var(--agri-border);
+}
+
+.sektor-badge-row.sektor-perkebunan {
+    background: var(--agro-100);
+    color: var(--agro-700);
+    border: 1px solid var(--agro-border);
+}
+
+.sektor-badge-row.sektor-peternakan {
+    background: var(--livestock-100);
+    color: var(--livestock-700);
+    border: 1px solid var(--livestock-border);
+}
+
+.sektor-badge-row.sektor-perikanan {
+    background: var(--fish-100);
+    color: var(--fish-700);
+    border: 1px solid var(--fish-border);
 }
 
 .komoditas-head-row {
@@ -1155,42 +1307,48 @@ main.wrapper {
     display: inline-flex;
     align-items: center;
     gap: 7px;
+    min-width: 0;
 }
 
 .komoditas-num {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 19px;
-    height: 19px;
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
-    background: var(--navy-800);
-    color: #ffffff;
-    font-size: 10.5px;
-    font-weight: 700;
+    background: var(--navy-900);
+    color: var(--gold-300);
+    font-size: 11px;
+    font-weight: 800;
     flex-shrink: 0;
 }
 
 .komoditas-name {
-    font-weight: 700;
+    font-weight: 800;
     color: var(--navy-950);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .komoditas-sektor-pill {
     font-size: 10.5px;
+    font-weight: 700;
     color: var(--text-muted);
-    background: #ffffff;
+    background: var(--bg-soft);
     border: 1px solid var(--border-light);
-    padding: 1px 7px;
+    padding: 1px 8px;
     border-radius: 999px;
     white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .komoditas-metrics-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
-    margin-top: 5px;
+    gap: 4px 5px;
+    margin-top: 4px;
 }
 
 .metric-chip,
@@ -1201,12 +1359,28 @@ main.wrapper {
 }
 
 .metric-chip {
-    font-size: 11px;
-    background: #ffffff;
+    font-size: 10.8px;
+    font-weight: 600;
+    background: #f8fafc;
     border: 1px solid #cbd5e1;
     border-radius: 5px;
     padding: 2px 7px;
     color: #1e293b;
+    white-space: nowrap;
+}
+
+.metric-chip.chip-status-ok {
+    background: var(--agri-100);
+    border-color: var(--agri-border);
+    color: var(--agri-700);
+    font-weight: 700;
+}
+
+.metric-chip.chip-status-alert {
+    background: var(--danger-100);
+    border-color: var(--danger-border);
+    color: var(--danger-700);
+    font-weight: 700;
 }
 
 .pelapor-teks-saja {
@@ -1220,8 +1394,13 @@ main.wrapper {
 
 .date-pill-val {
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 700;
+    color: var(--navy-900);
     font-family: "JetBrains Mono", monospace;
+    background: #ffffff;
+    border: 1px solid var(--border-light);
+    padding: 4px 9px;
+    border-radius: 6px;
     white-space: nowrap;
 }
 
@@ -1233,10 +1412,10 @@ main.wrapper {
     border-radius: 7px;
     padding: 7px 11px;
     font-size: 11.5px;
-    font-weight: 700;
+    font-weight: 800;
     cursor: pointer;
     white-space: nowrap;
-    box-shadow: 0 2px 6px rgba(229, 185, 76, 0.25);
+    box-shadow: 0 2px 6px rgba(234, 179, 8, 0.25);
 }
 
 .btn-edit-lanud:hover {
