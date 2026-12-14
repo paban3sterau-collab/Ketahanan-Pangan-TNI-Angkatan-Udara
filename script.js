@@ -18,6 +18,8 @@ const FIREBASE_DB_PATH = "ketahanan_pangan_tniau_v2";
 const LOCAL_STORAGE_KEY = "ketahanan_pangan_tniau_data_v2";
 
 const INSTANSI_UTAMA = "Markas Besar TNI Angkatan Udara";
+const RUNNING_TEXT_SLOGAN =
+    "Wujud Nyata Bakti TNI Angkatan Udara dalam Mendukung Swasembada Pangan Nasional dan Pengendalian Inflasi Daerah";
 
 const DATA_WILAYAH_LANUD = {
     "KODAU I": {
@@ -173,6 +175,7 @@ const SEKTOR_BER_EKOR = new Set(["Peternakan", "Perikanan"]);
 const SEKTOR_TANPA_EKOR = new Set(["Pertanian", "Perkebunan"]);
 
 const el = {
+    runningTextTrack: document.getElementById("running-text-track"),
     jamWib: document.getElementById("jam-wib"),
     jamWita: document.getElementById("jam-wita"),
     jamWit: document.getElementById("jam-wit"),
@@ -259,6 +262,21 @@ function removeHiddenBadges() {
         .forEach((node) => node.remove());
 }
 
+function escapeHtml(str) {
+    return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+function initRunningText() {
+    if (!el.runningTextTrack) return;
+    const safeText = escapeHtml(RUNNING_TEXT_SLOGAN);
+    const sep = `<span class="ticker-sep" aria-hidden="true">&#9670;</span>`;
+    el.runningTextTrack.innerHTML = Array.from({ length: 4 }, () => `<span>${safeText}</span>`).join(sep);
+}
+
 function formatClockForTimeZone(dateObj, timeZone) {
     return new Intl.DateTimeFormat("id-ID", {
         timeZone,
@@ -342,14 +360,6 @@ function makeLanudKey(kodau, lanud) {
 function formatNumber(val) {
     const num = parseNumber(val);
     return Number.isInteger(num) ? String(num) : num.toLocaleString("id-ID", { maximumFractionDigits: 2 });
-}
-
-function escapeHtml(str) {
-    return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
 }
 
 function buildInitialRecords() {
@@ -737,7 +747,7 @@ function resetForm() {
 
 function startEditLanud(kodau, lanud) {
     editingLanudKey = makeLanudKey(kodau, lanud);
-    if (el.judulForm) el.judulForm.textContent = `Edit Komoditas — ${lanud}`;
+    if (el.judulForm) el.judulForm.textContent = `Update Komoditas — ${lanud}`;
     if (el.btnSimpanForm) el.btnSimpanForm.textContent = "Simpan Perubahan Lanud";
     if (el.btnBatalEdit) el.btnBatalEdit.hidden = false;
 
@@ -746,6 +756,7 @@ function startEditLanud(kodau, lanud) {
     }
     if (el.btnToggleLebar) {
         el.btnToggleLebar.textContent = "Perlebar Tabel";
+        el.btnToggleLebar.setAttribute("aria-pressed", "false");
     }
 
     el.kodau.value = kodau;
@@ -823,7 +834,7 @@ function updateKPI(filteredRecords) {
         sumEkor += sanitizeEkorBySektor(rec.sektor, rec.ekor);
     });
 
-    if (el.kpiJumlah) el.kpiJumlah.textContent = `${groups.length} Lanud`;
+    if (el.kpiJumlah) el.kpiJumlah.textContent = `${filteredRecords.length} Data (${groups.length} Lanud)`;
     if (el.totalLuas) el.totalLuas.textContent = `${formatNumber(sumLuas)} M`;
     if (el.totalHasil) el.totalHasil.textContent = `${formatNumber(sumHasil)} Ton`;
     if (el.totalEkor) el.totalEkor.textContent = `${formatNumber(sumEkor)} Ekor`;
@@ -848,7 +859,7 @@ function renderTable(filteredRecords) {
     if (!groups.length) {
         el.outputTbody.innerHTML = `
             <tr>
-                <td colspan="10" style="text-align:center; padding:24px; color:#5b6d82;">
+                <td colspan="11" style="text-align:center; padding:24px; color:#5b6d82;">
                     Tidak ada data komoditas yang sesuai dengan filter atau kata kunci pencarian.
                 </td>
             </tr>
@@ -905,14 +916,23 @@ function renderTable(filteredRecords) {
                 })
                 .join("");
 
-            const tanggalItemHtml = grp.items
+            const masaTanamHtml = grp.items
                 .map((item) => {
                     const tanam = formatDateDMY(item.masaTanam);
-                    const panen = formatDateDMY(item.masaPanen);
-                    const labelTgl = tanam !== "-" || panen !== "-" ? `${tanam} → ${panen}` : formatDateDMY(grp.tanggal);
                     return `
                         <div class="aligned-row-slot date-slot">
-                            <span class="date-pill-val">${escapeHtml(labelTgl)}</span>
+                            <span class="date-pill-val">${escapeHtml(tanam)}</span>
+                        </div>
+                    `;
+                })
+                .join("");
+
+            const masaPanenHtml = grp.items
+                .map((item) => {
+                    const panen = formatDateDMY(item.masaPanen);
+                    return `
+                        <div class="aligned-row-slot date-slot">
+                            <span class="date-pill-val">${escapeHtml(panen)}</span>
                         </div>
                     `;
                 })
@@ -929,13 +949,14 @@ function renderTable(filteredRecords) {
                     </td>
                     <td class="td-aligned-stack"><div class="aligned-stack">${sektorHtml}</div></td>
                     <td class="td-aligned-stack"><div class="aligned-stack">${komoditasHtml}</div></td>
-                    <td class="td-aligned-stack"><div class="aligned-stack">${tanggalItemHtml}</div></td>
+                    <td class="td-aligned-stack"><div class="aligned-stack">${masaTanamHtml}</div></td>
+                    <td class="td-aligned-stack"><div class="aligned-stack">${masaPanenHtml}</div></td>
                     <td>
                         <div class="editable-pelapor" contenteditable="true" data-key="${escapeHtml(grp.key)}" title="Klik untuk edit Pelapor">${escapeHtml(grp.pelapor)}</div>
                     </td>
                     <td>${escapeHtml(grp.updateTerakhir)}</td>
                     <td class="col-aksi">
-                        <button type="button" class="btn-edit-lanud" data-kodau="${escapeHtml(grp.kodau)}" data-lanud="${escapeHtml(grp.lanud)}">Edit Lanud</button>
+                        <button type="button" class="btn-edit-lanud" data-kodau="${escapeHtml(grp.kodau)}" data-lanud="${escapeHtml(grp.lanud)}">Update Lanud</button>
                     </td>
                 </tr>
             `;
@@ -964,6 +985,7 @@ function bindEvents() {
             const expanded = el.layoutUtama.classList.toggle("is-expanded");
             el.layoutUtama.classList.toggle("table-expanded", expanded);
             el.btnToggleLebar.textContent = expanded ? "Tampilkan Form" : "Perlebar Tabel";
+            el.btnToggleLebar.setAttribute("aria-pressed", String(expanded));
         });
     }
 
@@ -1189,28 +1211,36 @@ function bindEvents() {
                 "Update Terakhir"
             ];
 
+            const dataRows = rows.map((r, idx) => [
+                idx + 1,
+                formatDateDMY(r.tanggal),
+                r.kodau,
+                r.lanud,
+                r.sektor,
+                r.komoditas,
+                formatDateDMY(r.masaTanam),
+                formatDateDMY(r.masaPanen),
+                parseNumber(r.luas),
+                parseNumber(r.hasil),
+                sanitizeEkorBySektor(r.sektor, r.ekor),
+                r.kondisi || "Sesuai",
+                r.keterangan || "",
+                r.pelapor || "",
+                r.updateTerakhir || ""
+            ]);
+
+            if (typeof XLSX !== "undefined") {
+                const wb = XLSX.utils.book_new();
+                const ws = XLSX.utils.aoa_to_sheet([headers, ...dataRows]);
+                XLSX.utils.book_append_sheet(wb, ws, "Ketahanan Pangan TNI AU");
+                XLSX.writeFile(wb, `Ketahanan_Pangan_TNI_AU_${getTodayDateWIB()}.xlsx`);
+                return;
+            }
+
             const csvLines = [
                 headers.map((h) => `"${h}"`).join(";"),
-                ...rows.map((r, idx) =>
-                    [
-                        idx + 1,
-                        formatDateDMY(r.tanggal),
-                        r.kodau,
-                        r.lanud,
-                        r.sektor,
-                        r.komoditas,
-                        formatDateDMY(r.masaTanam),
-                        formatDateDMY(r.masaPanen),
-                        formatNumber(r.luas),
-                        formatNumber(r.hasil),
-                        formatNumber(sanitizeEkorBySektor(r.sektor, r.ekor)),
-                        r.kondisi || "Sesuai",
-                        r.keterangan || "",
-                        r.pelapor || "",
-                        r.updateTerakhir || ""
-                    ]
-                        .map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`)
-                        .join(";")
+                ...dataRows.map((r) =>
+                    r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";")
                 )
             ];
 
@@ -1231,6 +1261,7 @@ function bindEvents() {
 
 document.addEventListener("DOMContentLoaded", () => {
     removeHiddenBadges();
+    initRunningText();
     updateClocks();
     setInterval(updateClocks, 1000);
     if (el.tanggal && !el.tanggal.value) {
