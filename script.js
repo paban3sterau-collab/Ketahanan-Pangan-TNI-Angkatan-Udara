@@ -265,6 +265,15 @@ function replaceLegacySloganInDom() {
     }
 }
 
+function lockTableInlineEditing() {
+    if (!el.outputTbody) return;
+    el.outputTbody.setAttribute("contenteditable", "false");
+    el.outputTbody.querySelectorAll("[contenteditable]").forEach((node) => {
+        node.removeAttribute("contenteditable");
+        node.setAttribute("contenteditable", "false");
+    });
+}
+
 function removeHiddenBadges() {
     document
         .querySelectorAll(
@@ -272,6 +281,7 @@ function removeHiddenBadges() {
         )
         .forEach((node) => node.remove());
     replaceLegacySloganInDom();
+    lockTableInlineEditing();
 }
 
 function escapeHtml(str) {
@@ -908,6 +918,7 @@ function renderTable(filteredRecords) {
                 </td>
             </tr>
         `;
+        lockTableInlineEditing();
         return;
     }
 
@@ -1006,6 +1017,8 @@ function renderTable(filteredRecords) {
             `;
         })
         .join("");
+
+    lockTableInlineEditing();
 }
 
 function renderAll() {
@@ -1167,6 +1180,10 @@ function bindEvents() {
             const btn = e.target.closest(".btn-edit-lanud");
             if (!btn) return;
             startEditLanud(btn.dataset.kodau, btn.dataset.lanud);
+        });
+
+        el.outputTbody.addEventListener("beforeinput", (e) => {
+            e.preventDefault();
         });
     }
 
