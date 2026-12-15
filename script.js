@@ -4,7 +4,7 @@
 - ============================================================================ */
 
 const WORKER_API_URL = "https://ketahananpangantniangkatanudara.paban3sterau.workers.dev";
-const REMOTE_POLL_INTERVAL_MS = 15000;
+const REMOTE_POLL_INTERVAL_MS = 4000;
 
 const FIREBASE_CONFIG = {
     // apiKey: "YOUR_API_KEY",
@@ -731,11 +731,12 @@ function applyRemoteState(remoteRecords, remoteCleared, { isManual = false } = {
 }
 
 async function syncFromWorker({ isManual = false } = {}) {
-    if (!WORKER_API_URL || isSaving || isSyncing) return { ok: false };
-    isSyncing = true;
+    if (!WORKER_API_URL || isSaving) return { ok: false };
+    if (isSyncing && !isManual) return { ok: false };
 
+    isSyncing = true;
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 7000);
+    const timeoutId = setTimeout(() => controller.abort(), 4500);
 
     try {
         const res = await fetch(`${WORKER_API_URL}?t=${Date.now()}`, {
@@ -827,7 +828,7 @@ function startMultiUserPolling() {
     document.addEventListener("visibilitychange", () => {
         if (!document.hidden && !isSaving) {
             updateClocks();
-            syncFromWorker({ isManual: false });
+            syncFromWorker({ isManual: true });
         }
     });
 }
@@ -835,8 +836,11 @@ function startMultiUserPolling() {
 async function persistRecords(patchPayload = null) {
     stateRecords = sanitizeRecordsList(stateRecords);
     const activeCount = stateRecords.filter((r) => !isRecordDeleted(r)).length;
-    isClearedAll = stateRecords.length === 0 || activeCount === 0;
-    lastKnownRevision = computeDatasetSignature(stateRecords, isClearedAll);
+    const nextCleared = stateRecords.length === 0 || activeCount === 0;
+    const nextSig = computeDatasetSignature(stateRecords, nextCleared);
+
+    isClearedAll = nextCleared;
+    lastKnownRevision = nextSig;
     saveLocal();
 
     if (dbRef) {
@@ -845,7 +849,7 @@ async function persistRecords(patchPayload = null) {
     if (!WORKER_API_URL) return { ok: true, localOnly: true };
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 8000);
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
 
     try {
         const isLanudPatch = Boolean(
@@ -876,11 +880,17 @@ async function persistRecords(patchPayload = null) {
         }
 
         if (Array.isArray(data?.records) && !isSaving) {
-            isClearedAll = Boolean(data?.clearedAll);
-            stateRecords = sanitizeRecordsList(data.records);
-            lastKnownRevision = computeDatasetSignature(stateRecords, isClearedAll);
-            saveLocal();
-            renderAll();
+            const respCleared = Boolean(data?.clearedAll);
+            const respRecords = sanitizeRecordsList(data.records);
+            const respSig = computeDatasetSignature(respRecords, respCleared);
+
+            if (respSig !== lastKnownRevision) {
+                isClearedAll = respCleared;
+                stateRecords = respRecords;
+                lastKnownRevision = respSig;
+                saveLocal();
+                renderAll();
+            }
         }
 
         return { ok: true, data };
