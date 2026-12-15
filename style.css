@@ -275,7 +275,6 @@ select:focus-visible {
     flex-shrink: 0;
 }
 
-/* Kedua cincin logo berukuran identik persis */
 .emblem-ring,
 .emblem-ring-primary,
 .emblem-ring-sterau {
@@ -291,7 +290,6 @@ select:focus-visible {
     flex-shrink: 0;
 }
 
-/* Kedua wadah dalam logo berukuran dan ber-padding identik persis */
 .emblem-frame,
 .emblem-frame-sterau {
     width: 100%;
