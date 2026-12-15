@@ -1,6 +1,6 @@
 /* ============================================================================
 - DASHBOARD KETAHANAN PANGAN TNI ANGKATAN UDARA — MARKAS BESAR TNI ANGKATAN UDARA
-- File: script.js (Logo Seragam, Anti-Pecah, & 1 Nomor Lanud + Cabang Komoditas)
+- File: script.js (Logo Seragam Anti-Pecah & Tabel Terpisah Per Lanud)
 - ============================================================================ */
 
 const WORKER_API_URL = "https://ketahananpangantniangkatanudara.paban3sterau.workers.dev";
@@ -180,8 +180,6 @@ const PHRASES_TO_REMOVE = [
     "Setiap Lanud memegang 1 nomor urut utama dengan cabang komoditas yang mengiringi di sisinya agar nomor tidak mencar"
 ];
 
-const WORDS_TO_STRIP = [];
-
 const el = {
     runningTextWrap: document.getElementById("running-text-wrap"),
     runningTextTrack: document.getElementById("running-text-track"),
@@ -194,6 +192,8 @@ const el = {
     tanggalOperasiHeader: document.getElementById("tanggal-operasi-header"),
     btnUpdateWaktu: document.getElementById("btn-update-waktu"),
     layoutUtama: document.getElementById("layout-utama"),
+    btnExpandAll: document.getElementById("btn-expand-all"),
+    btnCollapseAll: document.getElementById("btn-collapse-all"),
     btnToggleLebar: document.getElementById("btn-toggle-lebar"),
     judulForm: document.getElementById("judul-form"),
     form: document.getElementById("form-pangan"),
@@ -213,7 +213,7 @@ const el = {
     totalLuas: document.getElementById("total-luas"),
     totalHasil: document.getElementById("total-hasil"),
     totalEkor: document.getElementById("total-ekor"),
-    outputTbody: document.getElementById("output-tbody"),
+    lanudTablesContainer: document.getElementById("lanud-tables-container"),
     btnDownloadExcel: document.getElementById("btn-download-excel")
 };
 
@@ -223,10 +223,11 @@ let editingLanudKey = null;
 let recentHighlightKey = null;
 let isSaving = false;
 let isRunningTextInitialized = false;
+const collapsedLanudKeys = new Set();
 const processedLogoUrls = new Map();
 
 /* ============================================================================
-- PENYERAGAMAN BACKGROUND LOGO & ANTI-PECAH (CANVAS FEATHERED WHITE MATTE)
+- PENYERAGAMAN BACKGROUND LOGO & ANTI-PECAH
 - ============================================================================ */
 function processLogoForUniformBackground(img) {
     if (!img || img.dataset.logoProcessed === "1") return;
@@ -248,7 +249,7 @@ function processLogoForUniformBackground(img) {
     try {
         const w = img.naturalWidth;
         const h = img.naturalHeight;
-        const targetSize = Math.max(256, Math.min(1024, Math.max(w, h)));
+        const targetSize = Math.max(256, Math.min(512, Math.max(w, h)));
 
         const canvas = document.createElement("canvas");
         canvas.width = targetSize;
@@ -384,6 +385,15 @@ function escapeHtml(str) {
         .replace(/'/g, "&#39;");
 }
 
+function getSektorClass(sektor) {
+    const s = String(sektor || "").toLowerCase().trim();
+    if (s.includes("pertanian")) return "sektor-pertanian";
+    if (s.includes("perkebunan")) return "sektor-perkebunan";
+    if (s.includes("peternakan")) return "sektor-peternakan";
+    if (s.includes("perikanan")) return "sektor-perikanan";
+    return "";
+}
+
 function stripKetahananPanganText(input) {
     let out = String(input ?? "");
     if (out.includes(LEGACY_SLOGAN_TEXT)) {
@@ -393,10 +403,6 @@ function stripKetahananPanganText(input) {
         if (out.includes(phrase)) {
             out = out.split(phrase).join("");
         }
-    });
-    WORDS_TO_STRIP.forEach((word) => {
-        const re = new RegExp(`\\b${word.replace(/\s+/g, "\\s+")}\\b`, "gi");
-        out = out.replace(re, "");
     });
     return out
         .replace(/\s*[•·|]\s*(?=[•·|]|$)/g, " ")
@@ -425,21 +431,12 @@ function cleanDomTextsOnce() {
     });
 }
 
-function lockTableInlineEditing() {
-    if (!el.outputTbody) return;
-    el.outputTbody.setAttribute("contenteditable", "false");
-    el.outputTbody.querySelectorAll("[contenteditable]").forEach((node) => {
+function lockTablesReadOnly() {
+    if (!el.lanudTablesContainer) return;
+    el.lanudTablesContainer.setAttribute("contenteditable", "false");
+    el.lanudTablesContainer.querySelectorAll("[contenteditable]").forEach((node) => {
         node.removeAttribute("contenteditable");
     });
-}
-
-function removeHiddenBadgesOnce() {
-    document
-        .querySelectorAll(
-            "#kv-status-badge, .kv-badge, .badge-kv-worker, [data-kv-worker], [id*='kv-worker'], [class*='kv-worker'], .badge-sterau-highlight"
-        )
-        .forEach((node) => node.remove());
-    cleanDomTextsOnce();
 }
 
 function initRunningText() {
@@ -1017,7 +1014,9 @@ function loadLanudIntoForm(kodau, lanud, { isEditMode = false, scrollToForm = fa
     renderBulkItems(sourceItems);
 
     if (isEditMode) {
-        editingLanudKey = makeLanudKey(kodau, lanud);
+        const key = makeLanudKey(kodau, lanud);
+        editingLanudKey = key;
+        collapsedLanudKeys.delete(key);
         if (el.btnBatalEdit) el.btnBatalEdit.hidden = false;
         if (el.judulForm) el.judulForm.textContent = `Update Komoditas: ${lanud}`;
     } else {
@@ -1103,7 +1102,7 @@ function updateAktivitasBar() {
         .sort((a, b) => Number(b.updatedAtMs) - Number(a.updatedAtMs));
 
     if (!updatedOnly.length) {
-        el.aktivitasTerbaru.textContent = "Rekapitulasi data komoditas per satuan / Lanud.";
+        el.aktivitasTerbaru.textContent = "Rekapitulasi data komoditas dalam tabel terpisah per satuan / Lanud.";
         return;
     }
 
@@ -1126,13 +1125,22 @@ function groupRecordsByLanud(records) {
                 pelapor: rec.pelapor,
                 updateTerakhir: rec.updateTerakhir,
                 isUpdated: Boolean(rec.isUpdated),
+                totalLuas: 0,
+                totalHasil: 0,
+                totalEkor: 0,
                 items: []
             };
             indexByKey.set(key, groups.length);
             groups.push(grp);
         }
         const grp = groups[indexByKey.get(key)];
+        const sektor = rec.sektor || "Pertanian";
+        const ekorClean = sanitizeEkorBySektor(sektor, rec.ekor);
+
         grp.items.push(rec);
+        grp.totalLuas += parseNumber(rec.luas);
+        grp.totalHasil += parseNumber(rec.hasil);
+        grp.totalEkor += ekorClean;
         if (rec.tanggal) grp.tanggal = rec.tanggal;
         if (rec.pelapor) grp.pelapor = rec.pelapor;
         if (rec.updateTerakhir) grp.updateTerakhir = rec.updateTerakhir;
@@ -1142,124 +1150,151 @@ function groupRecordsByLanud(records) {
     return groups;
 }
 
-function renderTable(records) {
-    if (!el.outputTbody) return;
+function renderSeparateLanudTables(records) {
+    if (!el.lanudTablesContainer) return;
     const groups = groupRecordsByLanud(records);
 
     if (!groups.length) {
-        el.outputTbody.innerHTML = `
-            <tbody class="lanud-tree-group">
-                <tr class="lanud-branch-row">
-                    <td colspan="11" style="text-align:center; padding:20px; color:#64748b;">
-                        Tidak ada data komoditas yang sesuai dengan filter saat ini.
-                    </td>
-                </tr>
-            </tbody>
+        el.lanudTablesContainer.innerHTML = `
+            <div class="empty-state-box">
+                Tidak ada data komoditas atau satuan Lanud yang sesuai dengan filter saat ini.
+            </div>
         `;
         return;
     }
 
     const htmlChunks = groups.map((grp, groupIdx) => {
         const mainNo = groupIdx + 1;
-        const rowspan = grp.items.length;
+        const itemCount = grp.items.length;
         const isEditing = editingLanudKey === grp.key;
         const isRecent = recentHighlightKey === grp.key;
-        const rowClassExtra = isEditing ? "row-editing" : (isRecent ? "row-recent" : "");
+        const isCollapsed = collapsedLanudKeys.has(grp.key);
 
-        const branchRows = grp.items.map((item, itemIdx) => {
-            const isFirst = itemIdx === 0;
+        const cardStateClass = isEditing
+            ? "is-editing"
+            : (isRecent ? "is-recent" : "");
+
+        const rowsHtml = grp.items.map((item, itemIdx) => {
             const isLast = itemIdx === grp.items.length - 1;
             const glyph = isLast ? "└─" : "├─";
             const sektor = item.sektor || "Pertanian";
-            const luasStr = `${escapeHtml(formatNumber(item.luas))} M`;
-            const hasilStr = `${escapeHtml(formatNumber(item.hasil))} Ton`;
+            const sektorClass = getSektorClass(sektor);
             const ekorNum = sanitizeEkorBySektor(sektor, item.ekor);
-            const ekorChip = isSektorEkor(sektor)
-                ? `<span class="metric-chip">Populasi: <strong>${escapeHtml(formatNumber(ekorNum))} Ekor</strong></span>`
-                : "";
+            const ekorText = isSektorEkor(sektor)
+                ? `${escapeHtml(formatNumber(ekorNum))} Ekor`
+                : "-";
             const isSesuai = item.kondisi !== "Tidak Sesuai";
-            const kondisiChipClass = isSesuai ? "chip-status-ok" : "chip-status-alert";
-            const ketChip = item.keterangan
-                ? `<span class="metric-chip">Ket: ${escapeHtml(item.keterangan)}</span>`
-                : "";
+            const kondisiClass = isSesuai ? "is-ok" : "is-alert";
 
-            const anchorCells = isFirst
-                ? `
-                    <td class="lanud-anchor-cell" rowspan="${rowspan}">
-                        <span class="lanud-main-no">${mainNo}</span>
+            return `
+                <tr>
+                    <td>
+                        <div class="branch-connector-wrap">
+                            <span class="branch-tree-glyph" aria-hidden="true">${glyph}</span>
+                            <span class="komoditas-num">${itemIdx + 1}</span>
+                        </div>
                     </td>
-                    <td class="lanud-anchor-cell" rowspan="${rowspan}">
-                        <span class="date-pill-val">${escapeHtml(formatDateDMY(grp.tanggal))}</span>
-                    </td>
-                    <td class="lanud-anchor-cell" rowspan="${rowspan}">
-                        <span class="kodau-pill">${escapeHtml(grp.kodau)}</span>
-                    </td>
-                    <td class="lanud-anchor-cell" rowspan="${rowspan}">
-                        <span class="lanud-title">${escapeHtml(grp.lanud)}</span>
-                        <span class="lanud-komoditas-count">${rowspan} Komoditas</span>
-                    </td>
-                `
-                : "";
+                    <td><span class="sektor-badge ${sektorClass}">${escapeHtml(sektor)}</span></td>
+                    <td><span class="komoditas-name">${escapeHtml(item.komoditas || "-")}</span></td>
+                    <td><span class="date-pill-val">${escapeHtml(formatDateDMY(item.masaTanam))}</span></td>
+                    <td><span class="date-pill-val">${escapeHtml(formatDateDMY(item.masaPanen))}</span></td>
+                    <td><span class="num-val">${escapeHtml(formatNumber(item.luas))} M</span></td>
+                    <td><span class="num-val">${escapeHtml(formatNumber(item.hasil))} Ton</span></td>
+                    <td><span class="num-val">${ekorText}</span></td>
+                    <td><span class="status-pill ${kondisiClass}">${escapeHtml(item.kondisi || "Sesuai")}</span></td>
+                    <td>${escapeHtml(item.keterangan || "-")}</td>
+                </tr>
+            `;
+        }).join("");
 
-            const tailCells = isFirst
-                ? `
-                    <td class="lanud-anchor-cell" rowspan="${rowspan}">
-                        <span class="pelapor-teks-saja">${escapeHtml(grp.pelapor || "-")}</span>
-                    </td>
-                    <td class="lanud-anchor-cell" rowspan="${rowspan}">
-                        <span class="pelapor-teks-saja">${escapeHtml(grp.updateTerakhir || "-")}</span>
-                    </td>
-                    <td class="lanud-anchor-cell col-aksi" rowspan="${rowspan}">
+        return `
+            <article class="lanud-card-block ${cardStateClass}" data-lanud-key="${escapeHtml(grp.key)}">
+                <div class="lanud-card-header">
+                    <div class="lanud-card-identity">
+                        <span class="lanud-main-no" title="Nomor Urut Lanud">${mainNo}</span>
+                        <div class="lanud-heading-group">
+                            <div class="lanud-title-line">
+                                <span class="lanud-title">${escapeHtml(grp.lanud)}</span>
+                                <span class="kodau-pill">${escapeHtml(grp.kodau)}</span>
+                                <span class="lanud-komoditas-count">${itemCount} Komoditas</span>
+                            </div>
+                            <div class="lanud-meta-line">
+                                <span>Tgl: <strong>${escapeHtml(formatDateDMY(grp.tanggal))}</strong></span>
+                                <span>&bull;</span>
+                                <span>Pelapor: <strong>${escapeHtml(grp.pelapor || "-")}</strong></span>
+                                <span>&bull;</span>
+                                <span>Update: ${escapeHtml(grp.updateTerakhir || "-")}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lanud-card-actions">
+                        <button
+                            type="button"
+                            class="btn-toggle-card"
+                            data-key="${escapeHtml(grp.key)}"
+                            aria-expanded="${String(!isCollapsed)}"
+                        >${isCollapsed ? "Buka Tabel" : "Lipat Tabel"}</button>
                         <button
                             type="button"
                             class="btn-edit-lanud"
                             data-kodau="${escapeHtml(grp.kodau)}"
                             data-lanud="${escapeHtml(grp.lanud)}"
                         >Update Lanud</button>
-                    </td>
-                `
-                : "";
-
-            return `
-                <tr class="lanud-branch-row ${rowClassExtra}">
-                    ${anchorCells}
-                    <td>
-                        <div class="branch-connector-wrap">
-                            <span class="branch-tree-glyph" aria-hidden="true">${glyph}</span>
-                            <span class="sektor-badge-row">${escapeHtml(sektor)}</span>
+                    </div>
+                </div>
+                <div class="lanud-card-body ${isCollapsed ? "is-collapsed" : ""}">
+                    <div class="lanud-table-scroll">
+                        <table class="lanud-separate-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 72px;">Cabang</th>
+                                    <th style="width: 120px;">Sektor</th>
+                                    <th>Komoditas</th>
+                                    <th style="width: 112px;">Masa Tanam</th>
+                                    <th style="width: 112px;">Masa Panen</th>
+                                    <th style="width: 105px;">Luas Lahan</th>
+                                    <th style="width: 110px;">Hasil Panen</th>
+                                    <th style="width: 110px;">Populasi</th>
+                                    <th style="width: 115px;">Kondisi</th>
+                                    <th>Keterangan</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${rowsHtml}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="lanud-card-footer">
+                        <span>Satuan: <strong>${escapeHtml(grp.lanud)}</strong></span>
+                        <div class="lanud-subtotal-strip">
+                            <span>Luas: <strong>${escapeHtml(formatNumber(grp.totalLuas))} M</strong></span>
+                            <span>|</span>
+                            <span>Hasil: <strong>${escapeHtml(formatNumber(grp.totalHasil))} Ton</strong></span>
+                            <span>|</span>
+                            <span>Populasi: <strong>${escapeHtml(formatNumber(grp.totalEkor))} Ekor</strong></span>
                         </div>
-                    </td>
-                    <td>
-                        <div class="branch-komoditas-card">
-                            <div class="komoditas-head-row">
-                                <div class="komoditas-name-wrap">
-                                    <span class="komoditas-num">${itemIdx + 1}</span>
-                                    <span class="komoditas-name">${escapeHtml(item.komoditas || "-")}</span>
-                                </div>
-                                <span class="komoditas-sektor-pill">${escapeHtml(sektor)}</span>
-                            </div>
-                            <div class="komoditas-metrics-row">
-                                <span class="metric-chip">Luas: <strong>${luasStr}</strong></span>
-                                <span class="metric-chip">Hasil: <strong>${hasilStr}</strong></span>
-                                ${ekorChip}
-                                <span class="metric-chip ${kondisiChipClass}">Kondisi: ${escapeHtml(item.kondisi || "Sesuai")}</span>
-                                ${ketChip}
-                            </div>
-                        </div>
-                    </td>
-                    <td><span class="date-pill-val">${escapeHtml(formatDateDMY(item.masaTanam))}</span></td>
-                    <td><span class="date-pill-val">${escapeHtml(formatDateDMY(item.masaPanen))}</span></td>
-                    ${tailCells}
-                </tr>
-            `;
-        }).join("");
-
-        return `<tbody class="lanud-tree-group">${branchRows}</tbody>`;
+                    </div>
+                </div>
+            </article>
+        `;
     });
 
-    el.outputTbody.innerHTML = htmlChunks.join("");
+    el.lanudTablesContainer.innerHTML = htmlChunks.join("");
 
-    el.outputTbody.querySelectorAll(".btn-edit-lanud").forEach((btn) => {
+    el.lanudTablesContainer.querySelectorAll(".btn-toggle-card").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const key = btn.getAttribute("data-key") || "";
+            if (!key) return;
+            if (collapsedLanudKeys.has(key)) {
+                collapsedLanudKeys.delete(key);
+            } else {
+                collapsedLanudKeys.add(key);
+            }
+            renderAll();
+        });
+    });
+
+    el.lanudTablesContainer.querySelectorAll(".btn-edit-lanud").forEach((btn) => {
         btn.addEventListener("click", () => {
             const k = btn.getAttribute("data-kodau") || "";
             const l = btn.getAttribute("data-lanud") || "";
@@ -1267,15 +1302,15 @@ function renderTable(records) {
         });
     });
 
-    lockTableInlineEditing();
-    removeHiddenBadgesOnce();
+    lockTablesReadOnly();
+    cleanDomTextsOnce();
 }
 
 function renderAll() {
     const filtered = getFilteredRecords();
     updateKpiSummary(filtered);
     updateAktivitasBar();
-    renderTable(filtered);
+    renderSeparateLanudTables(filtered);
 }
 
 function exportToExcel(records) {
@@ -1316,11 +1351,22 @@ function bindEvents() {
         updateClocks();
     });
 
+    el.btnExpandAll?.addEventListener("click", () => {
+        collapsedLanudKeys.clear();
+        renderAll();
+    });
+
+    el.btnCollapseAll?.addEventListener("click", () => {
+        const groups = groupRecordsByLanud(getFilteredRecords());
+        groups.forEach((g) => collapsedLanudKeys.add(g.key));
+        renderAll();
+    });
+
     el.btnToggleLebar?.addEventListener("click", () => {
         if (!el.layoutUtama) return;
         const expanded = el.layoutUtama.classList.toggle("is-expanded");
         el.btnToggleLebar.setAttribute("aria-pressed", String(expanded));
-        el.btnToggleLebar.textContent = expanded ? "Tampilkan Form" : "Perlebar Tabel";
+        el.btnToggleLebar.textContent = expanded ? "Tampilkan Form" : "Perlebar Area";
     });
 
     el.kodau?.addEventListener("change", () => {
@@ -1450,6 +1496,7 @@ function bindEvents() {
                 .concat(newLanudRecords);
 
             recentHighlightKey = targetKey;
+            collapsedLanudKeys.delete(targetKey);
             renderAll();
 
             const syncResult = await persistRecords({
@@ -1497,7 +1544,6 @@ document.addEventListener("DOMContentLoaded", () => {
     setInterval(updateClocks, 1000);
     initUniformLogos();
     initRunningText();
-    removeHiddenBadgesOnce();
     bindEvents();
     initStorage();
 });
