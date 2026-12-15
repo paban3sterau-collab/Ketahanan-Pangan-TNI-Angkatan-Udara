@@ -1,6 +1,6 @@
 /* ============================================================================
 - DASHBOARD KETAHANAN PANGAN TNI ANGKATAN UDARA — MARKAS BESAR TNI ANGKATAN UDARA
-- File: script.js (Logo Seragam Anti-Pecah & Tabel Bergaris Terpisah Per Lanud)
+- File: script.js (Logo Seragam Anti-Pecah, Tabel Bergaris Terpisah & Kolom Hapus)
 - ============================================================================ */
 
 const WORKER_API_URL = "https://ketahananpangantniangkatanudara.paban3sterau.workers.dev";
@@ -364,10 +364,11 @@ function sanitizeEkorBySektor(sektor, ekorVal) {
 
 function sanitizeRecordsList(records) {
     if (!Array.isArray(records)) return [];
-    return records.map((rec) => {
+    return records.map((rec, idx) => {
         const sektor = String(rec.sektor || "Pertanian").trim();
         return {
             ...rec,
+            id: rec.id || `rec_${Date.now()}_${idx}`,
             sektor,
             luas: parseNumber(rec.luas),
             hasil: parseNumber(rec.hasil),
@@ -1045,6 +1046,47 @@ function resetFormState() {
     renderAll();
 }
 
+async function handleDeleteRecordRow(recordId) {
+    if (!recordId || isSaving) return;
+    const targetRec = stateRecords.find((r) => String(r.id) === String(recordId));
+    if (!targetRec) return;
+
+    const labelKomoditas = targetRec.komoditas || "komoditas ini";
+    const confirmed = confirm(`Hapus baris "${labelKomoditas}" pada ${targetRec.lanud}?`);
+    if (!confirmed) return;
+
+    isSaving = true;
+    const targetKey = makeLanudKey(targetRec.kodau, targetRec.lanud);
+
+    try {
+        stateRecords = stateRecords.filter((r) => String(r.id) !== String(recordId));
+        const remainingForLanud = stateRecords.filter((r) => makeLanudKey(r.kodau, r.lanud) === targetKey);
+
+        recentHighlightKey = remainingForLanud.length ? targetKey : null;
+        if (editingLanudKey === targetKey) {
+            if (remainingForLanud.length) {
+                renderBulkItems(remainingForLanud);
+            } else {
+                resetFormState();
+            }
+        }
+
+        renderAll();
+
+        const syncResult = await persistRecords({
+            kodau: targetRec.kodau,
+            lanud: targetRec.lanud,
+            lanudRecords: remainingForLanud
+        });
+
+        if (!syncResult?.ok) {
+            alert("Baris terhapus di perangkat ini, namun gagal tersinkronkan ke server Worker.");
+        }
+    } finally {
+        isSaving = false;
+    }
+}
+
 function getFilteredRecords() {
     const kodauFilter = el.filterKodau?.value || "ALL";
     const lanudFilter = el.filterLanud?.value || "ALL";
@@ -1203,6 +1245,15 @@ function renderSeparateLanudTables(records) {
                     <td><span class="num-val">${ekorText}</span></td>
                     <td><span class="status-pill ${kondisiClass}">${escapeHtml(item.kondisi || "Sesuai")}</span></td>
                     <td>${escapeHtml(item.keterangan || "-")}</td>
+                    <td class="td-hapus">
+                        <button
+                            type="button"
+                            class="btn-hapus-row-table"
+                            data-id="${escapeHtml(item.id)}"
+                            title="Hapus komoditas ${escapeHtml(item.komoditas || "")}"
+                            aria-label="Hapus komoditas ${escapeHtml(item.komoditas || "")}"
+                        >Hapus</button>
+                    </td>
                 </tr>
             `;
         }).join("");
@@ -1257,6 +1308,7 @@ function renderSeparateLanudTables(records) {
                                     <th style="width: 110px;">Populasi</th>
                                     <th style="width: 115px;">Kondisi</th>
                                     <th>Keterangan</th>
+                                    <th class="th-hapus" style="width: 88px;">Hapus</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -1299,6 +1351,13 @@ function renderSeparateLanudTables(records) {
             const k = btn.getAttribute("data-kodau") || "";
             const l = btn.getAttribute("data-lanud") || "";
             loadLanudIntoForm(k, l, { isEditMode: true, scrollToForm: true });
+        });
+    });
+
+    el.lanudTablesContainer.querySelectorAll(".btn-hapus-row-table").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const recordId = btn.getAttribute("data-id") || "";
+            handleDeleteRecordRow(recordId);
         });
     });
 
