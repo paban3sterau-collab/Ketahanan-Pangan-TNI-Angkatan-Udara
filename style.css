@@ -1,17 +1,17 @@
 /* ============================================================================
 - DASHBOARD KETAHANAN PANGAN TNI ANGKATAN UDARA — MARKAS BESAR TNI ANGKATAN UDARA
-- File: style.css (Estetik, Logo Seragam Anti-Pecah, & Tabel Terpisah Per Lanud)
+- File: style.css (Estetik, Logo Seragam Anti-Pecah, & Tabel Bergaris Terpisah)
 - ============================================================================ */
 
 :root {
-    --bg-canvas: #e6ecf5;
+    --bg-canvas: #e4ebf4;
     --bg-panel: #ffffff;
     --bg-soft: #f8fafc;
     --bg-subtle-tint: #f1f5f9;
     --navy-950: #030d1a;
     --navy-900: #091b33;
     --navy-800: #112d4e;
-    --navy-700: #1a3f6b;
+    --navy-700: #1b426e;
     --slate-700: #334155;
     --slate-600: #475569;
     --slate-200: #e2e8f0;
@@ -21,38 +21,42 @@
     --gold-300: #f6d875;
     --gold-100: #fef9e7;
 
+    --grid-line: #cbd5e1;
+    --grid-line-strong: #112d4e;
+    --grid-separator-gold: #d4a017;
+
     --accent-ok: #166534;
     --accent-ok-bg: #f0fdf4;
-    --accent-ok-border: #bbf7d0;
+    --accent-ok-border: #86efac;
     --accent-warn: #991b1b;
     --accent-warn-bg: #fef2f2;
-    --accent-warn-border: #fecaca;
+    --accent-warn-border: #fca5a5;
 
     --sektor-tani: #15803d;
     --sektor-tani-bg: #f0fdf4;
-    --sektor-tani-bd: #bbf7d0;
+    --sektor-tani-bd: #86efac;
 
     --sektor-kebun: #b45309;
     --sektor-kebun-bg: #fffbeb;
-    --sektor-kebun-bd: #fde68a;
+    --sektor-kebun-bd: #fcd34d;
 
     --sektor-ternak: #c2410c;
     --sektor-ternak-bg: #fff7ed;
-    --sektor-ternak-bd: #fed7aa;
+    --sektor-ternak-bd: #fdba74;
 
     --sektor-ikan: #0369a1;
     --sektor-ikan-bg: #f0f9ff;
-    --sektor-ikan-bd: #bae6fd;
+    --sektor-ikan-bd: #7dd3fc;
 
     --logo-bg: #ffffff;
     --logo-border: #e5b82b;
 
     --text-main: #0f172a;
     --text-muted: #64748b;
-    --border-light: #e2e8f0;
-    --border-subtle: #edf2f7;
-    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
-    --shadow-card: 0 10px 26px -10px rgba(9, 27, 51, 0.1), 0 2px 6px rgba(15, 23, 42, 0.04);
+    --border-light: #cbd5e1;
+    --border-subtle: #e2e8f0;
+    --shadow-sm: 0 2px 6px rgba(9, 27, 51, 0.05);
+    --shadow-card: 0 12px 28px -12px rgba(9, 27, 51, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04);
 }
 
 *,
@@ -71,8 +75,8 @@ body.tniau-dashboard {
     min-height: 100dvh;
     font-family: "Plus Jakarta Sans", "Segoe UI", Roboto, Arial, sans-serif;
     background:
-        radial-gradient(circle at 12% 0%, rgba(17, 45, 78, 0.06), transparent 42%),
-        radial-gradient(circle at 90% 8%, rgba(212, 160, 23, 0.07), transparent 36%),
+        radial-gradient(circle at 12% 0%, rgba(17, 45, 78, 0.07), transparent 44%),
+        radial-gradient(circle at 90% 8%, rgba(212, 160, 23, 0.08), transparent 38%),
         var(--bg-canvas);
     color: var(--text-main);
     line-height: 1.5;
@@ -138,7 +142,7 @@ select:focus-visible {
 .au-topbar {
     background: var(--navy-950);
     color: #e2e8f0;
-    border-bottom: 1px solid rgba(212, 160, 23, 0.32);
+    border-bottom: 1px solid rgba(212, 160, 23, 0.35);
     font-size: 12px;
 }
 
@@ -208,7 +212,7 @@ select:focus-visible {
 
 .jam-chip {
     background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     padding: 3px 9px;
     border-radius: 6px;
     font-size: 11.5px;
@@ -216,21 +220,21 @@ select:focus-visible {
 }
 
 .btn-sync-top {
-    background: var(--gold-400);
+    background: linear-gradient(180deg, var(--gold-300), var(--gold-400));
     color: var(--navy-950);
-    border: none;
+    border: 1px solid rgba(254, 240, 138, 0.55);
     border-radius: 7px;
     padding: 7px 13px;
     min-height: 34px;
     font-size: 11.5px;
-    font-weight: 700;
+    font-weight: 800;
     cursor: pointer;
-    transition: background-color 0.15s ease, transform 0.12s ease;
+    transition: filter 0.15s ease, transform 0.12s ease;
     white-space: nowrap;
 }
 
 .btn-sync-top:hover {
-    background: var(--gold-300);
+    filter: brightness(1.06);
 }
 
 .btn-sync-top:active {
@@ -240,12 +244,12 @@ select:focus-visible {
 /* HEADER UTAMA */
 .au-header {
     background:
-        radial-gradient(circle at 86% 16%, rgba(229, 184, 43, 0.16), transparent 38%),
+        radial-gradient(circle at 86% 16%, rgba(229, 184, 43, 0.18), transparent 40%),
         linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 52%, var(--navy-800) 100%);
     color: #ffffff;
     padding: 22px 0;
     border-bottom: 2px solid var(--gold-500);
-    box-shadow: 0 12px 28px -12px rgba(3, 13, 26, 0.58);
+    box-shadow: 0 12px 28px -12px rgba(3, 13, 26, 0.6);
 }
 
 .header-flex {
@@ -329,7 +333,7 @@ select:focus-visible {
 .tag-mabes {
     background: rgba(246, 216, 117, 0.16);
     color: var(--gold-300);
-    border: 1px solid rgba(246, 216, 117, 0.42);
+    border: 1px solid rgba(246, 216, 117, 0.44);
     padding: 3px 11px;
     border-radius: 999px;
     font-size: 10.5px;
@@ -338,8 +342,8 @@ select:focus-visible {
 }
 
 .tag-sterau-pill {
-    background: rgba(255, 255, 255, 0.09);
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
     color: #f8fafc;
     padding: 3px 11px;
     border-radius: 999px;
@@ -378,7 +382,7 @@ select:focus-visible {
     align-items: center;
     gap: 8px;
     background: rgba(3, 13, 26, 0.72);
-    border: 1px solid rgba(246, 216, 117, 0.28);
+    border: 1px solid rgba(246, 216, 117, 0.32);
     color: #f8fafc;
     padding: 5px 13px 5px 6px;
     border-radius: 999px;
@@ -397,7 +401,7 @@ select:focus-visible {
 /* NAVIGASI */
 .au-nav {
     background: var(--navy-900);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     position: sticky;
     top: 0;
     z-index: 30;
@@ -438,7 +442,7 @@ select:focus-visible {
 }
 
 .nav-list a:hover {
-    background: rgba(246, 216, 117, 0.12);
+    background: rgba(246, 216, 117, 0.14);
     color: var(--gold-300);
 }
 
@@ -447,6 +451,7 @@ select:focus-visible {
     background: var(--navy-950);
     padding: 6px 0;
     overflow: hidden;
+    border-bottom: 1px solid rgba(212, 160, 23, 0.18);
 }
 
 .ticker-inner {
@@ -480,7 +485,7 @@ main.wrapper {
 .visual-showcase {
     background: var(--bg-panel);
     border: 1px solid var(--border-light);
-    border-top: 3px solid var(--navy-800);
+    border-top: 3.5px solid var(--navy-800);
     border-radius: 14px;
     padding: 18px 20px;
     box-shadow: var(--shadow-card);
@@ -527,7 +532,7 @@ main.wrapper {
     display: flex;
     align-items: center;
     gap: 14px;
-    background: var(--bg-soft);
+    background: linear-gradient(180deg, #ffffff 0%, var(--bg-soft) 100%);
     border: 1px solid var(--border-light);
     border-top: 3px solid var(--gold-500);
     border-radius: 12px;
@@ -539,7 +544,7 @@ main.wrapper {
 .emblem-box:hover {
     transform: translateY(-2px);
     box-shadow: var(--shadow-card);
-    border-color: #cbd5e1;
+    border-color: #94a3b8;
 }
 
 .emblem-card-media {
@@ -592,9 +597,9 @@ main.wrapper {
 }
 
 .kpi-card {
-    background: var(--bg-panel);
+    background: linear-gradient(180deg, #ffffff 0%, var(--bg-soft) 100%);
     border: 1px solid var(--border-light);
-    border-top: 3px solid var(--navy-800);
+    border-top: 3.5px solid var(--navy-800);
     border-radius: 14px;
     padding: 16px 18px;
     box-shadow: var(--shadow-card);
@@ -645,7 +650,7 @@ main.wrapper {
 /* LAYOUT GRID */
 .grid-layout {
     display: grid;
-    grid-template-columns: minmax(340px, 405px) minmax(0, 1fr);
+    grid-template-columns: minmax(340px, 395px) minmax(0, 1fr);
     gap: 20px;
     align-items: start;
 }
@@ -703,13 +708,13 @@ main.wrapper {
 .panel-tag.tag-gold {
     background: var(--gold-100);
     color: #854d0e;
-    border-color: #fde047;
+    border-color: #facc15;
 }
 
 .panel-tag.tag-sky {
     background: #f0f9ff;
     color: #075985;
-    border-color: #bae6fd;
+    border-color: #7dd3fc;
 }
 
 /* FORM */
@@ -740,7 +745,7 @@ main.wrapper {
     width: 100%;
     min-height: 40px;
     padding: 8px 11px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid #94a3b8;
     border-radius: 8px;
     font-size: 13px;
     font-family: inherit;
@@ -754,7 +759,7 @@ main.wrapper {
 .filter-row select:focus,
 .filter-row input:focus {
     outline: none;
-    box-shadow: 0 0 0 3px rgba(17, 45, 78, 0.12);
+    box-shadow: 0 0 0 3px rgba(17, 45, 78, 0.14);
     border-color: var(--navy-800);
 }
 
@@ -795,7 +800,7 @@ main.wrapper {
     font-size: 12.5px;
     color: var(--text-muted);
     background: #ffffff;
-    border: 1px dashed #cbd5e1;
+    border: 1.5px dashed #94a3b8;
     border-radius: 8px;
 }
 
@@ -806,14 +811,17 @@ main.wrapper {
     justify-content: space-between;
     background: var(--navy-900);
     color: #f8fafc;
+    border: 1px solid var(--navy-800);
     padding: 9px 12px;
     border-radius: 8px;
     font-size: 11.5px;
+    font-family: "JetBrains Mono", monospace;
 }
 
 .bulk-item-card {
     background: #ffffff;
     border: 1px solid var(--border-light);
+    border-left: 3px solid var(--navy-800);
     border-radius: 10px;
     padding: 11px;
     display: flex;
@@ -835,7 +843,7 @@ main.wrapper {
     min-width: 150px;
     min-height: 36px;
     padding: 6px 9px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid #94a3b8;
     border-radius: 6px;
     font-size: 12.5px;
 }
@@ -844,7 +852,7 @@ main.wrapper {
 .bulk-kondisi-lapangan {
     min-height: 36px;
     padding: 6px 8px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid #94a3b8;
     border-radius: 6px;
     font-size: 12px;
     background: #ffffff;
@@ -855,7 +863,7 @@ main.wrapper {
     min-width: 140px;
     min-height: 36px;
     padding: 6px 9px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid #94a3b8;
     border-radius: 6px;
     font-size: 12px;
 }
@@ -863,7 +871,7 @@ main.wrapper {
 .btn-hapus-baris-bulk {
     background: var(--slate-100);
     color: var(--slate-700);
-    border: 1px solid #cbd5e1;
+    border: 1px solid #94a3b8;
     border-radius: 6px;
     width: 34px;
     height: 34px;
@@ -901,7 +909,7 @@ main.wrapper {
 .bulk-mini-field input {
     min-height: 36px;
     padding: 6px 8px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid #94a3b8;
     border-radius: 6px;
     font-size: 12px;
 }
@@ -928,18 +936,18 @@ main.wrapper {
     min-height: 42px;
     background: linear-gradient(135deg, var(--navy-800), var(--navy-900));
     color: #ffffff;
-    border: none;
+    border: 1px solid var(--navy-950);
     border-radius: 9px;
     padding: 11px 16px;
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 4px 12px rgba(17, 45, 78, 0.22);
+    box-shadow: 0 4px 12px rgba(17, 45, 78, 0.24);
     transition: transform 0.12s ease, filter 0.15s ease;
 }
 
 .btn-submit:hover {
-    filter: brightness(1.07);
+    filter: brightness(1.08);
 }
 
 .btn-submit:active {
@@ -950,7 +958,7 @@ main.wrapper {
     min-height: 42px;
     background: var(--slate-100);
     color: var(--text-main);
-    border: 1px solid #cbd5e1;
+    border: 1px solid #94a3b8;
     border-radius: 9px;
     padding: 11px 15px;
     font-size: 13px;
@@ -962,6 +970,7 @@ main.wrapper {
 .kontak-item {
     padding: 11px 12px;
     border: 1px solid var(--border-subtle);
+    border-left: 3px solid var(--gold-500);
     background: var(--bg-soft);
     border-radius: 9px;
     display: flex;
@@ -989,7 +998,7 @@ main.wrapper {
     text-decoration: underline;
 }
 
-/* OUTPUT & TABEL TERPISAH PER LANUD */
+/* OUTPUT & TABEL BERGARIS TERPISAH PER LANUD */
 .output-top {
     display: flex;
     align-items: center;
@@ -1013,7 +1022,7 @@ main.wrapper {
     min-height: 38px;
     background: var(--bg-soft);
     color: var(--navy-900);
-    border: 1px solid #cbd5e1;
+    border: 1px solid #94a3b8;
     border-radius: 8px;
     padding: 8px 12px;
     font-size: 12px;
@@ -1030,7 +1039,7 @@ main.wrapper {
     min-height: 38px;
     background: linear-gradient(135deg, var(--navy-800), var(--navy-900));
     color: #ffffff;
-    border: none;
+    border: 1px solid var(--navy-950);
     border-radius: 8px;
     padding: 8px 14px;
     font-size: 12px;
@@ -1045,7 +1054,7 @@ main.wrapper {
 .aktivitas-bar {
     background: var(--bg-soft);
     border: 1px solid var(--border-light);
-    border-left: 3.5px solid var(--gold-500);
+    border-left: 4px solid var(--gold-500);
     padding: 10px 14px;
     border-radius: 8px;
     font-size: 12.5px;
@@ -1067,7 +1076,7 @@ main.wrapper {
     align-items: center;
     padding: 8px 12px;
     background: var(--bg-soft);
-    border: 1px solid var(--border-subtle);
+    border: 1px solid var(--border-light);
     border-radius: 8px;
     margin-bottom: 10px;
     font-size: 11.5px;
@@ -1096,42 +1105,38 @@ main.wrapper {
 .dot-tidak-sesuai { background: var(--accent-warn); }
 
 .hint-text {
-    margin: 0 0 14px;
+    margin: 0 0 16px;
     font-size: 12px;
     color: var(--text-muted);
 }
 
-/* WADAH TABEL TERPISAH TIAP LANUD */
+/* WADAH TABEL BERGARIS TERPISAH TIAP LANUD */
 .lanud-tables-container {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 24px;
 }
 
 .lanud-card-block {
     background: #ffffff;
-    border: 1px solid var(--border-light);
-    border-left: 4px solid var(--navy-800);
+    border: 2px solid var(--grid-line-strong);
     border-radius: 12px;
     overflow: hidden;
-    box-shadow: var(--shadow-sm);
-    transition: box-shadow 0.16s ease, border-color 0.16s ease;
+    box-shadow: 0 10px 24px -10px rgba(9, 27, 51, 0.14);
+    transition: transform 0.15s ease, box-shadow 0.16s ease, border-color 0.16s ease;
 }
 
 .lanud-card-block:hover {
-    box-shadow: var(--shadow-card);
-    border-color: #cbd5e1;
-    border-left-color: var(--gold-500);
+    box-shadow: 0 14px 30px -10px rgba(9, 27, 51, 0.2);
 }
 
 .lanud-card-block.is-editing {
-    border-color: var(--gold-400);
-    border-left-color: var(--gold-500);
-    box-shadow: 0 0 0 3px rgba(229, 184, 43, 0.22);
+    border-color: #b45309;
+    box-shadow: 0 0 0 3px rgba(229, 184, 43, 0.35);
 }
 
 .lanud-card-block.is-recent {
-    border-left-color: #15803d;
+    border-color: #15803d;
 }
 
 .lanud-card-header {
@@ -1140,8 +1145,8 @@ main.wrapper {
     justify-content: space-between;
     gap: 12px;
     padding: 12px 16px;
-    background: linear-gradient(90deg, var(--bg-soft) 0%, #ffffff 100%);
-    border-bottom: 1px solid var(--border-light);
+    background: linear-gradient(90deg, #eef3f9 0%, #f8fafc 60%, #ffffff 100%);
+    border-bottom: 2px solid var(--grid-separator-gold);
     flex-wrap: wrap;
 }
 
@@ -1157,12 +1162,13 @@ main.wrapper {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 32px;
-    height: 32px;
+    min-width: 34px;
+    height: 34px;
     padding: 0 8px;
     border-radius: 8px;
     background: var(--navy-900);
     color: var(--gold-300);
+    border: 1.5px solid var(--gold-500);
     font-weight: 800;
     font-size: 13px;
     font-family: "JetBrains Mono", monospace;
@@ -1191,9 +1197,9 @@ main.wrapper {
 
 .kodau-pill {
     display: inline-block;
-    background: var(--slate-100);
+    background: #ffffff;
     color: var(--navy-900);
-    border: 1px solid var(--border-light);
+    border: 1px solid #94a3b8;
     font-weight: 700;
     font-size: 11px;
     padding: 2px 9px;
@@ -1205,9 +1211,9 @@ main.wrapper {
     display: inline-block;
     font-size: 11px;
     font-weight: 700;
-    color: var(--slate-700);
+    color: #854d0e;
     background: var(--gold-100);
-    border: 1px solid #fde047;
+    border: 1px solid #eab308;
     padding: 2px 9px;
     border-radius: 999px;
     white-space: nowrap;
@@ -1216,7 +1222,7 @@ main.wrapper {
 .lanud-meta-line {
     display: flex;
     align-items: center;
-    gap: 6px 12px;
+    gap: 6px 10px;
     flex-wrap: wrap;
     font-size: 11.5px;
     color: var(--text-muted);
@@ -1233,7 +1239,7 @@ main.wrapper {
     min-height: 34px;
     background: #ffffff;
     color: var(--slate-700);
-    border: 1px solid #cbd5e1;
+    border: 1px solid #94a3b8;
     border-radius: 7px;
     padding: 6px 11px;
     font-size: 11.5px;
@@ -1248,20 +1254,20 @@ main.wrapper {
 
 .btn-edit-lanud {
     min-height: 34px;
-    background: var(--gold-400);
+    background: linear-gradient(180deg, var(--gold-300), var(--gold-400));
     color: var(--navy-950);
-    border: none;
+    border: 1px solid #b45309;
     border-radius: 7px;
     padding: 7px 12px;
     font-size: 11.5px;
-    font-weight: 700;
+    font-weight: 800;
     cursor: pointer;
     white-space: nowrap;
-    transition: background-color 0.15s ease;
+    transition: filter 0.15s ease;
 }
 
 .btn-edit-lanud:hover {
-    background: var(--gold-300);
+    filter: brightness(1.05);
 }
 
 .lanud-card-body.is-collapsed {
@@ -1274,11 +1280,12 @@ main.wrapper {
     -webkit-overflow-scrolling: touch;
 }
 
+/* TABEL BERGARIS TEGAS DI TIAP KARTU LANUD */
 .lanud-separate-table {
     width: 100%;
     border-collapse: collapse;
     font-size: 12.5px;
-    min-width: 820px;
+    min-width: 840px;
 }
 
 .lanud-separate-table thead th {
@@ -1287,29 +1294,44 @@ main.wrapper {
     font-weight: 700;
     text-align: left;
     padding: 10px 12px;
-    border-bottom: 2px solid var(--gold-500);
+    border-right: 1px solid rgba(255, 255, 255, 0.18);
+    border-bottom: 2.5px solid var(--gold-500);
     white-space: nowrap;
     font-size: 11.5px;
     letter-spacing: 0.25px;
 }
 
+.lanud-separate-table thead th:last-child {
+    border-right: 0;
+}
+
 .lanud-separate-table tbody tr {
-    border-bottom: 1px solid var(--border-subtle);
+    background: #ffffff;
     transition: background-color 0.12s ease;
 }
 
-.lanud-separate-table tbody tr:last-child {
-    border-bottom: 0;
+.lanud-separate-table tbody tr:nth-child(even) {
+    background: #f8fafc;
 }
 
 .lanud-separate-table tbody tr:hover {
-    background: #f8fbff;
+    background: #eff6ff;
 }
 
 .lanud-separate-table tbody td {
     padding: 10px 12px;
+    border-right: 1px solid var(--grid-line);
+    border-bottom: 1px solid var(--grid-line);
     vertical-align: middle;
     user-select: text;
+}
+
+.lanud-separate-table tbody td:last-child {
+    border-right: 0;
+}
+
+.lanud-separate-table tbody tr:last-child td {
+    border-bottom: 0;
 }
 
 .branch-connector-wrap {
@@ -1322,7 +1344,7 @@ main.wrapper {
     font-family: "JetBrains Mono", monospace;
     font-size: 12px;
     font-weight: 700;
-    color: #94a3b8;
+    color: #64748b;
     flex-shrink: 0;
 }
 
@@ -1397,7 +1419,7 @@ main.wrapper {
     font-weight: 600;
     color: var(--navy-900);
     font-family: "JetBrains Mono", monospace;
-    background: var(--bg-soft);
+    background: #ffffff;
     border: 1px solid var(--border-light);
     padding: 3px 8px;
     border-radius: 6px;
@@ -1430,11 +1452,11 @@ main.wrapper {
     align-items: center;
     justify-content: space-between;
     gap: 10px 14px;
-    padding: 9px 16px;
-    background: var(--bg-soft);
-    border-top: 1px solid var(--border-subtle);
+    padding: 10px 16px;
+    background: #f1f5f9;
+    border-top: 2px solid var(--grid-line-strong);
     font-size: 11.5px;
-    color: var(--slate-700);
+    color: var(--navy-900);
     flex-wrap: wrap;
 }
 
@@ -1450,7 +1472,7 @@ main.wrapper {
     text-align: center;
     padding: 28px 18px;
     background: var(--bg-soft);
-    border: 1px dashed #cbd5e1;
+    border: 1.5px dashed #94a3b8;
     border-radius: 12px;
     color: var(--text-muted);
     font-size: 13px;
@@ -1458,7 +1480,7 @@ main.wrapper {
 
 /* TATA CARA */
 .tatacara-box {
-    margin-top: 20px;
+    margin-top: 22px;
     padding: 15px 18px;
     background: var(--bg-soft);
     border: 1px solid var(--border-light);
