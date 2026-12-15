@@ -1,6 +1,6 @@
 /* ============================================================================
 - DASHBOARD KETAHANAN PANGAN TNI ANGKATAN UDARA — MARKAS BESAR TNI ANGKATAN UDARA
-- File: script.js (Logo Seragam Anti-Pecah & Tabel Terpisah Per Lanud)
+- File: script.js (Logo Seragam Anti-Pecah & Tabel Bergaris Terpisah Per Lanud)
 - ============================================================================ */
 
 const WORKER_API_URL = "https://ketahananpangantniangkatanudara.paban3sterau.workers.dev";
@@ -1102,7 +1102,7 @@ function updateAktivitasBar() {
         .sort((a, b) => Number(b.updatedAtMs) - Number(a.updatedAtMs));
 
     if (!updatedOnly.length) {
-        el.aktivitasTerbaru.textContent = "Rekapitulasi data komoditas dalam tabel terpisah per satuan / Lanud.";
+        el.aktivitasTerbaru.textContent = "Rekapitulasi data komoditas dalam tabel bergaris terpisah per satuan / Lanud.";
         return;
     }
 
@@ -1247,8 +1247,8 @@ function renderSeparateLanudTables(records) {
                         <table class="lanud-separate-table">
                             <thead>
                                 <tr>
-                                    <th style="width: 72px;">Cabang</th>
-                                    <th style="width: 120px;">Sektor</th>
+                                    <th style="width: 74px;">Cabang</th>
+                                    <th style="width: 122px;">Sektor</th>
                                     <th>Komoditas</th>
                                     <th style="width: 112px;">Masa Tanam</th>
                                     <th style="width: 112px;">Masa Panen</th>
