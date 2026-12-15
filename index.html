@@ -10,8 +10,8 @@
     <title>Dashboard Ketahanan Pangan TNI Angkatan Udara — Markas Besar TNI Angkatan Udara</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261214i">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=20261215a">
 </head>
 <body class="tniau-dashboard">
     <!-- TOP BAR PROTOKOL & ZONA WAKTU WILAYAH -->
@@ -145,7 +145,7 @@
             <ul class="nav-list">
                 <li><a href="#komando-wilayah">Komando Wilayah</a></li>
                 <li><a href="#bagian-input">Update Komoditas Lanud</a></li>
-                <li><a href="#bagian-output">Rekap &amp; Tabel Data</a></li>
+                <li><a href="#bagian-output">Rekap &amp; Tabel Terpisah</a></li>
                 <li><a href="#tatacara-pengisian">Tata Cara Pengisian</a></li>
                 <li><a href="#narahubung-box">Narahubung</a></li>
             </ul>
@@ -298,15 +298,17 @@
             <section id="bagian-output" class="panel panel-output" aria-label="Output Data Laporan">
                 <div class="output-top">
                     <div class="panel-head output-title">
-                        <h2>Output Data Laporan</h2>
+                        <h2>Tabel Komoditas Terpisah Per Lanud</h2>
                     </div>
                     <div class="output-actions">
-                        <button type="button" id="btn-toggle-lebar" class="btn-lebar" aria-pressed="false">Perlebar Tabel</button>
+                        <button type="button" id="btn-expand-all" class="btn-lebar">Buka Semua</button>
+                        <button type="button" id="btn-collapse-all" class="btn-lebar">Ringkas Semua</button>
+                        <button type="button" id="btn-toggle-lebar" class="btn-lebar" aria-pressed="false">Perlebar Area</button>
                         <button type="button" id="btn-download-excel" class="btn-excel">Download Excel</button>
                     </div>
                 </div>
                 <div id="aktivitas-terbaru" class="aktivitas-bar" aria-live="polite">
-                    Rekapitulasi data komoditas per satuan / Lanud.
+                    Rekapitulasi data komoditas dalam tabel terpisah per satuan / Lanud.
                 </div>
                 <div class="filter-row">
                     <select id="filter-kodau" aria-label="Filter KODAU">
@@ -325,45 +327,28 @@
                         placeholder="Cari Lanud / Komoditas (mis. Halim padi, gurame)..."
                     >
                 </div>
-                <div class="legend-strip" aria-label="Keterangan Warna Sektor dan Kondisi">
-                    <span class="legend-item"><i class="dot dot-pertanian"></i>Pertanian (Hijau)</span>
-                    <span class="legend-item"><i class="dot dot-perkebunan"></i>Perkebunan (Emas)</span>
-                    <span class="legend-item"><i class="dot dot-peternakan"></i>Peternakan (Amber)</span>
-                    <span class="legend-item"><i class="dot dot-perikanan"></i>Perikanan (Biru)</span>
+                <div class="legend-strip" aria-label="Keterangan Sektor dan Kondisi">
+                    <span class="legend-item"><i class="dot dot-pertanian"></i>Pertanian</span>
+                    <span class="legend-item"><i class="dot dot-perkebunan"></i>Perkebunan</span>
+                    <span class="legend-item"><i class="dot dot-peternakan"></i>Peternakan</span>
+                    <span class="legend-item"><i class="dot dot-perikanan"></i>Perikanan</span>
                     <span class="legend-item"><i class="dot dot-sesuai"></i>Kondisi Sesuai</span>
                     <span class="legend-item"><i class="dot dot-tidak-sesuai"></i>Tidak Sesuai</span>
                 </div>
                 <p class="hint-text">
-                    Setiap Lanud memegang <strong>1 nomor urut utama</strong> dengan cabang komoditas yang mengiringi di sisinya. Seluruh kolom bersifat <strong>baca-saja</strong>; perubahan dilakukan lewat tombol <strong>Update Lanud</strong>.
+                    Setiap Lanud berdiri pada <strong>tabel terpisah</strong> dengan nomor urut utama satuan serta cabang komoditas di dalamnya. Seluruh sel tabel bersifat <strong>baca-saja</strong>; perubahan dilakukan melalui tombol <strong>Update Lanud</strong>.
                 </p>
-                <div class="table-wrap">
-                    <table class="sheet-table">
-                        <thead>
-                            <tr>
-                                <th class="col-no">No</th>
-                                <th class="col-tgl-update">Tanggal</th>
-                                <th class="col-kodau">KODAU</th>
-                                <th class="col-lanud">Lanud</th>
-                                <th class="col-sektor">Sektor</th>
-                                <th class="col-komoditas">Komoditas</th>
-                                <th class="col-tanggal-item">Masa Tanam</th>
-                                <th class="col-tanggal-item">Masa Panen</th>
-                                <th class="col-pelapor">Pelapor</th>
-                                <th class="col-update">Update Terakhir</th>
-                                <th class="col-aksi">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="output-tbody" contenteditable="false"></tbody>
-                    </table>
-                </div>
+
+                <div id="lanud-tables-container" class="lanud-tables-container" aria-live="polite"></div>
+
                 <article id="tatacara-pengisian" class="tatacara-box">
                     <h3>Tata Cara Pengisian &amp; Update Data</h3>
                     <ol class="tatacara-list">
-                        <li><strong>Klik Update Lanud:</strong> Seluruh kolom di tabel dikunci agar tidak dapat diubah langsung di tempat. Klik tombol <strong>Update Lanud</strong> untuk memuat seluruh komoditas Lanud ke form.</li>
+                        <li><strong>Klik Update Lanud:</strong> Seluruh tabel dikunci baca-saja agar tidak berubah tak sengaja. Klik tombol <strong>Update Lanud</strong> pada blok satuan untuk memuat seluruh komoditasnya ke form.</li>
                         <li><strong>Tambah Komoditas Bila Perlu:</strong> Klik tombol <strong>+ Komoditas</strong> jika ada komoditas tambahan di Lanud tersebut.</li>
-                        <li><strong>Isi Tanggal, Pelapor, Luas (M) &amp; Hasil Panen (Ton):</strong> Masukkan tanggal update, identitas pelapor, tanggal masa tanam/panen, luas lahan (<strong>M</strong>), dan hasil panen (<strong>Ton</strong>) pada masing-masing komoditas. Kolom <strong>Ekor</strong> hanya digunakan untuk <strong>Peternakan</strong> &amp; <strong>Perikanan</strong>.</li>
+                        <li><strong>Isi Tanggal, Pelapor, Luas (M) &amp; Hasil Panen (Ton):</strong> Masukkan tanggal update, identitas pelapor, tanggal masa tanam/panen, luas lahan (<strong>M</strong>), dan hasil panen (<strong>Ton</strong>) pada masing-masing komoditas. Kolom <strong>Ekor</strong> hanya berlaku untuk <strong>Peternakan</strong> &amp; <strong>Perikanan</strong>.</li>
                         <li><strong>Simpan Sekaligus:</strong> Klik <strong>Simpan Semua Komoditas Lanud</strong> agar seluruh komoditas Lanud ter-update bersamaan dan otomatis terhitung pada KPI &amp; rekap Markas Besar TNI Angkatan Udara.</li>
-                        <li><strong>Filter &amp; Download Excel:</strong> Saring berdasarkan KODAU, Lanud, atau komoditas, lalu klik <strong>Download Excel</strong> untuk mengunduh rekap data.</li>
+                        <li><strong>Filter, Lipat/Buka &amp; Download Excel:</strong> Saring berdasarkan KODAU, Lanud, atau komoditas, gunakan tombol <strong>Buka/Ringkas Semua</strong>, lalu klik <strong>Download Excel</strong> untuk mengunduh rekap data.</li>
                     </ol>
                 </article>
             </section>
@@ -386,6 +371,6 @@
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-    <script src="script.js?v=20261214i"></script>
+    <script src="script.js?v=20261215a"></script>
 </body>
 </html>
