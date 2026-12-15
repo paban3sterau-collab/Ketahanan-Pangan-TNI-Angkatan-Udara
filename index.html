@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261215b">
+    <link rel="stylesheet" href="style.css?v=20261215c">
 </head>
 <body class="tniau-dashboard">
     <!-- TOP BAR PROTOKOL & ZONA WAKTU WILAYAH -->
@@ -72,7 +72,7 @@
                             <img
                                 src="logo-sbp.png"
                                 alt="Lambang Swa Bhuwana Paksa"
-                                class="emblem-img"
+                                class="emblem-img emblem-img-primary"
                             >
                             <svg class="sbp-fallback-svg" viewBox="0 0 100 100" width="66" height="66" role="img" aria-label="Logo Swa Bhuwana Paksa">
                                 <defs>
@@ -336,7 +336,7 @@
                     <span class="legend-item"><i class="dot dot-tidak-sesuai"></i>Tidak Sesuai</span>
                 </div>
                 <p class="hint-text">
-                    Setiap Lanud berdiri pada <strong>tabel bergaris terpisah</strong> dengan batas garis ganda/tegas antar-satuan, nomor urut utama Lanud, serta cabang komoditas di dalamnya. Seluruh sel tabel bersifat <strong>baca-saja</strong>; perubahan dilakukan melalui tombol <strong>Update Lanud</strong>.
+                    Setiap Lanud berdiri pada <strong>tabel bergaris terpisah</strong> dengan batas garis ganda/tegas antar-satuan, nomor urut utama Lanud, serta cabang komoditas di dalamnya. Seluruh data tabel bersifat <strong>baca-saja</strong>; perubahan dilakukan melalui tombol <strong>Update Lanud</strong> atau penghapusan baris melalui kolom <strong>Hapus</strong>.
                 </p>
 
                 <div id="lanud-tables-container" class="lanud-tables-container" aria-live="polite"></div>
@@ -344,11 +344,11 @@
                 <article id="tatacara-pengisian" class="tatacara-box">
                     <h3>Tata Cara Pengisian &amp; Update Data</h3>
                     <ol class="tatacara-list">
-                        <li><strong>Klik Update Lanud:</strong> Seluruh tabel dikunci baca-saja agar tidak berubah tak sengaja. Klik tombol <strong>Update Lanud</strong> pada blok satuan untuk memuat seluruh komoditasnya ke form.</li>
+                        <li><strong>Klik Update Lanud:</strong> Seluruh data tabel dikunci baca-saja agar tidak berubah tak sengaja. Klik tombol <strong>Update Lanud</strong> pada blok satuan untuk memuat seluruh komoditasnya ke form.</li>
                         <li><strong>Tambah Komoditas Bila Perlu:</strong> Klik tombol <strong>+ Komoditas</strong> jika ada komoditas tambahan di Lanud tersebut.</li>
                         <li><strong>Isi Tanggal, Pelapor, Luas (M) &amp; Hasil Panen (Ton):</strong> Masukkan tanggal update, identitas pelapor, tanggal masa tanam/panen, luas lahan (<strong>M</strong>), dan hasil panen (<strong>Ton</strong>) pada masing-masing komoditas. Kolom <strong>Ekor</strong> hanya berlaku untuk <strong>Peternakan</strong> &amp; <strong>Perikanan</strong>.</li>
-                        <li><strong>Simpan Sekaligus:</strong> Klik <strong>Simpan Semua Komoditas Lanud</strong> agar seluruh komoditas Lanud ter-update bersamaan dan otomatis terhitung pada KPI &amp; rekap Markas Besar TNI Angkatan Udara.</li>
-                        <li><strong>Filter, Lipat/Buka &amp; Download Excel:</strong> Saring berdasarkan KODAU, Lanud, atau komoditas, gunakan tombol <strong>Buka/Ringkas Semua</strong>, lalu klik <strong>Download Excel</strong> untuk mengunduh rekap data.</li>
+                        <li><strong>Hapus Baris Jika Diperlukan:</strong> Gunakan tombol pada kolom <strong>Hapus</strong> di baris komoditas tabel untuk menghapus data komoditas yang tidak diperlukan.</li>
+                        <li><strong>Simpan Sekaligus, Filter &amp; Download Excel:</strong> Klik <strong>Simpan Semua Komoditas Lanud</strong> agar seluruh komoditas ter-update bersamaan, saring data sesuai kebutuhan, lalu klik <strong>Download Excel</strong> untuk mengunduh rekap data.</li>
                     </ol>
                 </article>
             </section>
@@ -371,6 +371,6 @@
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-    <script src="script.js?v=20261215b"></script>
+    <script src="script.js?v=20261215c"></script>
 </body>
 </html>
