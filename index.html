@@ -10,8 +10,8 @@
     <title>Dashboard Ketahanan Pangan TNI Angkatan Udara — Markas Besar TNI Angkatan Udara</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261215a">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=20261215b">
 </head>
 <body class="tniau-dashboard">
     <!-- TOP BAR PROTOKOL & ZONA WAKTU WILAYAH -->
@@ -145,7 +145,7 @@
             <ul class="nav-list">
                 <li><a href="#komando-wilayah">Komando Wilayah</a></li>
                 <li><a href="#bagian-input">Update Komoditas Lanud</a></li>
-                <li><a href="#bagian-output">Rekap &amp; Tabel Terpisah</a></li>
+                <li><a href="#bagian-output">Rekap &amp; Tabel Bergaris</a></li>
                 <li><a href="#tatacara-pengisian">Tata Cara Pengisian</a></li>
                 <li><a href="#narahubung-box">Narahubung</a></li>
             </ul>
@@ -298,7 +298,7 @@
             <section id="bagian-output" class="panel panel-output" aria-label="Output Data Laporan">
                 <div class="output-top">
                     <div class="panel-head output-title">
-                        <h2>Tabel Komoditas Terpisah Per Lanud</h2>
+                        <h2>Tabel Bergaris Terpisah Per Lanud</h2>
                     </div>
                     <div class="output-actions">
                         <button type="button" id="btn-expand-all" class="btn-lebar">Buka Semua</button>
@@ -308,7 +308,7 @@
                     </div>
                 </div>
                 <div id="aktivitas-terbaru" class="aktivitas-bar" aria-live="polite">
-                    Rekapitulasi data komoditas dalam tabel terpisah per satuan / Lanud.
+                    Rekapitulasi data komoditas dalam tabel bergaris terpisah per satuan / Lanud.
                 </div>
                 <div class="filter-row">
                     <select id="filter-kodau" aria-label="Filter KODAU">
@@ -336,7 +336,7 @@
                     <span class="legend-item"><i class="dot dot-tidak-sesuai"></i>Tidak Sesuai</span>
                 </div>
                 <p class="hint-text">
-                    Setiap Lanud berdiri pada <strong>tabel terpisah</strong> dengan nomor urut utama satuan serta cabang komoditas di dalamnya. Seluruh sel tabel bersifat <strong>baca-saja</strong>; perubahan dilakukan melalui tombol <strong>Update Lanud</strong>.
+                    Setiap Lanud berdiri pada <strong>tabel bergaris terpisah</strong> dengan batas garis ganda/tegas antar-satuan, nomor urut utama Lanud, serta cabang komoditas di dalamnya. Seluruh sel tabel bersifat <strong>baca-saja</strong>; perubahan dilakukan melalui tombol <strong>Update Lanud</strong>.
                 </p>
 
                 <div id="lanud-tables-container" class="lanud-tables-container" aria-live="polite"></div>
@@ -371,6 +371,6 @@
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-    <script src="script.js?v=20261215a"></script>
+    <script src="script.js?v=20261215b"></script>
 </body>
 </html>
