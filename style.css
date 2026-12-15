@@ -1,6 +1,6 @@
 /* ============================================================================
 - DASHBOARD KETAHANAN PANGAN TNI ANGKATAN UDARA — MARKAS BESAR TNI ANGKATAN UDARA
-- File: style.css (Estetik, Logo Seragam Anti-Pecah, & Tabel Bergaris Terpisah)
+- File: style.css (Logo Identik Nyaman Dipandang, Tabel Bergaris Terpisah & Kolom Hapus)
 - ============================================================================ */
 
 :root {
@@ -101,7 +101,7 @@ select:focus-visible {
 }
 
 /* ============================================================================
-- SERAGAM WADAH & GAMBAR LOGO (ANTI-PECAH & TEPI HALUS)
+- SERAGAM WADAH & GAMBAR LOGO (UKURAN IDENTIK, NYAMAN & ANTI-PECAH)
 - ============================================================================ */
 .topbar-logo-frame,
 .emblem-frame,
@@ -111,7 +111,7 @@ select:focus-visible {
 .footer-logo-frame {
     background-color: var(--logo-bg);
     background-image: none;
-    display: inline-flex;
+    display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
@@ -135,7 +135,7 @@ select:focus-visible {
     -webkit-backface-visibility: hidden;
     backface-visibility: hidden;
     transform: translateZ(0);
-    transition: opacity 0.18s ease;
+    transition: opacity 0.18s ease, transform 0.16s ease;
 }
 
 /* TOP BAR */
@@ -241,7 +241,7 @@ select:focus-visible {
     transform: translateY(1px);
 }
 
-/* HEADER UTAMA */
+/* HEADER UTAMA & LOGO SERAGAM IDENTIK */
 .au-header {
     background:
         radial-gradient(circle at 86% 16%, rgba(229, 184, 43, 0.18), transparent 40%),
@@ -271,33 +271,41 @@ select:focus-visible {
 .emblem-cluster {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
     flex-shrink: 0;
 }
 
-.emblem-ring {
-    width: 82px;
-    height: 82px;
+/* Kedua cincin logo berukuran identik persis */
+.emblem-ring,
+.emblem-ring-primary,
+.emblem-ring-sterau {
+    width: 84px;
+    height: 84px;
     border-radius: 50%;
-    padding: 3px;
+    padding: 3.5px;
     background: linear-gradient(145deg, var(--gold-300), var(--gold-500));
     display: flex;
     align-items: center;
     justify-content: center;
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.36);
+    flex-shrink: 0;
 }
 
+/* Kedua wadah dalam logo berukuran dan ber-padding identik persis */
 .emblem-frame,
 .emblem-frame-sterau {
     width: 100%;
     height: 100%;
-    padding: 7px;
+    padding: 8px;
     border-radius: 50%;
     position: relative;
 }
 
 .emblem-img {
     display: none;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
 }
 
 .emblem-img.is-loaded {
@@ -1285,7 +1293,7 @@ main.wrapper {
     width: 100%;
     border-collapse: collapse;
     font-size: 12.5px;
-    min-width: 840px;
+    min-width: 920px;
 }
 
 .lanud-separate-table thead th {
@@ -1299,6 +1307,11 @@ main.wrapper {
     white-space: nowrap;
     font-size: 11.5px;
     letter-spacing: 0.25px;
+}
+
+.lanud-separate-table thead th.th-hapus,
+.lanud-separate-table tbody td.td-hapus {
+    text-align: center;
 }
 
 .lanud-separate-table thead th:last-child {
@@ -1332,6 +1345,30 @@ main.wrapper {
 
 .lanud-separate-table tbody tr:last-child td {
     border-bottom: 0;
+}
+
+.btn-hapus-row-table {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 30px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--accent-warn-border);
+    background: var(--accent-warn-bg);
+    color: var(--accent-warn);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.btn-hapus-row-table:hover {
+    background: #991b1b;
+    border-color: #991b1b;
+    color: #ffffff;
 }
 
 .branch-connector-wrap {
@@ -1564,9 +1601,16 @@ main.wrapper {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .emblem-ring {
-        width: 64px;
-        height: 64px;
+    .emblem-ring,
+    .emblem-ring-primary,
+    .emblem-ring-sterau {
+        width: 66px;
+        height: 66px;
+    }
+
+    .emblem-frame,
+    .emblem-frame-sterau {
+        padding: 6px;
     }
 
     .emblem-card-media {
