@@ -183,6 +183,9 @@ const PHRASES_TO_REMOVE = [
     "Setiap Lanud memegang 1 nomor urut utama dengan cabang komoditas yang mengiringi di sisinya agar nomor tidak mencar"
 ];
 
+const DEFAULT_AKTIVITAS_TEXT =
+    "Rekapitulasi data komoditas dalam tabel bergaris terpisah per satuan / Lanud.";
+
 const el = {
     runningTextWrap: document.getElementById("running-text-wrap"),
     runningTextTrack: document.getElementById("running-text-track"),
@@ -376,7 +379,7 @@ function isRecordDeleted(rec) {
 
 function sanitizeRecordsList(records) {
     if (!Array.isArray(records)) return [];
-    return records.map((rec, idx) => {
+    const cleaned = records.map((rec, idx) => {
         const sektor = String(rec.sektor || "Pertanian").trim();
         return {
             ...rec,
@@ -388,6 +391,8 @@ function sanitizeRecordsList(records) {
             isDeleted: Boolean(rec.isDeleted === true)
         };
     });
+    const activeCount = cleaned.filter((r) => !isRecordDeleted(r)).length;
+    return activeCount === 0 ? [] : cleaned;
 }
 
 function computeDatasetSignature(records, clearedFlag) {
@@ -409,7 +414,8 @@ function computeDatasetSignature(records, clearedFlag) {
         isDeleted: r.isDeleted,
         updatedAtMs: r.updatedAtMs
     }));
-    return `${clearedFlag ? "1" : "0"}:${JSON.stringify(clean)}`;
+    const effectiveCleared = Boolean(clearedFlag) || clean.length === 0;
+    return `${effectiveCleared ? "1" : "0"}:${JSON.stringify(clean)}`;
 }
 
 function escapeHtml(str) {
@@ -665,9 +671,11 @@ function buildInitialRecords() {
 function saveLocal() {
     try {
         const sanitized = sanitizeRecordsList(stateRecords);
+        const activeCount = sanitized.filter((r) => !isRecordDeleted(r)).length;
+        const clearedFlag = isClearedAll || activeCount === 0;
         localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(sanitized));
         localStorage.setItem(LOCAL_INITIALIZED_KEY, "1");
-        if (isClearedAll) {
+        if (clearedFlag) {
             localStorage.setItem(LOCAL_CLEARED_KEY, "1");
         } else {
             localStorage.removeItem(LOCAL_CLEARED_KEY);
@@ -688,12 +696,17 @@ function loadLocal() {
         if (raw) {
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed)) {
-                return { records: sanitizeRecordsList(parsed), isCleared: false, hasLocal: true };
+                const clean = sanitizeRecordsList(parsed);
+                const activeCount = clean.filter((r) => !isRecordDeleted(r)).length;
+                if (activeCount === 0) {
+                    return { records: [], isCleared: true, hasLocal: true };
+                }
+                return { records: clean, isCleared: false, hasLocal: true };
             }
         }
 
         if (initialized) {
-            return { records: [], isCleared: false, hasLocal: true };
+            return { records: [], isCleared: true, hasLocal: true };
         }
 
         return null;
@@ -706,7 +719,8 @@ function applyRemoteState(remoteRecords, remoteCleared, { isManual = false } = {
     if (!Array.isArray(remoteRecords)) return false;
 
     const cleanRecords = sanitizeRecordsList(remoteRecords);
-    const cleanCleared = Boolean(remoteCleared);
+    const activeCount = cleanRecords.filter((r) => !isRecordDeleted(r)).length;
+    const cleanCleared = Boolean(remoteCleared) || activeCount === 0;
     const sig = computeDatasetSignature(cleanRecords, cleanCleared);
 
     if (sig === lastKnownRevision && !isManual) {
@@ -716,6 +730,9 @@ function applyRemoteState(remoteRecords, remoteCleared, { isManual = false } = {
     lastKnownRevision = sig;
     isClearedAll = cleanCleared;
     stateRecords = cleanCleared ? [] : cleanRecords;
+    if (cleanCleared) {
+        recentHighlightKey = null;
+    }
     saveLocal();
     renderAll();
 
@@ -790,7 +807,8 @@ function initFirebaseIfConfigured() {
             if (val) {
                 const rawList = Array.isArray(val) ? val : Object.values(val);
                 const sanitized = sanitizeRecordsList(rawList);
-                applyRemoteState(sanitized, sanitized.length === 0);
+                const activeCount = sanitized.filter((r) => !isRecordDeleted(r)).length;
+                applyRemoteState(sanitized, activeCount === 0);
             }
         });
         return true;
@@ -837,6 +855,10 @@ async function persistRecords(patchPayload = null) {
     stateRecords = sanitizeRecordsList(stateRecords);
     const activeCount = stateRecords.filter((r) => !isRecordDeleted(r)).length;
     const nextCleared = stateRecords.length === 0 || activeCount === 0;
+    if (nextCleared) {
+        stateRecords = [];
+        recentHighlightKey = null;
+    }
     const nextSig = computeDatasetSignature(stateRecords, nextCleared);
 
     isClearedAll = nextCleared;
@@ -861,7 +883,10 @@ async function persistRecords(patchPayload = null) {
 
         const method = isLanudPatch ? "PATCH" : "POST";
         const body = isLanudPatch
-            ? JSON.stringify(patchPayload)
+            ? JSON.stringify({
+                ...patchPayload,
+                clearedAll: isClearedAll
+            })
             : JSON.stringify({
                 records: stateRecords,
                 clearedAll: isClearedAll
@@ -880,13 +905,16 @@ async function persistRecords(patchPayload = null) {
         }
 
         if (Array.isArray(data?.records) && !isSaving) {
-            const respCleared = Boolean(data?.clearedAll);
             const respRecords = sanitizeRecordsList(data.records);
-            const respSig = computeDatasetSignature(respRecords, respCleared);
+            const respActive = respRecords.filter((r) => !isRecordDeleted(r)).length;
+            const respCleared = Boolean(data?.clearedAll) || respActive === 0;
+            const cleanRespRecords = respCleared ? [] : respRecords;
+            const respSig = computeDatasetSignature(cleanRespRecords, respCleared);
 
             if (respSig !== lastKnownRevision) {
                 isClearedAll = respCleared;
-                stateRecords = respRecords;
+                stateRecords = cleanRespRecords;
+                if (respCleared) recentHighlightKey = null;
                 lastKnownRevision = respSig;
                 saveLocal();
                 renderAll();
@@ -1236,16 +1264,24 @@ async function handleDeleteRecordRow(recordId) {
             (r) => makeLanudKey(r.kodau, r.lanud) === targetKey && String(r.id) !== String(recordId) && !isRecordDeleted(r)
         );
         const otherRecords = stateRecords.filter((r) => makeLanudKey(r.kodau, r.lanud) !== targetKey);
+        const remainingActiveElsewhere = otherRecords.some((r) => !isRecordDeleted(r));
+        const allActiveDeleted = remainingActiveForLanud.length === 0 && !remainingActiveElsewhere;
 
         let updatedLanudRecords;
-        if (remainingActiveForLanud.length > 0) {
+        if (allActiveDeleted) {
+            updatedLanudRecords = [];
+            stateRecords = [];
+            isClearedAll = true;
+            recentHighlightKey = null;
+        } else if (remainingActiveForLanud.length > 0) {
             updatedLanudRecords = remainingActiveForLanud;
+            stateRecords = otherRecords.concat(updatedLanudRecords);
+            recentHighlightKey = targetKey;
         } else {
             updatedLanudRecords = [buildDeletedPlaceholderForLanud(targetRec)];
+            stateRecords = otherRecords.concat(updatedLanudRecords);
+            recentHighlightKey = targetKey;
         }
-
-        stateRecords = otherRecords.concat(updatedLanudRecords);
-        recentHighlightKey = targetKey;
 
         if (editingLanudKey === targetKey) {
             if (remainingActiveForLanud.length > 0) {
@@ -1260,7 +1296,8 @@ async function handleDeleteRecordRow(recordId) {
         const syncResult = await persistRecords({
             kodau: targetRec.kodau,
             lanud: targetRec.lanud,
-            lanudRecords: updatedLanudRecords
+            lanudRecords: updatedLanudRecords,
+            clearedAll: allActiveDeleted
         });
 
         if (!syncResult?.ok) {
@@ -1272,12 +1309,14 @@ async function handleDeleteRecordRow(recordId) {
 }
 
 function getFilteredRecords() {
+    if (isClearedAll) return [];
     const kodauFilter = el.filterKodau?.value || "ALL";
     const lanudFilter = el.filterLanud?.value || "ALL";
     const cariFilter = String(el.filterCari?.value || "").trim().toLowerCase();
     const keywords = cariFilter ? cariFilter.split(/\s+/).filter(Boolean) : [];
 
     return stateRecords.filter((rec) => {
+        if (isRecordDeleted(rec)) return false;
         if (kodauFilter !== "ALL" && rec.kodau !== kodauFilter) return false;
         if (lanudFilter !== "ALL" && normalizeLanudName(rec.lanud) !== normalizeLanudName(lanudFilter)) {
             return false;
@@ -1323,16 +1362,17 @@ function updateKpiSummary(records) {
 
 function updateAktivitasBar() {
     if (!el.aktivitasTerbaru) return;
-    const updatedOnly = stateRecords
-        .filter((r) => r.isUpdated && Number(r.updatedAtMs) > 0)
-        .sort((a, b) => Number(b.updatedAtMs) - Number(a.updatedAtMs));
 
-    if (!updatedOnly.length) {
-        el.aktivitasTerbaru.textContent = "Rekapitulasi data komoditas dalam tabel bergaris terpisah per satuan / Lanud.";
+    const activeUpdated = stateRecords.filter(
+        (r) => !isRecordDeleted(r) && r.isUpdated && Number(r.updatedAtMs) > 0
+    );
+
+    if (isClearedAll || !activeUpdated.length) {
+        el.aktivitasTerbaru.textContent = DEFAULT_AKTIVITAS_TEXT;
         return;
     }
 
-    const latest = updatedOnly[0];
+    const latest = activeUpdated.sort((a, b) => Number(b.updatedAtMs) - Number(a.updatedAtMs))[0];
     el.aktivitasTerbaru.innerHTML = `Update terakhir: <strong>${escapeHtml(latest.lanud)}</strong> (${escapeHtml(latest.kodau)}) &bull; Pelapor: <strong>${escapeHtml(latest.pelapor)}</strong> &bull; <span>${escapeHtml(latest.updateTerakhir)}</span>`;
 }
 
@@ -1341,6 +1381,7 @@ function groupRecordsByLanud(records) {
     const indexByKey = new Map();
 
     records.forEach((rec) => {
+        if (isRecordDeleted(rec)) return;
         const key = makeLanudKey(rec.kodau, rec.lanud);
         if (!indexByKey.has(key)) {
             const grp = {
@@ -1362,17 +1403,14 @@ function groupRecordsByLanud(records) {
         }
 
         const grp = groups[indexByKey.get(key)];
-        const deleted = isRecordDeleted(rec);
+        const sektor = rec.sektor || "Pertanian";
+        const ekorClean = sanitizeEkorBySektor(sektor, rec.ekor);
 
         grp.items.push(rec);
-        if (!deleted) {
-            const sektor = rec.sektor || "Pertanian";
-            const ekorClean = sanitizeEkorBySektor(sektor, rec.ekor);
-            grp.activeCount += 1;
-            grp.totalLuas += parseNumber(rec.luas);
-            grp.totalHasil += parseNumber(rec.hasil);
-            grp.totalEkor += ekorClean;
-        }
+        grp.activeCount += 1;
+        grp.totalLuas += parseNumber(rec.luas);
+        grp.totalHasil += parseNumber(rec.hasil);
+        grp.totalEkor += ekorClean;
         if (rec.tanggal) grp.tanggal = rec.tanggal;
         if (rec.pelapor) grp.pelapor = rec.pelapor;
         if (rec.updateTerakhir) grp.updateTerakhir = rec.updateTerakhir;
@@ -1761,7 +1799,7 @@ function bindEvents() {
 
         try {
             stateRecords = stateRecords
-                .filter((r) => makeLanudKey(r.kodau, r.lanud) !== targetKey)
+                .filter((r) => makeLanudKey(r.kodau, r.lanud) !== targetKey && !isRecordDeleted(r))
                 .concat(newLanudRecords);
 
             isClearedAll = false;
@@ -1772,7 +1810,8 @@ function bindEvents() {
             const syncResult = await persistRecords({
                 kodau,
                 lanud,
-                lanudRecords: newLanudRecords
+                lanudRecords: newLanudRecords,
+                clearedAll: false
             });
 
             if (!syncResult?.ok) {
