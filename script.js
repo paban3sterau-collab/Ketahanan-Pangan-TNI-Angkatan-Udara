@@ -720,11 +720,12 @@ async function persistRecords(patchPayload = null) {
     const timeoutId = setTimeout(() => controller.abort(), 8000);
 
     try {
-        const isLanudPatch =
+        const isLanudPatch = Boolean(
             patchPayload &&
             patchPayload.kodau &&
             patchPayload.lanud &&
-            Array.isArray(patchPayload.lanudRecords);
+            Array.isArray(patchPayload.lanudRecords)
+        );
 
         const method = isLanudPatch ? "PATCH" : "POST";
         const body = isLanudPatch
@@ -743,7 +744,7 @@ async function persistRecords(patchPayload = null) {
             throw new Error(data?.error || `HTTP ${res.status}`);
         }
 
-        if (Array.isArray(data?.records) && data.records.length > 0) {
+        if (Array.isArray(data?.records) && !isSaving) {
             stateRecords = sanitizeRecordsList(data.records);
             saveLocal();
             renderAll();
