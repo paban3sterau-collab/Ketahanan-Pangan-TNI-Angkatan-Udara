@@ -1,9 +1,10 @@
 /* ============================================================================
 - DASHBOARD KETAHANAN PANGAN TNI ANGKATAN UDARA — MARKAS BESAR TNI ANGKATAN UDARA
-- File: script.js (Logo Seragam Anti-Pecah, Tabel Bergaris Terpisah & Kolom Hapus)
+- File: script.js (Multi-User Sync, Tabel Bergaris Terpisah & Kolom Hapus)
 - ============================================================================ */
 
 const WORKER_API_URL = "https://ketahananpangantniangkatanudara.paban3sterau.workers.dev";
+const REMOTE_POLL_INTERVAL_MS = 15000;
 
 const FIREBASE_CONFIG = {
     // apiKey: "YOUR_API_KEY",
@@ -222,11 +223,14 @@ const el = {
 let dbRef = null;
 let stateRecords = [];
 let isClearedAll = false;
+let lastKnownRevision = "";
 let editingLanudKey = null;
 let recentHighlightKey = null;
 let isSaving = false;
+let isSyncing = false;
 let isRunningTextInitialized = false;
 let isTableDelegationBound = false;
+let pollTimerId = null;
 const collapsedLanudKeys = new Set();
 const processedLogoUrls = new Map();
 
@@ -384,6 +388,28 @@ function sanitizeRecordsList(records) {
             isDeleted: Boolean(rec.isDeleted === true)
         };
     });
+}
+
+function computeDatasetSignature(records, clearedFlag) {
+    const clean = sanitizeRecordsList(records).map((r) => ({
+        id: r.id,
+        tanggal: r.tanggal,
+        kodau: r.kodau,
+        lanud: r.lanud,
+        sektor: r.sektor,
+        komoditas: r.komoditas,
+        masaTanam: r.masaTanam,
+        masaPanen: r.masaPanen,
+        luas: r.luas,
+        hasil: r.hasil,
+        ekor: r.ekor,
+        kondisi: r.kondisi,
+        keterangan: r.keterangan,
+        pelapor: r.pelapor,
+        isDeleted: r.isDeleted,
+        updatedAtMs: r.updatedAtMs
+    }));
+    return `${clearedFlag ? "1" : "0"}:${JSON.stringify(clean)}`;
 }
 
 function escapeHtml(str) {
@@ -676,6 +702,75 @@ function loadLocal() {
     }
 }
 
+function applyRemoteState(remoteRecords, remoteCleared, { isManual = false } = {}) {
+    if (!Array.isArray(remoteRecords)) return false;
+
+    const cleanRecords = sanitizeRecordsList(remoteRecords);
+    const cleanCleared = Boolean(remoteCleared);
+    const sig = computeDatasetSignature(cleanRecords, cleanCleared);
+
+    if (sig === lastKnownRevision && !isManual) {
+        return false;
+    }
+
+    lastKnownRevision = sig;
+    isClearedAll = cleanCleared;
+    stateRecords = cleanCleared ? [] : cleanRecords;
+    saveLocal();
+    renderAll();
+
+    if (editingLanudKey) {
+        const stillExists = stateRecords.some(
+            (r) => makeLanudKey(r.kodau, r.lanud) === editingLanudKey && !isRecordDeleted(r)
+        );
+        if (!stillExists) {
+            resetFormState();
+        }
+    }
+    return true;
+}
+
+async function syncFromWorker({ isManual = false } = {}) {
+    if (!WORKER_API_URL || isSaving || isSyncing) return { ok: false };
+    isSyncing = true;
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 7000);
+
+    try {
+        const res = await fetch(`${WORKER_API_URL}?t=${Date.now()}`, {
+            method: "GET",
+            cache: "no-store",
+            signal: controller.signal
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const remoteRecords = Array.isArray(data) ? data : data?.records;
+        const remoteCleared = Boolean(data?.clearedAll);
+
+        if (Array.isArray(remoteRecords) && !isSaving) {
+            const hasRemoteData = remoteCleared || remoteRecords.length > 0;
+            if (hasRemoteData) {
+                applyRemoteState(remoteRecords, remoteCleared, { isManual });
+            } else if (isManual && stateRecords.length === 0) {
+                const initial = buildInitialRecords();
+                stateRecords = initial;
+                isClearedAll = false;
+                saveLocal();
+                renderAll();
+                await persistRecords();
+            }
+        }
+        return { ok: true, data };
+    } catch (err) {
+        console.warn("Gagal sinkronisasi dari Worker:", err);
+        return { ok: false, error: err };
+    } finally {
+        clearTimeout(timeoutId);
+        isSyncing = false;
+    }
+}
+
 function initFirebaseIfConfigured() {
     const hasFirebase =
         typeof firebase !== "undefined" &&
@@ -694,10 +789,7 @@ function initFirebaseIfConfigured() {
             if (val) {
                 const rawList = Array.isArray(val) ? val : Object.values(val);
                 const sanitized = sanitizeRecordsList(rawList);
-                stateRecords = sanitized;
-                isClearedAll = sanitized.length === 0;
-                saveLocal();
-                renderAll();
+                applyRemoteState(sanitized, sanitized.length === 0);
             }
         });
         return true;
@@ -716,49 +808,35 @@ async function initStorage() {
         isClearedAll = false;
         saveLocal();
     }
+    lastKnownRevision = computeDatasetSignature(stateRecords, isClearedAll);
     renderAll();
 
     if (initFirebaseIfConfigured()) return;
-    if (!WORKER_API_URL) return;
+    await syncFromWorker({ isManual: false });
+}
 
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 7000);
+function startMultiUserPolling() {
+    if (pollTimerId) clearInterval(pollTimerId);
 
-    try {
-        const res = await fetch(`${WORKER_API_URL}?t=${Date.now()}`, {
-            method: "GET",
-            cache: "no-store",
-            signal: controller.signal
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        const remoteRecords = Array.isArray(data) ? data : data?.records;
-        const remoteCleared = Boolean(data?.clearedAll);
-
-        if (Array.isArray(remoteRecords) && !isSaving) {
-            if (remoteCleared) {
-                isClearedAll = true;
-                stateRecords = [];
-                saveLocal();
-                renderAll();
-            } else if (remoteRecords.length > 0 || !localResult) {
-                isClearedAll = false;
-                stateRecords = sanitizeRecordsList(remoteRecords);
-                saveLocal();
-                renderAll();
-            }
+    pollTimerId = setInterval(() => {
+        if (!document.hidden && !isSaving && editingLanudKey === null) {
+            syncFromWorker({ isManual: false });
         }
-    } catch (err) {
-        console.warn("Gagal sinkronisasi awal dari Worker:", err);
-    } finally {
-        clearTimeout(timeoutId);
-    }
+    }, REMOTE_POLL_INTERVAL_MS);
+
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && !isSaving) {
+            updateClocks();
+            syncFromWorker({ isManual: false });
+        }
+    });
 }
 
 async function persistRecords(patchPayload = null) {
     stateRecords = sanitizeRecordsList(stateRecords);
     const activeCount = stateRecords.filter((r) => !isRecordDeleted(r)).length;
     isClearedAll = stateRecords.length === 0 || activeCount === 0;
+    lastKnownRevision = computeDatasetSignature(stateRecords, isClearedAll);
     saveLocal();
 
     if (dbRef) {
@@ -800,6 +878,7 @@ async function persistRecords(patchPayload = null) {
         if (Array.isArray(data?.records) && !isSaving) {
             isClearedAll = Boolean(data?.clearedAll);
             stateRecords = sanitizeRecordsList(data.records);
+            lastKnownRevision = computeDatasetSignature(stateRecords, isClearedAll);
             saveLocal();
             renderAll();
         }
@@ -1525,8 +1604,9 @@ function exportToExcel(records) {
 }
 
 function bindEvents() {
-    el.btnUpdateWaktu?.addEventListener("click", () => {
+    el.btnUpdateWaktu?.addEventListener("click", async () => {
         updateClocks();
+        await syncFromWorker({ isManual: true });
     });
 
     el.btnExpandAll?.addEventListener("click", () => {
@@ -1725,5 +1805,7 @@ document.addEventListener("DOMContentLoaded", () => {
     initUniformLogos();
     initRunningText();
     bindEvents();
-    initStorage();
+    initStorage().then(() => {
+        startMultiUserPolling();
+    });
 });
