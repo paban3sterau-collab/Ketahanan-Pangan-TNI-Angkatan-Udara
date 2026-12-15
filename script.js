@@ -16,6 +16,8 @@ const FIREBASE_CONFIG = {
 };
 const FIREBASE_DB_PATH = "ketahanan_pangan_tniau_v3";
 const LOCAL_STORAGE_KEY = "ketahanan_pangan_tniau_data_v3";
+const LOCAL_INITIALIZED_KEY = "ketahanan_pangan_tniau_initialized_v3";
+const LOCAL_CLEARED_KEY = "ketahanan_pangan_tniau_cleared_v3";
 
 const RUNNING_TEXT_SLOGAN = "STAF TERITORIAL TNI ANGKATAN UDARA";
 const LEGACY_SLOGAN_TEXT =
@@ -219,6 +221,7 @@ const el = {
 
 let dbRef = null;
 let stateRecords = [];
+let isClearedAll = false;
 let editingLanudKey = null;
 let recentHighlightKey = null;
 let isSaving = false;
@@ -363,6 +366,10 @@ function sanitizeEkorBySektor(sektor, ekorVal) {
     return Math.round(parseNumber(ekorVal));
 }
 
+function isRecordDeleted(rec) {
+    return Boolean(rec && rec.isDeleted === true);
+}
+
 function sanitizeRecordsList(records) {
     if (!Array.isArray(records)) return [];
     return records.map((rec, idx) => {
@@ -373,7 +380,8 @@ function sanitizeRecordsList(records) {
             sektor,
             luas: parseNumber(rec.luas),
             hasil: parseNumber(rec.hasil),
-            ekor: sanitizeEkorBySektor(sektor, rec.ekor)
+            ekor: sanitizeEkorBySektor(sektor, rec.ekor),
+            isDeleted: Boolean(rec.isDeleted === true)
         };
     });
 }
@@ -619,6 +627,7 @@ function buildInitialRecords() {
                     pelapor: "Tim Satgas Satuan",
                     updateTerakhir: getInitialStampWIB(),
                     isUpdated: false,
+                    isDeleted: false,
                     updatedAtMs: 0
                 });
             });
@@ -629,16 +638,39 @@ function buildInitialRecords() {
 
 function saveLocal() {
     try {
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(sanitizeRecordsList(stateRecords)));
+        const sanitized = sanitizeRecordsList(stateRecords);
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(sanitized));
+        localStorage.setItem(LOCAL_INITIALIZED_KEY, "1");
+        if (isClearedAll) {
+            localStorage.setItem(LOCAL_CLEARED_KEY, "1");
+        } else {
+            localStorage.removeItem(LOCAL_CLEARED_KEY);
+        }
     } catch (_) {}
 }
 
 function loadLocal() {
     try {
+        const cleared = localStorage.getItem(LOCAL_CLEARED_KEY) === "1";
+        const initialized = localStorage.getItem(LOCAL_INITIALIZED_KEY) === "1";
         const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) && parsed.length ? sanitizeRecordsList(parsed) : null;
+
+        if (cleared) {
+            return { records: [], isCleared: true, hasLocal: true };
+        }
+
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+                return { records: sanitizeRecordsList(parsed), isCleared: false, hasLocal: true };
+            }
+        }
+
+        if (initialized) {
+            return { records: [], isCleared: false, hasLocal: true };
+        }
+
+        return null;
     } catch (_) {
         return null;
     }
@@ -662,11 +694,10 @@ function initFirebaseIfConfigured() {
             if (val) {
                 const rawList = Array.isArray(val) ? val : Object.values(val);
                 const sanitized = sanitizeRecordsList(rawList);
-                if (sanitized.length) {
-                    stateRecords = sanitized;
-                    saveLocal();
-                    renderAll();
-                }
+                stateRecords = sanitized;
+                isClearedAll = sanitized.length === 0;
+                saveLocal();
+                renderAll();
             }
         });
         return true;
@@ -676,9 +707,15 @@ function initFirebaseIfConfigured() {
 }
 
 async function initStorage() {
-    const localData = loadLocal();
-    stateRecords = localData || buildInitialRecords();
-    saveLocal();
+    const localResult = loadLocal();
+    if (localResult) {
+        stateRecords = localResult.records;
+        isClearedAll = localResult.isCleared;
+    } else {
+        stateRecords = buildInitialRecords();
+        isClearedAll = false;
+        saveLocal();
+    }
     renderAll();
 
     if (initFirebaseIfConfigured()) return;
@@ -696,10 +733,20 @@ async function initStorage() {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         const remoteRecords = Array.isArray(data) ? data : data?.records;
-        if (Array.isArray(remoteRecords) && remoteRecords.length > 0 && !isSaving) {
-            stateRecords = sanitizeRecordsList(remoteRecords);
-            saveLocal();
-            renderAll();
+        const remoteCleared = Boolean(data?.clearedAll);
+
+        if (Array.isArray(remoteRecords) && !isSaving) {
+            if (remoteCleared) {
+                isClearedAll = true;
+                stateRecords = [];
+                saveLocal();
+                renderAll();
+            } else if (remoteRecords.length > 0 || !localResult) {
+                isClearedAll = false;
+                stateRecords = sanitizeRecordsList(remoteRecords);
+                saveLocal();
+                renderAll();
+            }
         }
     } catch (err) {
         console.warn("Gagal sinkronisasi awal dari Worker:", err);
@@ -710,7 +757,10 @@ async function initStorage() {
 
 async function persistRecords(patchPayload = null) {
     stateRecords = sanitizeRecordsList(stateRecords);
+    const activeCount = stateRecords.filter((r) => !isRecordDeleted(r)).length;
+    isClearedAll = stateRecords.length === 0 || activeCount === 0;
     saveLocal();
+
     if (dbRef) {
         dbRef.set(stateRecords).catch(() => {});
     }
@@ -730,7 +780,10 @@ async function persistRecords(patchPayload = null) {
         const method = isLanudPatch ? "PATCH" : "POST";
         const body = isLanudPatch
             ? JSON.stringify(patchPayload)
-            : JSON.stringify({ records: stateRecords });
+            : JSON.stringify({
+                records: stateRecords,
+                clearedAll: isClearedAll
+            });
 
         const res = await fetch(WORKER_API_URL, {
             method,
@@ -745,6 +798,7 @@ async function persistRecords(patchPayload = null) {
         }
 
         if (Array.isArray(data?.records) && !isSaving) {
+            isClearedAll = Boolean(data?.clearedAll);
             stateRecords = sanitizeRecordsList(data.records);
             saveLocal();
             renderAll();
@@ -985,7 +1039,7 @@ function renderBulkItems(items = []) {
 
 function getRecordsForLanud(kodau, lanud) {
     const targetKey = makeLanudKey(kodau, lanud);
-    return stateRecords.filter((r) => makeLanudKey(r.kodau, r.lanud) === targetKey);
+    return stateRecords.filter((r) => makeLanudKey(r.kodau, r.lanud) === targetKey && !isRecordDeleted(r));
 }
 
 function loadLanudIntoForm(kodau, lanud, { isEditMode = false, scrollToForm = false } = {}) {
@@ -1051,6 +1105,31 @@ function resetFormState() {
     renderAll();
 }
 
+function buildDeletedPlaceholderForLanud(targetRec) {
+    const stampWIB = getUpdateStampWIB();
+    const nowMs = Date.now();
+    return {
+        id: `${makeLanudKey(targetRec.kodau, targetRec.lanud)}__deleted__${nowMs}`,
+        tanggal: targetRec.tanggal || getTodayDateWIB(),
+        kodau: targetRec.kodau,
+        lanud: targetRec.lanud,
+        sektor: targetRec.sektor || "Pertanian",
+        komoditas: targetRec.komoditas || "(Komoditas Dihapus)",
+        masaTanam: "",
+        masaPanen: "",
+        luas: 0,
+        hasil: 0,
+        ekor: 0,
+        kondisi: targetRec.kondisi || "Sesuai",
+        keterangan: "Data komoditas telah dihapus",
+        pelapor: targetRec.pelapor || "Tim Satgas Satuan",
+        updateTerakhir: stampWIB,
+        isUpdated: true,
+        isDeleted: true,
+        updatedAtMs: nowMs
+    };
+}
+
 async function handleDeleteRecordRow(recordId) {
     if (!recordId || isSaving) return;
     const targetRec = stateRecords.find((r) => String(r.id) === String(recordId));
@@ -1064,13 +1143,24 @@ async function handleDeleteRecordRow(recordId) {
     const targetKey = makeLanudKey(targetRec.kodau, targetRec.lanud);
 
     try {
-        stateRecords = stateRecords.filter((r) => String(r.id) !== String(recordId));
-        const remainingForLanud = stateRecords.filter((r) => makeLanudKey(r.kodau, r.lanud) === targetKey);
+        const remainingActiveForLanud = stateRecords.filter(
+            (r) => makeLanudKey(r.kodau, r.lanud) === targetKey && String(r.id) !== String(recordId) && !isRecordDeleted(r)
+        );
+        const otherRecords = stateRecords.filter((r) => makeLanudKey(r.kodau, r.lanud) !== targetKey);
 
-        recentHighlightKey = remainingForLanud.length ? targetKey : null;
+        let updatedLanudRecords;
+        if (remainingActiveForLanud.length > 0) {
+            updatedLanudRecords = remainingActiveForLanud;
+        } else {
+            updatedLanudRecords = [buildDeletedPlaceholderForLanud(targetRec)];
+        }
+
+        stateRecords = otherRecords.concat(updatedLanudRecords);
+        recentHighlightKey = targetKey;
+
         if (editingLanudKey === targetKey) {
-            if (remainingForLanud.length) {
-                renderBulkItems(remainingForLanud);
+            if (remainingActiveForLanud.length > 0) {
+                renderBulkItems(remainingActiveForLanud);
             } else {
                 resetFormState();
             }
@@ -1081,7 +1171,7 @@ async function handleDeleteRecordRow(recordId) {
         const syncResult = await persistRecords({
             kodau: targetRec.kodau,
             lanud: targetRec.lanud,
-            lanudRecords: remainingForLanud
+            lanudRecords: updatedLanudRecords
         });
 
         if (!syncResult?.ok) {
@@ -1124,7 +1214,7 @@ function getFilteredRecords() {
 }
 
 function updateKpiSummary(records) {
-    const list = Array.isArray(records) ? records : [];
+    const list = (Array.isArray(records) ? records : []).filter((r) => !isRecordDeleted(r));
     let totalLuas = 0;
     let totalHasil = 0;
     let totalEkor = 0;
@@ -1175,19 +1265,25 @@ function groupRecordsByLanud(records) {
                 totalLuas: 0,
                 totalHasil: 0,
                 totalEkor: 0,
+                activeCount: 0,
                 items: []
             };
             indexByKey.set(key, groups.length);
             groups.push(grp);
         }
+
         const grp = groups[indexByKey.get(key)];
-        const sektor = rec.sektor || "Pertanian";
-        const ekorClean = sanitizeEkorBySektor(sektor, rec.ekor);
+        const deleted = isRecordDeleted(rec);
 
         grp.items.push(rec);
-        grp.totalLuas += parseNumber(rec.luas);
-        grp.totalHasil += parseNumber(rec.hasil);
-        grp.totalEkor += ekorClean;
+        if (!deleted) {
+            const sektor = rec.sektor || "Pertanian";
+            const ekorClean = sanitizeEkorBySektor(sektor, rec.ekor);
+            grp.activeCount += 1;
+            grp.totalLuas += parseNumber(rec.luas);
+            grp.totalHasil += parseNumber(rec.hasil);
+            grp.totalEkor += ekorClean;
+        }
         if (rec.tanggal) grp.tanggal = rec.tanggal;
         if (rec.pelapor) grp.pelapor = rec.pelapor;
         if (rec.updateTerakhir) grp.updateTerakhir = rec.updateTerakhir;
@@ -1248,7 +1344,7 @@ function renderSeparateLanudTables(records) {
 
     const htmlChunks = groups.map((grp, groupIdx) => {
         const mainNo = groupIdx + 1;
-        const itemCount = grp.items.length;
+        const itemCount = grp.activeCount;
         const isEditing = editingLanudKey === grp.key;
         const isRecent = recentHighlightKey === grp.key;
         const isCollapsed = collapsedLanudKeys.has(grp.key);
@@ -1257,47 +1353,56 @@ function renderSeparateLanudTables(records) {
             ? "is-editing"
             : (isRecent ? "is-recent" : "");
 
-        const rowsHtml = grp.items.map((item, itemIdx) => {
-            const isLast = itemIdx === grp.items.length - 1;
-            const glyph = isLast ? "└─" : "├─";
-            const sektor = item.sektor || "Pertanian";
-            const sektorClass = getSektorClass(sektor);
-            const ekorNum = sanitizeEkorBySektor(sektor, item.ekor);
-            const ekorText = isSektorEkor(sektor)
-                ? `${escapeHtml(formatNumber(ekorNum))} Ekor`
-                : "-";
-            const isSesuai = item.kondisi !== "Tidak Sesuai";
-            const kondisiClass = isSesuai ? "is-ok" : "is-alert";
+        const activeItems = grp.items.filter((it) => !isRecordDeleted(it));
+        const rowsHtml = activeItems.length
+            ? activeItems.map((item, itemIdx) => {
+                const isLast = itemIdx === activeItems.length - 1;
+                const glyph = isLast ? "└─" : "├─";
+                const sektor = item.sektor || "Pertanian";
+                const sektorClass = getSektorClass(sektor);
+                const ekorNum = sanitizeEkorBySektor(sektor, item.ekor);
+                const ekorText = isSektorEkor(sektor)
+                    ? `${escapeHtml(formatNumber(ekorNum))} Ekor`
+                    : "-";
+                const isSesuai = item.kondisi !== "Tidak Sesuai";
+                const kondisiClass = isSesuai ? "is-ok" : "is-alert";
 
-            return `
+                return `
+                    <tr>
+                        <td>
+                            <div class="branch-connector-wrap">
+                                <span class="branch-tree-glyph" aria-hidden="true">${glyph}</span>
+                                <span class="komoditas-num">${itemIdx + 1}</span>
+                            </div>
+                        </td>
+                        <td><span class="sektor-badge ${sektorClass}">${escapeHtml(sektor)}</span></td>
+                        <td><span class="komoditas-name">${escapeHtml(item.komoditas || "-")}</span></td>
+                        <td><span class="date-pill-val">${escapeHtml(formatDateDMY(item.masaTanam))}</span></td>
+                        <td><span class="date-pill-val">${escapeHtml(formatDateDMY(item.masaPanen))}</span></td>
+                        <td><span class="num-val">${escapeHtml(formatNumber(item.luas))} M</span></td>
+                        <td><span class="num-val">${escapeHtml(formatNumber(item.hasil))} Ton</span></td>
+                        <td><span class="num-val">${ekorText}</span></td>
+                        <td><span class="status-pill ${kondisiClass}">${escapeHtml(item.kondisi || "Sesuai")}</span></td>
+                        <td>${escapeHtml(item.keterangan || "-")}</td>
+                        <td class="td-hapus">
+                            <button
+                                type="button"
+                                class="btn-hapus-row-table"
+                                data-id="${escapeHtml(item.id)}"
+                                title="Hapus komoditas ${escapeHtml(item.komoditas || "")}"
+                                aria-label="Hapus komoditas ${escapeHtml(item.komoditas || "")}"
+                            >Hapus</button>
+                        </td>
+                    </tr>
+                `;
+            }).join("")
+            : `
                 <tr>
-                    <td>
-                        <div class="branch-connector-wrap">
-                            <span class="branch-tree-glyph" aria-hidden="true">${glyph}</span>
-                            <span class="komoditas-num">${itemIdx + 1}</span>
-                        </div>
-                    </td>
-                    <td><span class="sektor-badge ${sektorClass}">${escapeHtml(sektor)}</span></td>
-                    <td><span class="komoditas-name">${escapeHtml(item.komoditas || "-")}</span></td>
-                    <td><span class="date-pill-val">${escapeHtml(formatDateDMY(item.masaTanam))}</span></td>
-                    <td><span class="date-pill-val">${escapeHtml(formatDateDMY(item.masaPanen))}</span></td>
-                    <td><span class="num-val">${escapeHtml(formatNumber(item.luas))} M</span></td>
-                    <td><span class="num-val">${escapeHtml(formatNumber(item.hasil))} Ton</span></td>
-                    <td><span class="num-val">${ekorText}</span></td>
-                    <td><span class="status-pill ${kondisiClass}">${escapeHtml(item.kondisi || "Sesuai")}</span></td>
-                    <td>${escapeHtml(item.keterangan || "-")}</td>
-                    <td class="td-hapus">
-                        <button
-                            type="button"
-                            class="btn-hapus-row-table"
-                            data-id="${escapeHtml(item.id)}"
-                            title="Hapus komoditas ${escapeHtml(item.komoditas || "")}"
-                            aria-label="Hapus komoditas ${escapeHtml(item.komoditas || "")}"
-                        >Hapus</button>
+                    <td colspan="11" style="text-align: center; color: #64748b; font-style: italic; padding: 14px;">
+                        Semua baris komoditas pada satuan ini telah dihapus. Klik <strong>Update Lanud</strong> untuk mengisi kembali.
                     </td>
                 </tr>
             `;
-        }).join("");
 
         return `
             <article class="lanud-card-block ${cardStateClass}" data-lanud-key="${escapeHtml(grp.key)}">
@@ -1391,7 +1496,8 @@ function exportToExcel(records) {
         return;
     }
 
-    const rows = (Array.isArray(records) ? records : []).map((r, i) => {
+    const activeRecords = (Array.isArray(records) ? records : []).filter((r) => !isRecordDeleted(r));
+    const rows = activeRecords.map((r, i) => {
         const sektor = r.sektor || "Pertanian";
         return {
             "No": i + 1,
@@ -1555,6 +1661,7 @@ function bindEvents() {
                 pelapor,
                 updateTerakhir: stampWIB,
                 isUpdated: true,
+                isDeleted: false,
                 updatedAtMs: nowMs
             });
         }
@@ -1567,6 +1674,7 @@ function bindEvents() {
                 .filter((r) => makeLanudKey(r.kodau, r.lanud) !== targetKey)
                 .concat(newLanudRecords);
 
+            isClearedAll = false;
             recentHighlightKey = targetKey;
             collapsedLanudKeys.delete(targetKey);
             renderAll();
