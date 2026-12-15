@@ -14,8 +14,8 @@ const FIREBASE_CONFIG = {
     // messagingSenderId: "YOUR_SENDER_ID",
     // appId: "YOUR_APP_ID"
 };
-const FIREBASE_DB_PATH = "ketahanan_pangan_tniau_v2";
-const LOCAL_STORAGE_KEY = "ketahanan_pangan_tniau_data_v2";
+const FIREBASE_DB_PATH = "ketahanan_pangan_tniau_v3";
+const LOCAL_STORAGE_KEY = "ketahanan_pangan_tniau_data_v3";
 
 const RUNNING_TEXT_SLOGAN = "STAF TERITORIAL TNI ANGKATAN UDARA";
 const LEGACY_SLOGAN_TEXT =
@@ -223,6 +223,7 @@ let editingLanudKey = null;
 let recentHighlightKey = null;
 let isSaving = false;
 let isRunningTextInitialized = false;
+let isTableDelegationBound = false;
 const collapsedLanudKeys = new Set();
 const processedLogoUrls = new Map();
 
@@ -758,6 +759,7 @@ async function persistRecords(patchPayload = null) {
 }
 
 function populateLanudSelect(kodauValue, selectedLanud = "") {
+    if (!el.lanud) return;
     el.lanud.innerHTML = "";
     if (!kodauValue || !DATA_WILAYAH_LANUD[kodauValue]) {
         el.lanud.disabled = true;
@@ -987,9 +989,11 @@ function getRecordsForLanud(kodau, lanud) {
 
 function loadLanudIntoForm(kodau, lanud, { isEditMode = false, scrollToForm = false } = {}) {
     if (!kodau || !lanud) {
-        el.kodau.value = kodau || "";
+        if (el.kodau) el.kodau.value = kodau || "";
         populateLanudSelect(kodau || "", "");
-        el.bulkList.innerHTML = `<p class="bulk-empty">Silakan pilih <strong>KODAU</strong> dan <strong>Satuan / Lanud</strong> terlebih dahulu.</p>`;
+        if (el.bulkList) {
+            el.bulkList.innerHTML = `<p class="bulk-empty">Silakan pilih <strong>KODAU</strong> dan <strong>Satuan / Lanud</strong> terlebih dahulu.</p>`;
+        }
         editingLanudKey = null;
         if (el.btnBatalEdit) el.btnBatalEdit.hidden = true;
         if (el.judulForm) el.judulForm.textContent = "Update Semua Komoditas Lanud";
@@ -997,7 +1001,7 @@ function loadLanudIntoForm(kodau, lanud, { isEditMode = false, scrollToForm = fa
         return;
     }
 
-    el.kodau.value = kodau;
+    if (el.kodau) el.kodau.value = kodau;
     populateLanudSelect(kodau, lanud);
 
     const existing = getRecordsForLanud(kodau, lanud);
@@ -1192,8 +1196,44 @@ function groupRecordsByLanud(records) {
     return groups;
 }
 
+function bindTableContainerDelegation() {
+    if (!el.lanudTablesContainer || isTableDelegationBound) return;
+    isTableDelegationBound = true;
+
+    el.lanudTablesContainer.addEventListener("click", (evt) => {
+        const toggleBtn = evt.target.closest(".btn-toggle-card");
+        if (toggleBtn) {
+            const key = toggleBtn.getAttribute("data-key") || "";
+            if (!key) return;
+            if (collapsedLanudKeys.has(key)) {
+                collapsedLanudKeys.delete(key);
+            } else {
+                collapsedLanudKeys.add(key);
+            }
+            renderAll();
+            return;
+        }
+
+        const editBtn = evt.target.closest(".btn-edit-lanud");
+        if (editBtn) {
+            const k = editBtn.getAttribute("data-kodau") || "";
+            const l = editBtn.getAttribute("data-lanud") || "";
+            loadLanudIntoForm(k, l, { isEditMode: true, scrollToForm: true });
+            return;
+        }
+
+        const deleteBtn = evt.target.closest(".btn-hapus-row-table");
+        if (deleteBtn) {
+            const recordId = deleteBtn.getAttribute("data-id") || "";
+            handleDeleteRecordRow(recordId);
+        }
+    });
+}
+
 function renderSeparateLanudTables(records) {
     if (!el.lanudTablesContainer) return;
+    bindTableContainerDelegation();
+
     const groups = groupRecordsByLanud(records);
 
     if (!groups.length) {
@@ -1332,34 +1372,6 @@ function renderSeparateLanudTables(records) {
     });
 
     el.lanudTablesContainer.innerHTML = htmlChunks.join("");
-
-    el.lanudTablesContainer.querySelectorAll(".btn-toggle-card").forEach((btn) => {
-        btn.addEventListener("click", () => {
-            const key = btn.getAttribute("data-key") || "";
-            if (!key) return;
-            if (collapsedLanudKeys.has(key)) {
-                collapsedLanudKeys.delete(key);
-            } else {
-                collapsedLanudKeys.add(key);
-            }
-            renderAll();
-        });
-    });
-
-    el.lanudTablesContainer.querySelectorAll(".btn-edit-lanud").forEach((btn) => {
-        btn.addEventListener("click", () => {
-            const k = btn.getAttribute("data-kodau") || "";
-            const l = btn.getAttribute("data-lanud") || "";
-            loadLanudIntoForm(k, l, { isEditMode: true, scrollToForm: true });
-        });
-    });
-
-    el.lanudTablesContainer.querySelectorAll(".btn-hapus-row-table").forEach((btn) => {
-        btn.addEventListener("click", () => {
-            const recordId = btn.getAttribute("data-id") || "";
-            handleDeleteRecordRow(recordId);
-        });
-    });
 
     lockTablesReadOnly();
     cleanDomTextsOnce();
